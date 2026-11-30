@@ -1,9 +1,9 @@
 {
-  "updated": "2026-11-30T15:14:12.757716Z",
+  "updated": "2026-11-30T23:21:56.803174Z",
   "sources": {
     "NSE": {
       "ok": true,
-      "ipos": 6
+      "ipos": 5
     },
     "BSE": {
       "ok": true,
@@ -11,7 +11,7 @@
     },
     "SEBI": {
       "ok": true,
-      "ipos": 6
+      "ipos": 5
     }
   },
   "holidays": [
@@ -19,109 +19,6 @@
     "2026-12-25"
   ],
   "ipos": [
-    {
-      "key": "FOODLINK-F-AND-B-HOLDINGS-INDIA",
-      "symbol": "FOODLINK",
-      "bseCode": "FOODLINK F&B HOLDINGS (INDIA) LIMITED",
-      "name": "Foodlink F&B Holdings (India) Limited",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": 181,
-      "priceHigh": 191,
-      "lotSize": 78,
-      "issueSizeCr": 192.0,
-      "open": "2026-11-26",
-      "close": "2026-11-30",
-      "listing": "2026-12-03",
-      "subscriptionTimes": 3.08,
-      "exchanges": [
-        "NSE",
-        "BSE"
-      ],
-      "sources": [
-        "NSE",
-        "BSE"
-      ],
-      "bseIpoNo": "8097",
-      "rhpDate": "2026-11-19",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/foodlink-fandb-holdings-india-limited-rhp_105865.html",
-      "subscription": {
-        "asOf": "2026-11-30T18:57:00+05:30",
-        "total": {
-          "times": 3.08,
-          "offered": 10474048,
-          "bid": 32256900
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": 1.78,
-            "offered": 5613270,
-            "bid": 10012470
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": 2.89,
-            "offered": 2916467,
-            "bid": 8433048
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": 2.73,
-            "offered": 1944312,
-            "bid": 5301270
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": 3.22,
-            "offered": 972155,
-            "bid": 3131778
-          },
-          {
-            "key": "retail",
-            "label": "Retail",
-            "times": 7.1,
-            "offered": 1944311,
-            "bid": 13811382
-          }
-        ],
-        "history": [
-          {
-            "date": "2026-11-26",
-            "total": 1.08,
-            "qib": 1.01,
-            "nii": 0.4,
-            "bnii": 0.33,
-            "snii": 0.53,
-            "retail": 2.33
-          },
-          {
-            "date": "2026-11-27",
-            "total": 1.47,
-            "qib": 1.01,
-            "nii": 0.72,
-            "bnii": 0.59,
-            "snii": 0.97,
-            "retail": 3.95
-          },
-          {
-            "date": "2026-11-30",
-            "total": 3.08,
-            "qib": 1.78,
-            "nii": 2.89,
-            "bnii": 2.73,
-            "snii": 3.22,
-            "retail": 7.1
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Open"
-    },
     {
       "key": "AIRPRO",
       "symbol": "AIRPRO",
@@ -210,15 +107,30 @@
       "open": "2026-12-01",
       "close": "2026-12-03",
       "listing": "2026-12-08",
-      "subscriptionTimes": null,
+      "subscriptionTimes": 0.0,
       "exchanges": [
         "NSE"
       ],
       "sources": [
         "NSE"
       ],
+      "subscription": {
+        "asOf": null,
+        "total": {
+          "times": 0.0,
+          "offered": null,
+          "bid": 0
+        },
+        "categories": [],
+        "history": [
+          {
+            "date": "2026-12-01",
+            "total": 0.0
+          }
+        ]
+      },
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
       "key": "MATANGI-RUBBER",
@@ -234,7 +146,7 @@
       "open": "2026-12-01",
       "close": "2026-12-03",
       "listing": "2026-12-08",
-      "subscriptionTimes": null,
+      "subscriptionTimes": 0.0,
       "exchanges": [
         "NSE",
         "BSE"
@@ -245,8 +157,23 @@
       ],
       "rhpDate": "2026-11-20",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/matangi-rubber-limited-rhp_105931.html",
+      "subscription": {
+        "asOf": null,
+        "total": {
+          "times": 0.0,
+          "offered": null,
+          "bid": 0
+        },
+        "categories": [],
+        "history": [
+          {
+            "date": "2026-12-01",
+            "total": 0.0
+          }
+        ]
+      },
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
       "key": "MONOMARK-ENGINEERING-INDIA",
@@ -305,6 +232,32 @@
       "status": "Upcoming"
     },
     {
+      "key": "ENCUBE-ETHICALS",
+      "symbol": null,
+      "bseCode": "ENCUBE ETHICALS LIMITED",
+      "name": "Encube Ethicals Limited",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": 625,
+      "priceHigh": 657,
+      "lotSize": null,
+      "issueSizeCr": null,
+      "open": "2026-12-03",
+      "close": "2026-12-07",
+      "listing": "2026-12-10",
+      "subscriptionTimes": null,
+      "exchanges": [
+        "BSE"
+      ],
+      "sources": [
+        "BSE"
+      ],
+      "rhpDate": "2026-11-28",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/encube-ethicals-limited-rhp_103861.html",
+      "listingEstimated": true,
+      "status": "Upcoming"
+    },
+    {
       "key": "VISHWAS REFOILS & CONSUMER LIMITED",
       "symbol": null,
       "bseCode": "VISHWAS REFOILS & CONSUMER LIMITED",
@@ -326,30 +279,6 @@
         "BSE"
       ],
       "listingEstimated": true,
-      "status": "Upcoming"
-    },
-    {
-      "key": "ENCUBE-ETHICALS",
-      "symbol": null,
-      "bseCode": null,
-      "name": "Encube Ethicals Limited",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": null,
-      "priceHigh": null,
-      "lotSize": null,
-      "issueSizeCr": null,
-      "open": null,
-      "close": null,
-      "listing": null,
-      "subscriptionTimes": null,
-      "exchanges": [],
-      "sources": [
-        "SEBI"
-      ],
-      "rhpDate": "2026-11-28",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/encube-ethicals-limited-rhp_103861.html",
-      "rhpOnly": true,
       "status": "Upcoming"
     },
     {
@@ -494,6 +423,109 @@
               "snii": 709000,
               "total": 3607000
             }
+          }
+        ]
+      },
+      "listingEstimated": true,
+      "status": "Closed"
+    },
+    {
+      "key": "FOODLINK-F-AND-B-HOLDINGS-INDIA",
+      "symbol": "FOODLINK",
+      "bseCode": "FOODLINK F&B HOLDINGS (INDIA) LIMITED",
+      "name": "Foodlink F&B Holdings (India) Limited",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": 181,
+      "priceHigh": 191,
+      "lotSize": 78,
+      "issueSizeCr": 192.0,
+      "open": "2026-11-26",
+      "close": "2026-11-30",
+      "listing": "2026-12-03",
+      "subscriptionTimes": 3.08,
+      "exchanges": [
+        "NSE",
+        "BSE"
+      ],
+      "sources": [
+        "NSE",
+        "BSE"
+      ],
+      "bseIpoNo": "8097",
+      "rhpDate": "2026-11-19",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/foodlink-fandb-holdings-india-limited-rhp_105865.html",
+      "subscription": {
+        "asOf": "2026-11-30T18:57:00+05:30",
+        "total": {
+          "times": 3.08,
+          "offered": 10474048,
+          "bid": 32256900
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 1.78,
+            "offered": 5613270,
+            "bid": 10012470
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 2.89,
+            "offered": 2916467,
+            "bid": 8433048
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 2.73,
+            "offered": 1944312,
+            "bid": 5301270
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 3.22,
+            "offered": 972155,
+            "bid": 3131778
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 7.1,
+            "offered": 1944311,
+            "bid": 13811382
+          }
+        ],
+        "history": [
+          {
+            "date": "2026-11-26",
+            "total": 1.08,
+            "qib": 1.01,
+            "nii": 0.4,
+            "bnii": 0.33,
+            "snii": 0.53,
+            "retail": 2.33
+          },
+          {
+            "date": "2026-11-27",
+            "total": 1.47,
+            "qib": 1.01,
+            "nii": 0.72,
+            "bnii": 0.59,
+            "snii": 0.97,
+            "retail": 3.95
+          },
+          {
+            "date": "2026-11-30",
+            "total": 3.08,
+            "qib": 1.78,
+            "nii": 2.89,
+            "bnii": 2.73,
+            "snii": 3.22,
+            "retail": 7.1
           }
         ]
       },

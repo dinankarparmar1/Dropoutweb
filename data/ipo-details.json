@@ -1,98 +1,23 @@
 {
-  "updated": "2026-12-01T03:48:09.112018Z",
+  "updated": "2026-12-01T22:01:53.440101Z",
   "sources": {
     "NSE": {
       "ok": true,
-      "ipos": 5
+      "ipos": 6
     },
     "BSE": {
       "ok": true,
-      "ipos": 5
+      "ipos": 7
     },
     "SEBI": {
       "ok": true,
-      "ipos": 5
+      "ipos": 6
     }
   },
   "holidays": [
-    "2026-11-24",
     "2026-12-25"
   ],
   "ipos": [
-    {
-      "key": "AIRPRO",
-      "symbol": "AIRPRO",
-      "bseCode": null,
-      "name": "Airpro Technology India Limited",
-      "type": "SME",
-      "series": "SME",
-      "priceLow": 99,
-      "priceHigh": 99,
-      "lotSize": 1200,
-      "issueSizeCr": null,
-      "open": "2026-11-27",
-      "close": "2026-12-01",
-      "listing": "2026-12-04",
-      "subscriptionTimes": null,
-      "exchanges": [
-        "NSE"
-      ],
-      "sources": [
-        "NSE"
-      ],
-      "subscriptionOfferedMissing": true,
-      "subscription": {
-        "asOf": "2026-11-30T17:00:00+05:30",
-        "total": {
-          "times": null,
-          "offered": null,
-          "bid": 1213200
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": 0.0,
-            "offered": null,
-            "bid": 0
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": null,
-            "offered": null,
-            "bid": 1213200
-          }
-        ],
-        "offeredMissing": true,
-        "history": [
-          {
-            "date": "2026-11-27",
-            "total": null,
-            "qib": 0.0,
-            "nii": null,
-            "bids": {
-              "qib": 0,
-              "nii": 1015200,
-              "total": 1015200
-            }
-          },
-          {
-            "date": "2026-11-30",
-            "total": null,
-            "qib": 0.0,
-            "nii": null,
-            "bids": {
-              "qib": 0,
-              "nii": 1213200,
-              "total": 1213200
-            }
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Open"
-    },
     {
       "key": "AJPACK",
       "symbol": "AJPACK",
@@ -107,25 +32,67 @@
       "open": "2026-12-01",
       "close": "2026-12-03",
       "listing": "2026-12-08",
-      "subscriptionTimes": 0.0,
+      "subscriptionTimes": null,
       "exchanges": [
         "NSE"
       ],
       "sources": [
         "NSE"
       ],
+      "subscriptionOfferedMissing": true,
       "subscription": {
-        "asOf": null,
+        "asOf": "2026-12-01T17:03:00+05:30",
         "total": {
-          "times": 0.0,
+          "times": null,
           "offered": null,
-          "bid": 0
+          "bid": 7460800
         },
-        "categories": [],
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": null,
+            "offered": null,
+            "bid": 6598400
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": null,
+            "offered": null,
+            "bid": 862400
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": null,
+            "offered": null,
+            "bid": 655200
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": null,
+            "offered": null,
+            "bid": 207200
+          }
+        ],
+        "offeredMissing": true,
         "history": [
           {
             "date": "2026-12-01",
-            "total": 0.0
+            "total": null,
+            "qib": null,
+            "nii": null,
+            "bnii": null,
+            "snii": null,
+            "bids": {
+              "qib": 6598400,
+              "nii": 862400,
+              "bnii": 655200,
+              "snii": 207200,
+              "total": 7460800
+            }
           }
         ]
       },
@@ -146,7 +113,7 @@
       "open": "2026-12-01",
       "close": "2026-12-03",
       "listing": "2026-12-08",
-      "subscriptionTimes": 0.0,
+      "subscriptionTimes": 9.62,
       "exchanges": [
         "NSE",
         "BSE"
@@ -158,17 +125,58 @@
       "rhpDate": "2026-11-20",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/matangi-rubber-limited-rhp_105931.html",
       "subscription": {
-        "asOf": null,
+        "asOf": "2026-12-01T17:03:00+05:30",
         "total": {
-          "times": 0.0,
-          "offered": null,
-          "bid": 0
+          "times": 9.62,
+          "offered": 5093891,
+          "bid": 48995181
         },
-        "categories": [],
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 10.52,
+            "offered": 1455395,
+            "bid": 15306345
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 11.39,
+            "offered": 1091550,
+            "bid": 12434301
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 10.07,
+            "offered": 727700,
+            "bid": 7326705
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 14.04,
+            "offered": 363850,
+            "bid": 5107596
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 8.35,
+            "offered": 2546946,
+            "bid": 21254535
+          }
+        ],
         "history": [
           {
             "date": "2026-12-01",
-            "total": 0.0
+            "total": 9.62,
+            "qib": 10.52,
+            "nii": 11.39,
+            "bnii": 10.07,
+            "snii": 14.04,
+            "retail": 8.35
           }
         ]
       },
@@ -189,7 +197,7 @@
       "open": "2026-12-02",
       "close": "2026-12-04",
       "listing": "2026-12-09",
-      "subscriptionTimes": null,
+      "subscriptionTimes": 0.0,
       "exchanges": [
         "NSE",
         "BSE"
@@ -200,8 +208,23 @@
       ],
       "rhpDate": "2026-11-23",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/monomark-engineering-india-limited-rhp_105932.html",
+      "subscription": {
+        "asOf": null,
+        "total": {
+          "times": 0.0,
+          "offered": null,
+          "bid": 0
+        },
+        "categories": [],
+        "history": [
+          {
+            "date": "2026-12-02",
+            "total": 0.0
+          }
+        ]
+      },
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
       "key": "SWARA",
@@ -217,7 +240,7 @@
       "open": "2026-12-02",
       "close": "2026-12-04",
       "listing": "2026-12-09",
-      "subscriptionTimes": null,
+      "subscriptionTimes": 0.0,
       "exchanges": [
         "NSE",
         "BSE"
@@ -228,28 +251,45 @@
       ],
       "rhpDate": "2026-11-29",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/swara-baby-products-limited-rhp_103317.html",
+      "subscription": {
+        "asOf": null,
+        "total": {
+          "times": 0.0,
+          "offered": null,
+          "bid": 0
+        },
+        "categories": [],
+        "history": [
+          {
+            "date": "2026-12-02",
+            "total": 0.0
+          }
+        ]
+      },
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
       "key": "ENCUBE-ETHICALS",
-      "symbol": null,
+      "symbol": "ENCUBE",
       "bseCode": "ENCUBE ETHICALS LIMITED",
       "name": "Encube Ethicals Limited",
       "type": "Mainboard",
       "series": "EQ",
       "priceLow": 625,
       "priceHigh": 657,
-      "lotSize": null,
-      "issueSizeCr": null,
+      "lotSize": 22,
+      "issueSizeCr": 2830.0,
       "open": "2026-12-03",
       "close": "2026-12-07",
       "listing": "2026-12-10",
       "subscriptionTimes": null,
       "exchanges": [
+        "NSE",
         "BSE"
       ],
       "sources": [
+        "NSE",
         "BSE"
       ],
       "rhpDate": "2026-11-28",
@@ -284,32 +324,62 @@
     {
       "key": "TMC-TRANSFORMERS-INDIA",
       "symbol": null,
-      "bseCode": null,
-      "name": "Tmc Transformers (India) Limited",
+      "bseCode": "TMC TRANSFORMERS (INDIA) LIMITED",
+      "name": "TMC Transformers (India) Limited",
       "type": "Mainboard",
       "series": "EQ",
-      "priceLow": null,
-      "priceHigh": null,
+      "priceLow": 611,
+      "priceHigh": 642,
       "lotSize": null,
       "issueSizeCr": null,
-      "open": null,
-      "close": null,
-      "listing": null,
+      "open": "2026-12-04",
+      "close": "2026-12-08",
+      "listing": "2026-12-11",
       "subscriptionTimes": null,
-      "exchanges": [],
+      "exchanges": [
+        "BSE"
+      ],
       "sources": [
-        "SEBI"
+        "BSE"
       ],
       "rhpDate": "2026-11-30",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/tmc-transformers-india-limited-rhp_103902.html",
-      "rhpOnly": true,
+      "listingEstimated": true,
       "status": "Upcoming"
     },
     {
       "key": "TRAVELSTACK-TECH",
+      "symbol": "TRAVELPLUS",
+      "bseCode": "TRAVELSTACK TECH LIMITED",
+      "name": "Travelstack Tech Limited",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": 166,
+      "priceHigh": 175,
+      "lotSize": 85,
+      "issueSizeCr": 200.0,
+      "open": "2026-12-04",
+      "close": "2026-12-08",
+      "listing": "2026-12-11",
+      "subscriptionTimes": null,
+      "exchanges": [
+        "NSE",
+        "BSE"
+      ],
+      "sources": [
+        "NSE",
+        "BSE"
+      ],
+      "rhpDate": "2026-11-30",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/travelstack-tech-limited-rhp_103325.html",
+      "listingEstimated": true,
+      "status": "Upcoming"
+    },
+    {
+      "key": "INTEGRIS-MEDTECH",
       "symbol": null,
       "bseCode": null,
-      "name": "Travelstack Tech Limited",
+      "name": "Integris Medtech Limited",
       "type": "Mainboard",
       "series": "EQ",
       "priceLow": null,
@@ -324,110 +394,10 @@
       "sources": [
         "SEBI"
       ],
-      "rhpDate": "2026-11-30",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/travelstack-tech-limited-rhp_103325.html",
+      "rhpDate": "2026-11-28",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/integris-medtech-limited-rhp_98912.html",
       "rhpOnly": true,
       "status": "Upcoming"
-    },
-    {
-      "key": "SHREESIDHI",
-      "symbol": "SHREESIDHI",
-      "bseCode": null,
-      "name": "Shree Siddhivinayak Greentech Industries Limited",
-      "type": "SME",
-      "series": "SME",
-      "priceLow": 130,
-      "priceHigh": 142,
-      "lotSize": 1000,
-      "issueSizeCr": null,
-      "open": "2026-11-25",
-      "close": "2026-11-27",
-      "listing": "2026-12-02",
-      "subscriptionTimes": null,
-      "exchanges": [
-        "NSE"
-      ],
-      "sources": [
-        "NSE"
-      ],
-      "subscriptionOfferedMissing": true,
-      "subscription": {
-        "asOf": "2026-11-27T17:51:00+05:30",
-        "total": {
-          "times": null,
-          "offered": null,
-          "bid": 3607000
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": null,
-            "offered": null,
-            "bid": 282000
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": null,
-            "offered": null,
-            "bid": 3325000
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": null,
-            "offered": null,
-            "bid": 2616000
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": null,
-            "offered": null,
-            "bid": 709000
-          }
-        ],
-        "offeredMissing": true,
-        "history": [
-          {
-            "date": "2026-11-25",
-            "total": 0.0
-          },
-          {
-            "date": "2026-11-26",
-            "total": null,
-            "qib": null,
-            "nii": null,
-            "bnii": null,
-            "snii": null,
-            "bids": {
-              "qib": 282000,
-              "nii": 2900000,
-              "bnii": 2426000,
-              "snii": 474000,
-              "total": 3182000
-            }
-          },
-          {
-            "date": "2026-11-27",
-            "total": null,
-            "qib": null,
-            "nii": null,
-            "bnii": null,
-            "snii": null,
-            "bids": {
-              "qib": 282000,
-              "nii": 3325000,
-              "bnii": 2616000,
-              "snii": 709000,
-              "total": 3607000
-            }
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Closed"
     },
     {
       "key": "FOODLINK-F-AND-B-HOLDINGS-INDIA",
@@ -531,6 +501,180 @@
       },
       "listingEstimated": true,
       "status": "Closed"
+    },
+    {
+      "key": "AIRPRO",
+      "symbol": "AIRPRO",
+      "bseCode": null,
+      "name": "Airpro Technology India Limited",
+      "type": "SME",
+      "series": "SME",
+      "priceLow": 99,
+      "priceHigh": 99,
+      "lotSize": 1200,
+      "issueSizeCr": null,
+      "open": "2026-11-27",
+      "close": "2026-12-01",
+      "listing": "2026-12-04",
+      "subscriptionTimes": null,
+      "exchanges": [
+        "NSE"
+      ],
+      "sources": [
+        "NSE"
+      ],
+      "subscriptionOfferedMissing": true,
+      "subscription": {
+        "asOf": "2026-11-30T17:00:00+05:30",
+        "total": {
+          "times": null,
+          "offered": null,
+          "bid": 1213200
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 0.0,
+            "offered": null,
+            "bid": 0
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": null,
+            "offered": null,
+            "bid": 1213200
+          }
+        ],
+        "offeredMissing": true,
+        "history": [
+          {
+            "date": "2026-11-27",
+            "total": null,
+            "qib": 0.0,
+            "nii": null,
+            "bids": {
+              "qib": 0,
+              "nii": 1015200,
+              "total": 1015200
+            }
+          },
+          {
+            "date": "2026-11-30",
+            "total": null,
+            "qib": 0.0,
+            "nii": null,
+            "bids": {
+              "qib": 0,
+              "nii": 1213200,
+              "total": 1213200
+            }
+          }
+        ]
+      },
+      "listingEstimated": true,
+      "status": "Closed"
+    },
+    {
+      "key": "SHREESIDHI",
+      "symbol": "SHREESIDHI",
+      "bseCode": null,
+      "name": "Shree Siddhivinayak Greentech Industries Limited",
+      "type": "SME",
+      "series": "SME",
+      "priceLow": 130,
+      "priceHigh": 142,
+      "lotSize": 1000,
+      "issueSizeCr": null,
+      "open": "2026-11-25",
+      "close": "2026-11-27",
+      "listing": "2026-12-02",
+      "subscriptionTimes": null,
+      "exchanges": [
+        "NSE"
+      ],
+      "sources": [
+        "NSE"
+      ],
+      "subscriptionOfferedMissing": true,
+      "subscription": {
+        "asOf": "2026-11-27T17:51:00+05:30",
+        "total": {
+          "times": null,
+          "offered": null,
+          "bid": 3607000
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": null,
+            "offered": null,
+            "bid": 282000
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": null,
+            "offered": null,
+            "bid": 3325000
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": null,
+            "offered": null,
+            "bid": 2616000
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": null,
+            "offered": null,
+            "bid": 709000
+          }
+        ],
+        "offeredMissing": true,
+        "history": [
+          {
+            "date": "2026-11-25",
+            "total": 0.0
+          },
+          {
+            "date": "2026-11-26",
+            "total": null,
+            "qib": null,
+            "nii": null,
+            "bnii": null,
+            "snii": null,
+            "bids": {
+              "qib": 282000,
+              "nii": 2900000,
+              "bnii": 2426000,
+              "snii": 474000,
+              "total": 3182000
+            }
+          },
+          {
+            "date": "2026-11-27",
+            "total": null,
+            "qib": null,
+            "nii": null,
+            "bnii": null,
+            "snii": null,
+            "bids": {
+              "qib": 282000,
+              "nii": 3325000,
+              "bnii": 2616000,
+              "snii": 709000,
+              "total": 3607000
+            }
+          }
+        ]
+      },
+      "listingEstimated": true,
+      "status": "Listed"
     }
   ],
   "retired": [

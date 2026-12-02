@@ -1,6 +1,114 @@
 {
-  "updated": "2026-12-02T07:55:32.505986Z",
+  "updated": "2026-12-02T11:46:04.317701Z",
   "rows": [
+    {
+      "date": "02-Dec-2026 16:41:17",
+      "company": "Sundrop Brands Limited",
+      "symbol": "SUNDROP",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure (revision)",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_308_WebXMLFile_20261202_164117151.xml"
+    },
+    {
+      "date": "02-Dec-2026 16:37:25",
+      "company": "NORTH EASTERN CARRYING CORPORATION LIMITED",
+      "symbol": "NECCLTD",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_13506_WebXMLFile_20261202_163724979.xml"
+    },
+    {
+      "date": "02-Dec-2026 16:26:52",
+      "company": "LIBERTY SHOES LIMITED",
+      "symbol": "LIBERTSHOE",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_681_WebXMLFile_20261202_162652457.xml"
+    },
+    {
+      "date": "02-Dec-2026 16:01:38",
+      "company": "SIDDHIKA COATINGS LIMITED",
+      "symbol": "SIDDHIKA",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_19151_WebXMLFile_20261202_160138125.xml"
+    },
+    {
+      "date": "02-Dec-2026 15:52:54",
+      "company": "eClerx Services Ltd",
+      "symbol": "ECLERX",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2698_WebXMLFile_20261202_155254875.xml"
+    },
+    {
+      "date": "02-Dec-2026 15:18:24",
+      "company": "TAINWALA CHEMICALS AND PLASTICS (INDIA) LIMITED",
+      "symbol": "TAINWALCHM",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_481_WebXMLFile_20261202_151824502.xml"
+    },
+    {
+      "date": "02-Dec-2026 15:09:41",
+      "company": "VARVEE GLOBAL LIMITED",
+      "symbol": "VGL",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2462_WebXMLFile_20261202_150941870.xml"
+    },
+    {
+      "date": "02-Dec-2026 14:33:56",
+      "company": "GALAXY MEDICARE LIMITED",
+      "symbol": "GML",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_25638_WebXMLFile_20261202_143356667.xml"
+    },
+    {
+      "date": "02-Dec-2026 14:18:12",
+      "company": "HERO MOTORS LIMITED",
+      "symbol": "HEROMOTORS",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_24331_WebXMLFile_20261202_141812600.xml"
+    },
+    {
+      "date": "02-Dec-2026 14:12:46",
+      "company": "GOYAL ALUMINIUMS LIMITED",
+      "symbol": "GOYALALUM",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_20797_WebXMLFile_20261202_141246811.xml"
+    },
+    {
+      "date": "02-Dec-2026 13:33:56",
+      "company": "ASAHI SONGWON COLORS LIMITED",
+      "symbol": "ASAHISONG",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_5165_WebXMLFile_20261202_133356147.xml"
+    },
+    {
+      "date": "02-Dec-2026 13:33:29",
+      "company": "GOYAL ALUMINIUMS LIMITED",
+      "symbol": "GOYALALUM",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_20797_WebXMLFile_20261202_133329775.xml"
+    },
     {
       "date": "02-Dec-2026 13:21:08",
       "company": "Parag Milk Foods Limited",

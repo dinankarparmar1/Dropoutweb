@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T07:55:57.447271Z",
+  "updated": "2026-12-02T11:46:37.578541Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -11,7 +11,7 @@
     },
     "SEBI": {
       "ok": true,
-      "ipos": 6
+      "ipos": 8
     }
   },
   "holidays": [
@@ -41,11 +41,11 @@
       ],
       "subscriptionOfferedMissing": true,
       "subscription": {
-        "asOf": "2026-12-02T13:21:00+05:30",
+        "asOf": "2026-12-02T17:00:00+05:30",
         "total": {
           "times": null,
           "offered": null,
-          "bid": 8540000
+          "bid": 9300800
         },
         "categories": [
           {
@@ -60,21 +60,21 @@
             "label": "NII",
             "times": null,
             "offered": null,
-            "bid": 1941600
+            "bid": 2702400
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
             "times": null,
             "offered": null,
-            "bid": 1429600
+            "bid": 1960000
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
             "times": null,
             "offered": null,
-            "bid": 512000
+            "bid": 742400
           }
         ],
         "offeredMissing": true,
@@ -103,10 +103,10 @@
             "snii": null,
             "bids": {
               "qib": 6598400,
-              "nii": 1941600,
-              "bnii": 1429600,
-              "snii": 512000,
-              "total": 8540000
+              "nii": 2702400,
+              "bnii": 1960000,
+              "snii": 742400,
+              "total": 9300800
             }
           }
         ]
@@ -128,7 +128,7 @@
       "open": "2026-12-01",
       "close": "2026-12-03",
       "listing": "2026-12-08",
-      "subscriptionTimes": 20.69,
+      "subscriptionTimes": 31.21,
       "exchanges": [
         "NSE",
         "BSE"
@@ -140,47 +140,47 @@
       "rhpDate": "2026-11-20",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/matangi-rubber-limited-rhp_105931.html",
       "subscription": {
-        "asOf": "2026-12-02T13:21:00+05:30",
+        "asOf": "2026-12-02T17:00:00+05:30",
         "total": {
-          "times": 20.69,
+          "times": 31.21,
           "offered": 5093891,
-          "bid": 105413115
+          "bid": 158988585
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 10.52,
+            "times": 10.61,
             "offered": 1455395,
-            "bid": 15314610
+            "bid": 15444414
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 33.7,
+            "times": 60.32,
             "offered": 1091550,
-            "bid": 36784470
+            "bid": 65841687
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 31.32,
+            "times": 57.58,
             "offered": 727700,
-            "bid": 22791912
+            "bid": 41902158
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 38.46,
+            "times": 65.8,
             "offered": 363850,
-            "bid": 13992558
+            "bid": 23939529
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 20.93,
+            "times": 30.51,
             "offered": 2546946,
-            "bid": 53314035
+            "bid": 77702484
           }
         ],
         "history": [
@@ -195,12 +195,12 @@
           },
           {
             "date": "2026-12-02",
-            "total": 20.69,
-            "qib": 10.52,
-            "nii": 33.7,
-            "bnii": 31.32,
-            "snii": 38.46,
-            "retail": 20.93
+            "total": 31.21,
+            "qib": 10.61,
+            "nii": 60.32,
+            "bnii": 57.58,
+            "snii": 65.8,
+            "retail": 30.51
           }
         ]
       },
@@ -221,7 +221,7 @@
       "open": "2026-12-02",
       "close": "2026-12-04",
       "listing": "2026-12-09",
-      "subscriptionTimes": 4.25,
+      "subscriptionTimes": 8.06,
       "exchanges": [
         "NSE",
         "BSE"
@@ -233,58 +233,58 @@
       "rhpDate": "2026-11-23",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/monomark-engineering-india-limited-rhp_105932.html",
       "subscription": {
-        "asOf": "2026-12-02T13:21:00+05:30",
+        "asOf": "2026-12-02T17:00:00+05:30",
         "total": {
-          "times": 4.25,
+          "times": 8.06,
           "offered": 18909900,
-          "bid": 80461575
+          "bid": 152366625
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 0.75,
+            "times": 0.77,
             "offered": 5394600,
-            "bid": 4027950
+            "bid": 4140450
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 5.41,
+            "times": 13.05,
             "offered": 4060800,
-            "bid": 21984975
+            "bid": 52981875
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 4.4,
+            "times": 10.9,
             "offered": 2707200,
-            "bid": 11903625
+            "bid": 29514600
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 7.45,
+            "times": 17.34,
             "offered": 1353600,
-            "bid": 10081350
+            "bid": 23467275
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 5.76,
+            "times": 10.07,
             "offered": 9454500,
-            "bid": 54448650
+            "bid": 95244300
           }
         ],
         "history": [
           {
             "date": "2026-12-02",
-            "total": 4.25,
-            "qib": 0.75,
-            "nii": 5.41,
-            "bnii": 4.4,
-            "snii": 7.45,
-            "retail": 5.76
+            "total": 8.06,
+            "qib": 0.77,
+            "nii": 13.05,
+            "bnii": 10.9,
+            "snii": 17.34,
+            "retail": 10.07
           }
         ]
       },
@@ -305,7 +305,7 @@
       "open": "2026-12-02",
       "close": "2026-12-04",
       "listing": "2026-12-09",
-      "subscriptionTimes": 0.04,
+      "subscriptionTimes": 0.17,
       "exchanges": [
         "NSE",
         "BSE"
@@ -317,66 +317,66 @@
       "rhpDate": "2026-11-29",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/swara-baby-products-limited-rhp_103317.html",
       "subscription": {
-        "asOf": "2026-12-02T13:21:00+05:30",
+        "asOf": "2026-12-02T17:00:00+05:30",
         "total": {
-          "times": 0.04,
+          "times": 0.17,
           "offered": 53381578,
-          "bid": 1978020
+          "bid": 9139365
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 0.0,
+            "times": 0.42,
             "offered": 15214285,
-            "bid": 0
+            "bid": 6351615
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 0.01,
+            "times": 0.03,
             "offered": 11410715,
-            "bid": 171045
+            "bid": 308745
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 0.01,
+            "times": 0.02,
             "offered": 7607144,
-            "bid": 55215
+            "bid": 122715
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 0.03,
+            "times": 0.05,
             "offered": 3803571,
-            "bid": 115830
+            "bid": 186030
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 0.07,
+            "times": 0.09,
             "offered": 26625000,
-            "bid": 1769310
+            "bid": 2424195
           },
           {
             "key": "employee",
             "label": "Employee",
-            "times": 0.29,
+            "times": 0.42,
             "offered": 131578,
-            "bid": 37665
+            "bid": 54810
           }
         ],
         "history": [
           {
             "date": "2026-12-02",
-            "total": 0.04,
-            "qib": 0.0,
-            "nii": 0.01,
-            "bnii": 0.01,
-            "snii": 0.03,
-            "retail": 0.07,
-            "employee": 0.29
+            "total": 0.17,
+            "qib": 0.42,
+            "nii": 0.03,
+            "bnii": 0.02,
+            "snii": 0.05,
+            "retail": 0.09,
+            "employee": 0.42
           }
         ]
       },
@@ -515,6 +515,54 @@
       "rhpDate": "2026-11-30",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/travelstack-tech-limited-rhp_103325.html",
       "listingEstimated": true,
+      "status": "Upcoming"
+    },
+    {
+      "key": "GUJARAT-VICTORY-FORGINGS",
+      "symbol": null,
+      "bseCode": null,
+      "name": "Gujarat Victory Forgings Limited",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": null,
+      "priceHigh": null,
+      "lotSize": null,
+      "issueSizeCr": null,
+      "open": null,
+      "close": null,
+      "listing": null,
+      "subscriptionTimes": null,
+      "exchanges": [],
+      "sources": [
+        "SEBI"
+      ],
+      "rhpDate": "2026-12-02",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/gujarat-victory-forgings-limited-rhp_80600.html",
+      "rhpOnly": true,
+      "status": "Upcoming"
+    },
+    {
+      "key": "MEHTA-HITECH-INDUSTRIES",
+      "symbol": null,
+      "bseCode": null,
+      "name": "Mehta Hitech Industries Limited",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": null,
+      "priceHigh": null,
+      "lotSize": null,
+      "issueSizeCr": null,
+      "open": null,
+      "close": null,
+      "listing": null,
+      "subscriptionTimes": null,
+      "exchanges": [],
+      "sources": [
+        "SEBI"
+      ],
+      "rhpDate": "2026-12-01",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/mehta-hitech-industries-limited-rhp_82713.html",
+      "rhpOnly": true,
       "status": "Upcoming"
     },
     {

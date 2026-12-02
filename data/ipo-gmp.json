@@ -1,6 +1,6 @@
 {
   "_howto": "GMP is filled in by hand. Every IPO card on ipo-gmp.html shows an ID (e.g. ID: SAMPINFRA). Under 'gmp' write that ID and the GMP in rupees: \"SAMPINFRA\": 38 or \"DEMOFOOD\": -12 (use null if there is no GMP yet). If the page shows 'Lot Size: TBA', you can also give the lot: \"MOCK-TEXTILES\": {\"gmp\": 9, \"lotSize\": 2000}. Change 'updated' (IST time) every time you edit GMP. IPOs whose RHP is filed with SEBI appear on their own (tag: RHP filed). If the company has announced dates/price band before NSE/BSE list it, add the same company name under 'extraIpos' with open, close, priceLow, priceHigh, lotSize -- they fill in that card and are ignored once NSE/BSE list it. For an IPO not yet filed anywhere, an 'extraIpos' entry with \"tentative\": true and an \"expected\" text shows a Tentative card.",
-  "updated": "2026-12-01T18:55:00+05:30",
+  "updated": "2026-12-02T18:50:00+05:30",
   "gmp": {
     "CRYSTAL-CROP-PROTECTION": 17,
     "MAHANADI-COALFIELDS": 0,
@@ -12,8 +12,9 @@
     "AIRPRO": 2,
     "AJPACK": 26,
     "VISHWAS REFOILS & CONSUMER LIMITED": 3,
-    "SWARA": 2,
-    "ENCUBE-ETHICALS": 175
+    "SWARA": 1,
+    "ENCUBE-ETHICALS": 174,
+    "TMC-TRANSFORMERS-INDIA": 47
   },
   "extraIpos": [
     {
@@ -150,148 +151,222 @@
     "SHREESIDHI": {
       "gmp": 1,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-01T18:55:00+05:30",
+      "checked": "2026-12-02T18:50:00+05:30",
       "sources": [
         {
           "site": "investorgain.com",
           "gmp": 1,
-          "asOf": "2026-12-01T18:37+05:30"
+          "asOf": "2026-12-02 09:37 IST"
         },
         {
           "site": "ipoguru.in",
           "gmp": 1,
-          "asOf": "2026-12-01T07:12+05:30"
+          "asOf": "2026-12-02 18:30 IST"
+        },
+        {
+          "site": "ipomarket.in",
+          "gmp": 1,
+          "asOf": "2026-12-01 18:00 IST"
         },
         {
           "site": "ipogyani.com",
           "gmp": 1,
-          "asOf": "2026-12-01T18:41+05:30"
+          "asOf": "2026-12-01 18:41 IST"
         }
-      ],
-      "note": "niftytrader.in value (no timestamp) ignored"
+      ]
     },
     "FOODLINK-F-AND-B-HOLDINGS-INDIA": {
       "gmp": 1,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-01T18:55:00+05:30",
+      "checked": "2026-12-02T18:50:00+05:30",
       "sources": [
         {
           "site": "ipoguru.in",
-          "gmp": 1.25,
-          "asOf": "2026-12-01T17:24+05:30"
+          "gmp": 1,
+          "asOf": "2026-12-02 18:00 IST"
         },
         {
           "site": "ipomarket.in",
           "gmp": 1,
-          "asOf": "2026-12-01T18:00+05:30"
+          "asOf": "2026-12-01 18:00 IST"
         },
         {
           "site": "ipogyani.com",
           "gmp": 1.25,
-          "asOf": "2026-12-01T18:41+05:30"
+          "asOf": "2026-12-01 18:41 IST"
         }
-      ],
-      "note": "median 1.25 rounded to whole rupees; ipomarket shows 1 at 18:00"
+      ]
     },
     "AIRPRO": {
       "gmp": 2,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-01T18:55:00+05:30",
+      "checked": "2026-12-02T18:50:00+05:30",
       "sources": [
-        {
-          "site": "ipomarket.in",
-          "gmp": 3,
-          "asOf": "2026-12-01T07:32+05:30"
-        },
         {
           "site": "ipogyani.com",
           "gmp": 0,
-          "asOf": "2026-12-01T18:41+05:30"
+          "asOf": "2026-12-01 18:41 IST"
+        },
+        {
+          "site": "niftytrader.in",
+          "gmp": 0,
+          "asOf": "no date (ignored)"
         }
-      ]
+      ],
+      "note": "skipped: fewer than 2 fresh sources; value not refreshed"
     },
     "AJPACK": {
       "gmp": 26,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-01T18:55:00+05:30",
+      "checked": "2026-12-02T18:50:00+05:30",
       "sources": [
         {
           "site": "ipomarket.in",
           "gmp": 26,
-          "asOf": "2026-12-01T07:32+05:30"
+          "asOf": "2026-12-02 11:15 IST"
         },
         {
           "site": "ipogyani.com",
           "gmp": 26,
-          "asOf": "2026-12-01T18:41+05:30"
+          "asOf": "2026-12-01 18:41 IST"
         }
       ]
     },
     "MATANGI-RUBBER": {
       "gmp": 27,
-      "rule": "skipped: fewer than 2 fresh sites",
-      "checked": "2026-12-01T18:55:00+05:30",
-      "sources": [],
-      "note": "only 1 fresh dated site (ipogyani 34); second source not found; old value kept"
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-02T18:50:00+05:30",
+      "sources": [
+        {
+          "site": "ipogyani.com",
+          "gmp": 34,
+          "asOf": "2026-12-01 18:41 IST"
+        },
+        {
+          "site": "niftytrader.in",
+          "gmp": 35,
+          "asOf": "no date (ignored)"
+        }
+      ],
+      "note": "skipped: fewer than 2 fresh sources; value not refreshed"
     },
     "MONOMARK-ENGINEERING-INDIA": {
       "gmp": 23,
-      "rule": "skipped: fewer than 2 fresh sites",
-      "checked": "2026-12-01T18:55:00+05:30",
-      "sources": [],
-      "note": "only 1 fresh dated site (ipogyani 16); second source not found; old value kept"
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-02T18:50:00+05:30",
+      "sources": [
+        {
+          "site": "ipogyani.com",
+          "gmp": 16,
+          "asOf": "2026-12-01 18:41 IST"
+        },
+        {
+          "site": "niftytrader.in",
+          "gmp": 18,
+          "asOf": "no date (ignored)"
+        }
+      ],
+      "note": "skipped: fewer than 2 fresh sources; value not refreshed"
     },
     "VISHWAS REFOILS & CONSUMER LIMITED": {
       "gmp": 3,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-01T18:55:00+05:30",
+      "checked": "2026-12-02T18:50:00+05:30",
       "sources": [
         {
           "site": "investorgain.com",
           "gmp": 3,
-          "asOf": "2026-12-01T18:37+05:30"
+          "asOf": "2026-12-02 18:02 IST"
         },
         {
           "site": "ipomarket.in",
           "gmp": 3,
-          "asOf": "2026-12-01T07:32+05:30"
+          "asOf": "2026-12-02 11:15 IST"
         }
       ]
     },
     "SWARA": {
-      "gmp": 2,
+      "gmp": 1,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-01T18:55:00+05:30",
+      "checked": "2026-12-02T18:50:00+05:30",
       "sources": [
         {
           "site": "investorgain.com",
-          "gmp": 2,
-          "asOf": "2026-12-01T18:37+05:30"
+          "gmp": 0.65,
+          "asOf": "2026-12-02 18:02 IST"
         },
         {
           "site": "ipogyani.com",
           "gmp": 2,
-          "asOf": "2026-12-01T18:41+05:30"
+          "asOf": "2026-12-01 18:41 IST"
         }
       ]
     },
     "ENCUBE-ETHICALS": {
-      "gmp": 175,
+      "gmp": 174,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-01T18:55:00+05:30",
+      "checked": "2026-12-02T18:50:00+05:30",
       "sources": [
         {
           "site": "investorgain.com",
-          "gmp": 179,
-          "asOf": "2026-12-01T18:37+05:30"
+          "gmp": 177,
+          "asOf": "2026-12-02 18:02 IST"
         },
         {
           "site": "ipogyani.com",
           "gmp": 170.5,
-          "asOf": "2026-12-01T18:41+05:30"
+          "asOf": "2026-12-01 18:41 IST"
+        }
+      ]
+    },
+    "TMC-TRANSFORMERS-INDIA": {
+      "gmp": 47,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-02T18:50:00+05:30",
+      "sources": [
+        {
+          "site": "investorgain.com",
+          "gmp": 37,
+          "asOf": "2026-12-02 18:02 IST"
+        },
+        {
+          "site": "ipogyani.com",
+          "gmp": 56,
+          "asOf": "2026-12-01 18:41 IST"
         }
       ],
-      "note": "median 174.75 rounded; ipogyani figure looks high vs issue price, verify"
+      "note": "median 46.5 rounded half-up"
+    },
+    "INTEGRIS-MEDTECH": {
+      "gmp": null,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-02T18:50:00+05:30",
+      "sources": [
+        {
+          "site": "ipogyani.com",
+          "gmp": 24,
+          "asOf": "2026-12-01 18:41 IST"
+        },
+        {
+          "site": "niftytrader.in",
+          "gmp": 15,
+          "asOf": "no date (ignored)"
+        }
+      ],
+      "note": "skipped: fewer than 2 fresh sources; value not refreshed"
+    },
+    "TRAVELSTACK-TECH": {
+      "gmp": null,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-02T18:50:00+05:30",
+      "sources": [
+        {
+          "site": "niftytrader.in",
+          "gmp": 0,
+          "asOf": "no date (ignored)"
+        }
+      ],
+      "note": "skipped: fewer than 2 fresh sources; value not refreshed"
     }
   }
 }

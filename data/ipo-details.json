@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T03:15:48.023036Z",
+  "updated": "2026-12-03T03:43:04.437933Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -10,8 +10,8 @@
       "ipos": 8
     },
     "SEBI": {
-      "ok": false,
-      "error": "SEBI RHP register failed (ajax: HTTPSConnectionPool(host='www.sebi.gov.in', port=443): Read timed out. (read timeout=25); listing: HTTPSConnectionPool(host='www.sebi.gov.in', port=443): Read timed out"
+      "ok": true,
+      "ipos": 8
     }
   },
   "holidays": [

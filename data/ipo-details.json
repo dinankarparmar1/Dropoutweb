@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T12:34:34.737989Z",
+  "updated": "2026-12-03T15:51:05.775786Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -7,7 +7,7 @@
     },
     "BSE": {
       "ok": true,
-      "ipos": 9
+      "ipos": 10
     },
     "SEBI": {
       "ok": true,
@@ -41,7 +41,7 @@
       ],
       "subscriptionOfferedMissing": true,
       "subscription": {
-        "asOf": "2026-12-03T18:00:00+05:30",
+        "asOf": "2026-12-03T18:57:00+05:30",
         "total": {
           "times": null,
           "offered": null,
@@ -155,11 +155,11 @@
       "rhpDate": "2026-11-20",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/matangi-rubber-limited-rhp_105931.html",
       "subscription": {
-        "asOf": "2026-12-03T17:57:00+05:30",
+        "asOf": "2026-12-03T18:57:00+05:30",
         "total": {
           "times": 218.26,
           "offered": 5093891,
-          "bid": 1111783266
+          "bid": 1111784571
         },
         "categories": [
           {
@@ -195,7 +195,7 @@
             "label": "Retail",
             "times": 115.63,
             "offered": 2546946,
-            "bid": 294500481
+            "bid": 294501786
           }
         ],
         "history": [
@@ -647,6 +647,30 @@
       ],
       "rhpDate": "2026-11-30",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/travelstack-tech-limited-rhp_103325.html",
+      "listingEstimated": true,
+      "status": "Upcoming"
+    },
+    {
+      "key": "CLOUD INTERIORS LIMITED",
+      "symbol": null,
+      "bseCode": "CLOUD INTERIORS LIMITED",
+      "name": "Cloud Interiors Limited",
+      "type": "SME",
+      "series": "SME",
+      "priceLow": 64,
+      "priceHigh": 66,
+      "lotSize": null,
+      "issueSizeCr": null,
+      "open": "2026-12-07",
+      "close": "2026-12-09",
+      "listing": "2026-12-14",
+      "subscriptionTimes": null,
+      "exchanges": [
+        "BSE"
+      ],
+      "sources": [
+        "BSE"
+      ],
       "listingEstimated": true,
       "status": "Upcoming"
     },

@@ -1,6 +1,87 @@
 {
-  "updated": "2026-12-03T12:33:47.483371Z",
+  "updated": "2026-12-03T15:49:54.999576Z",
   "rows": [
+    {
+      "date": "03-Dec-2026 19:21:34",
+      "company": "Emcure Pharmaceuticals Limited",
+      "symbol": "EMCURE",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_19900_WebXMLFile_20261203_192133926.xml"
+    },
+    {
+      "date": "03-Dec-2026 19:12:37",
+      "company": "Emcure Pharmaceuticals Limited",
+      "symbol": "EMCURE",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_19900_WebXMLFile_20261203_191237137.xml"
+    },
+    {
+      "date": "03-Dec-2026 19:03:22",
+      "company": "EMBASSY DEVELOPMENTS LIMITED",
+      "symbol": "EMBDL",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2560_WebXMLFile_20261203_190321953.xml"
+    },
+    {
+      "date": "03-Dec-2026 18:47:39",
+      "company": "SKYWAYS AIR SERVICES LIMITED",
+      "symbol": "SKYWAYS",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_26444_WebXMLFile_20261203_184739254.xml"
+    },
+    {
+      "date": "03-Dec-2026 18:37:46",
+      "company": "JARO INSTITUTE OF TECHNOLOGY MANAGEMENT AND RESEARCH LIMITED",
+      "symbol": "JARO",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_24645_WebXMLFile_20261203_183746755.xml"
+    },
+    {
+      "date": "03-Dec-2026 18:27:23",
+      "company": "GOYAL ALUMINIUMS LIMITED",
+      "symbol": "GOYALALUM",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_20797_WebXMLFile_20261203_182723357.xml"
+    },
+    {
+      "date": "03-Dec-2026 18:14:14",
+      "company": "GOYAL ALUMINIUMS LIMITED",
+      "symbol": "GOYALALUM",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_20797_WebXMLFile_20261203_181414475.xml"
+    },
+    {
+      "date": "03-Dec-2026 18:06:28",
+      "company": "IRB INFRASTRUCTURE TRUST",
+      "symbol": "IRBIT",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_21854_WebXMLFile_20261203_180628199.xml"
+    },
+    {
+      "date": "03-Dec-2026 18:06:28",
+      "company": "IRB INFRASTRUCTURE TRUST",
+      "symbol": "IRBIT",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_21854_WebXMLFile_20261203_180628199.xml"
+    },
     {
       "date": "03-Dec-2026 18:02:57",
       "company": "Firstsource Solutions Limited",
@@ -144,87 +225,6 @@
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
       "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15428_WebXMLFile_20261203_175900908.xml"
-    },
-    {
-      "date": "03-Dec-2026 17:57:40",
-      "company": "Jayant Agro-Organics Limited",
-      "symbol": "JAYAGROGN",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_1351_WebXMLFile_20261203_175740548.xml"
-    },
-    {
-      "date": "03-Dec-2026 17:56:19",
-      "company": "Geekay Wires Limited",
-      "symbol": "GEEKAYWIRE",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15428_WebXMLFile_20261203_175619125.xml"
-    },
-    {
-      "date": "03-Dec-2026 17:56:19",
-      "company": "Geekay Wires Limited",
-      "symbol": "GEEKAYWIRE",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15428_WebXMLFile_20261203_175619125.xml"
-    },
-    {
-      "date": "03-Dec-2026 17:56:19",
-      "company": "Geekay Wires Limited",
-      "symbol": "GEEKAYWIRE",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15428_WebXMLFile_20261203_175619125.xml"
-    },
-    {
-      "date": "03-Dec-2026 17:56:19",
-      "company": "Geekay Wires Limited",
-      "symbol": "GEEKAYWIRE",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15428_WebXMLFile_20261203_175619125.xml"
-    },
-    {
-      "date": "03-Dec-2026 17:56:19",
-      "company": "Geekay Wires Limited",
-      "symbol": "GEEKAYWIRE",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15428_WebXMLFile_20261203_175619125.xml"
-    },
-    {
-      "date": "03-Dec-2026 17:56:19",
-      "company": "Geekay Wires Limited",
-      "symbol": "GEEKAYWIRE",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15428_WebXMLFile_20261203_175619125.xml"
-    },
-    {
-      "date": "03-Dec-2026 17:56:19",
-      "company": "Geekay Wires Limited",
-      "symbol": "GEEKAYWIRE",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15428_WebXMLFile_20261203_175619125.xml"
-    },
-    {
-      "date": "03-Dec-2026 17:56:19",
-      "company": "Geekay Wires Limited",
-      "symbol": "GEEKAYWIRE",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15428_WebXMLFile_20261203_175619125.xml"
     }
   ],
   "source": "rss"

@@ -478,7 +478,7 @@ function card(ipo){
 function render(){
   var q = query.trim().toLowerCase();
   var rows = allIpos.filter(function(i){
-    if(statusOf(i) === 'Listed'){ var l = parseDate(i.listing); if(l && (todayIST() - l) > 86400000) return false; }
+    if(statusOf(i) !== 'Open') return false; // only IPOs that are open right now
     return (filter === 'all' || (i.type || 'Mainboard') === filter)
       && (!q || String(i.name).toLowerCase().indexOf(q) !== -1 || String(i.key||'').toLowerCase().indexOf(q) !== -1 || String(i.symbol||'').toLowerCase().indexOf(q) !== -1);
   }).sort(function(a,b){ return ORDER[statusOf(a)] - ORDER[statusOf(b)] || (a.tentative ? 1 : 0) - (b.tentative ? 1 : 0) || String(a.open||'9').localeCompare(String(b.open||'9')); });

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T11:46:37.578541Z",
+  "updated": "2026-12-03T03:15:48.023036Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -7,11 +7,11 @@
     },
     "BSE": {
       "ok": true,
-      "ipos": 7
+      "ipos": 8
     },
     "SEBI": {
-      "ok": true,
-      "ipos": 8
+      "ok": false,
+      "error": "SEBI RHP register failed (ajax: HTTPSConnectionPool(host='www.sebi.gov.in', port=443): Read timed out. (read timeout=25); listing: HTTPSConnectionPool(host='www.sebi.gov.in', port=443): Read timed out"
     }
   },
   "holidays": [
@@ -397,7 +397,7 @@
       "open": "2026-12-03",
       "close": "2026-12-07",
       "listing": "2026-12-10",
-      "subscriptionTimes": null,
+      "subscriptionTimes": 0.0,
       "exchanges": [
         "NSE",
         "BSE"
@@ -408,8 +408,23 @@
       ],
       "rhpDate": "2026-11-28",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/encube-ethicals-limited-rhp_103861.html",
+      "subscription": {
+        "asOf": null,
+        "total": {
+          "times": 0.0,
+          "offered": null,
+          "bid": 0
+        },
+        "categories": [],
+        "history": [
+          {
+            "date": "2026-12-03",
+            "total": 0.0
+          }
+        ]
+      },
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
       "key": "VISHWAS REFOILS & CONSUMER LIMITED",
@@ -433,7 +448,7 @@
         "BSE"
       ],
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
       "key": "INTEGRIS-MEDTECH",
@@ -520,25 +535,27 @@
     {
       "key": "GUJARAT-VICTORY-FORGINGS",
       "symbol": null,
-      "bseCode": null,
+      "bseCode": "GUJARAT VICTORY FORGINGS LIMITED",
       "name": "Gujarat Victory Forgings Limited",
       "type": "Mainboard",
       "series": "EQ",
-      "priceLow": null,
-      "priceHigh": null,
+      "priceLow": 142,
+      "priceHigh": 152,
       "lotSize": null,
       "issueSizeCr": null,
-      "open": null,
-      "close": null,
-      "listing": null,
+      "open": "2026-12-07",
+      "close": "2026-12-09",
+      "listing": "2026-12-14",
       "subscriptionTimes": null,
-      "exchanges": [],
+      "exchanges": [
+        "BSE"
+      ],
       "sources": [
-        "SEBI"
+        "BSE"
       ],
       "rhpDate": "2026-12-02",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/gujarat-victory-forgings-limited-rhp_80600.html",
-      "rhpOnly": true,
+      "listingEstimated": true,
       "status": "Upcoming"
     },
     {
@@ -564,109 +581,6 @@
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/mehta-hitech-industries-limited-rhp_82713.html",
       "rhpOnly": true,
       "status": "Upcoming"
-    },
-    {
-      "key": "FOODLINK-F-AND-B-HOLDINGS-INDIA",
-      "symbol": "FOODLINK",
-      "bseCode": "FOODLINK F&B HOLDINGS (INDIA) LIMITED",
-      "name": "Foodlink F&B Holdings (India) Limited",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": 181,
-      "priceHigh": 191,
-      "lotSize": 78,
-      "issueSizeCr": 192.0,
-      "open": "2026-11-26",
-      "close": "2026-11-30",
-      "listing": "2026-12-03",
-      "subscriptionTimes": 3.08,
-      "exchanges": [
-        "NSE",
-        "BSE"
-      ],
-      "sources": [
-        "NSE",
-        "BSE"
-      ],
-      "bseIpoNo": "8097",
-      "rhpDate": "2026-11-19",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/foodlink-fandb-holdings-india-limited-rhp_105865.html",
-      "subscription": {
-        "asOf": "2026-11-30T18:57:00+05:30",
-        "total": {
-          "times": 3.08,
-          "offered": 10474048,
-          "bid": 32256900
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": 1.78,
-            "offered": 5613270,
-            "bid": 10012470
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": 2.89,
-            "offered": 2916467,
-            "bid": 8433048
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": 2.73,
-            "offered": 1944312,
-            "bid": 5301270
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": 3.22,
-            "offered": 972155,
-            "bid": 3131778
-          },
-          {
-            "key": "retail",
-            "label": "Retail",
-            "times": 7.1,
-            "offered": 1944311,
-            "bid": 13811382
-          }
-        ],
-        "history": [
-          {
-            "date": "2026-11-26",
-            "total": 1.08,
-            "qib": 1.01,
-            "nii": 0.4,
-            "bnii": 0.33,
-            "snii": 0.53,
-            "retail": 2.33
-          },
-          {
-            "date": "2026-11-27",
-            "total": 1.47,
-            "qib": 1.01,
-            "nii": 0.72,
-            "bnii": 0.59,
-            "snii": 0.97,
-            "retail": 3.95
-          },
-          {
-            "date": "2026-11-30",
-            "total": 3.08,
-            "qib": 1.78,
-            "nii": 2.89,
-            "bnii": 2.73,
-            "snii": 3.22,
-            "retail": 7.1
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Closed"
     },
     {
       "key": "AIRPRO",
@@ -836,6 +750,109 @@
               "snii": 709000,
               "total": 3607000
             }
+          }
+        ]
+      },
+      "listingEstimated": true,
+      "status": "Listed"
+    },
+    {
+      "key": "FOODLINK-F-AND-B-HOLDINGS-INDIA",
+      "symbol": "FOODLINK",
+      "bseCode": "FOODLINK F&B HOLDINGS (INDIA) LIMITED",
+      "name": "Foodlink F&B Holdings (India) Limited",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": 181,
+      "priceHigh": 191,
+      "lotSize": 78,
+      "issueSizeCr": 192.0,
+      "open": "2026-11-26",
+      "close": "2026-11-30",
+      "listing": "2026-12-03",
+      "subscriptionTimes": 3.08,
+      "exchanges": [
+        "NSE",
+        "BSE"
+      ],
+      "sources": [
+        "NSE",
+        "BSE"
+      ],
+      "bseIpoNo": "8097",
+      "rhpDate": "2026-11-19",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/foodlink-fandb-holdings-india-limited-rhp_105865.html",
+      "subscription": {
+        "asOf": "2026-11-30T18:57:00+05:30",
+        "total": {
+          "times": 3.08,
+          "offered": 10474048,
+          "bid": 32256900
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 1.78,
+            "offered": 5613270,
+            "bid": 10012470
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 2.89,
+            "offered": 2916467,
+            "bid": 8433048
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 2.73,
+            "offered": 1944312,
+            "bid": 5301270
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 3.22,
+            "offered": 972155,
+            "bid": 3131778
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 7.1,
+            "offered": 1944311,
+            "bid": 13811382
+          }
+        ],
+        "history": [
+          {
+            "date": "2026-11-26",
+            "total": 1.08,
+            "qib": 1.01,
+            "nii": 0.4,
+            "bnii": 0.33,
+            "snii": 0.53,
+            "retail": 2.33
+          },
+          {
+            "date": "2026-11-27",
+            "total": 1.47,
+            "qib": 1.01,
+            "nii": 0.72,
+            "bnii": 0.59,
+            "snii": 0.97,
+            "retail": 3.95
+          },
+          {
+            "date": "2026-11-30",
+            "total": 3.08,
+            "qib": 1.78,
+            "nii": 2.89,
+            "bnii": 2.73,
+            "snii": 3.22,
+            "retail": 7.1
           }
         ]
       },

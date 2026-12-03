@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T11:46:03.608804Z",
+  "updated": "2026-12-03T03:14:05.063985Z",
   "nifty50": [
     {
       "symbol": "RELIANCE",
@@ -13,8 +13,8 @@
     },
     {
       "symbol": "BHARTIARTL",
-      "price": 2050.0,
-      "pChange": -2.26
+      "price": 2097.4,
+      "pChange": -2.28
     },
     {
       "symbol": "SBIN",
@@ -53,13 +53,13 @@
     },
     {
       "symbol": "SUNPHARMA",
-      "price": 1895.5,
-      "pChange": -0.94
+      "price": 1913.4,
+      "pChange": -2.87
     },
     {
       "symbol": "MARUTI",
-      "price": 13640.0,
-      "pChange": 0.29
+      "price": 13600.0,
+      "pChange": -2.02
     },
     {
       "symbol": "M&M",
@@ -93,8 +93,8 @@
     },
     {
       "symbol": "KOTAKBANK",
-      "price": 519.35,
-      "pChange": -0.07
+      "price": 519.7,
+      "pChange": 1.59
     },
     {
       "symbol": "TITAN",
@@ -128,8 +128,8 @@
     },
     {
       "symbol": "BAJAJ-AUTO",
-      "price": 10293.0,
-      "pChange": 0.58
+      "price": 10234.0,
+      "pChange": -3.0
     },
     {
       "symbol": "ASIANPAINT",
@@ -153,8 +153,8 @@
     },
     {
       "symbol": "GRASIM",
-      "price": 3112.0,
-      "pChange": -1.32
+      "price": 3153.6,
+      "pChange": -2.64
     },
     {
       "symbol": "NESTLEIND",
@@ -168,13 +168,13 @@
     },
     {
       "symbol": "DRREDDY",
-      "price": 1365.8,
-      "pChange": -0.91
+      "price": 1378.3,
+      "pChange": 0.83
     },
     {
       "symbol": "EICHERMOT",
-      "price": 8100.0,
-      "pChange": 0.37
+      "price": 8070.0,
+      "pChange": 0.0
     },
     {
       "symbol": "APOLLOHOSP",
@@ -193,8 +193,8 @@
     },
     {
       "symbol": "BRITANNIA",
-      "price": 4870.0,
-      "pChange": -2.75
+      "price": 5007.6,
+      "pChange": 0.26
     },
     {
       "symbol": "COALINDIA",
@@ -213,8 +213,8 @@
     },
     {
       "symbol": "INDUSINDBK",
-      "price": 935.0,
-      "pChange": -2.71
+      "price": 961.05,
+      "pChange": 1.16
     },
     {
       "symbol": "SBILIFE",
@@ -270,8 +270,8 @@
     },
     {
       "symbol": "KOTAKBANK",
-      "price": 519.35,
-      "pChange": -0.07
+      "price": 519.7,
+      "pChange": 1.59
     },
     {
       "symbol": "FEDERALBNK",
@@ -280,13 +280,13 @@
     },
     {
       "symbol": "INDUSINDBK",
-      "price": 935.0,
-      "pChange": -2.71
+      "price": 961.05,
+      "pChange": 1.16
     },
     {
       "symbol": "AUBANK",
-      "price": 972.9,
-      "pChange": -0.88
+      "price": 981.5,
+      "pChange": -3.96
     },
     {
       "symbol": "IDFCFIRSTB",
@@ -340,13 +340,13 @@
         },
         {
           "symbol": "KOTAKBANK",
-          "price": 519.35,
-          "pChange": -0.07
+          "price": 519.7,
+          "pChange": 1.59
         },
         {
           "symbol": "INDUSINDBK",
-          "price": 935.0,
-          "pChange": -2.71
+          "price": 961.05,
+          "pChange": 1.16
         }
       ]
     },
@@ -385,8 +385,8 @@
       "stocks": [
         {
           "symbol": "MARUTI",
-          "price": 13640.0,
-          "pChange": 0.29
+          "price": 13600.0,
+          "pChange": -2.02
         },
         {
           "symbol": "M&M",
@@ -395,13 +395,13 @@
         },
         {
           "symbol": "BAJAJ-AUTO",
-          "price": 10293.0,
-          "pChange": 0.58
+          "price": 10234.0,
+          "pChange": -3.0
         },
         {
           "symbol": "EICHERMOT",
-          "price": 8100.0,
-          "pChange": 0.37
+          "price": 8070.0,
+          "pChange": 0.0
         },
         {
           "symbol": "HEROMOTOCO",
@@ -415,8 +415,8 @@
       "stocks": [
         {
           "symbol": "SUNPHARMA",
-          "price": 1895.5,
-          "pChange": -0.94
+          "price": 1913.4,
+          "pChange": -2.87
         },
         {
           "symbol": "CIPLA",
@@ -425,8 +425,8 @@
         },
         {
           "symbol": "DRREDDY",
-          "price": 1365.8,
-          "pChange": -0.91
+          "price": 1378.3,
+          "pChange": 0.83
         },
         {
           "symbol": "DIVISLAB",
@@ -440,8 +440,8 @@
         },
         {
           "symbol": "LUPIN",
-          "price": 2136.6,
-          "pChange": -0.73
+          "price": 2152.3,
+          "pChange": 1.96
         }
       ]
     },
@@ -465,8 +465,8 @@
         },
         {
           "symbol": "BRITANNIA",
-          "price": 4870.0,
-          "pChange": -2.75
+          "price": 5007.6,
+          "pChange": 0.26
         },
         {
           "symbol": "TATACONSUM",
@@ -565,13 +565,13 @@
         },
         {
           "symbol": "OBEROIRLTY",
-          "price": 1955.5,
-          "pChange": -0.08
+          "price": 1957.0,
+          "pChange": -1.46
         },
         {
           "symbol": "PRESTIGE",
-          "price": 1790.0,
-          "pChange": -1.31
+          "price": 1813.7,
+          "pChange": -4.13
         },
         {
           "symbol": "PHOENIXLTD",
@@ -580,8 +580,8 @@
         },
         {
           "symbol": "LODHA",
-          "price": 1248.4,
-          "pChange": -1.77
+          "price": 1270.9,
+          "pChange": -1.62
         }
       ]
     },
@@ -595,8 +595,8 @@
         },
         {
           "symbol": "SUNTV",
-          "price": 655.0,
-          "pChange": 0.61
+          "price": 651.05,
+          "pChange": 1.26
         },
         {
           "symbol": "PVRINOX",
@@ -640,8 +640,8 @@
         },
         {
           "symbol": "ICICIGI",
-          "price": 1689.6,
-          "pChange": -2.36
+          "price": 1730.4,
+          "pChange": -0.74
         }
       ]
     },
@@ -705,8 +705,8 @@
         },
         {
           "symbol": "BLUESTARCO",
-          "price": 1737.0,
-          "pChange": -0.8
+          "price": 1751.0,
+          "pChange": -0.28
         }
       ]
     },
@@ -735,8 +735,8 @@
         },
         {
           "symbol": "UNIONBANK",
-          "price": 212.15,
-          "pChange": -1.71
+          "price": 215.85,
+          "pChange": 0.94
         },
         {
           "symbol": "INDIANB",

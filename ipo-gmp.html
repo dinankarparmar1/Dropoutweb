@@ -369,6 +369,7 @@ footer{padding:50px 0 26px;border-top:1px solid var(--panel-border);margin-top:2
 "use strict";
 var DETAILS_URL = 'data/ipo-details.json';   // written by scripts/ipo_data.py (from NSE)
 var GMP_URL = 'data/ipo-gmp.json';           // GMP filled in by hand
+var SHOW_GMP = false;                        // SEBI advisory (Nov 2026): GMP figures are not shown publicly
 var allIpos = [], filter = 'all', query = '';
 var listEl = document.getElementById('gmp-list');
 var emptyEl = document.getElementById('gmp-empty');
@@ -446,7 +447,7 @@ function subBox(ipo, st){
 
 function card(ipo){
   var price = num(ipo.priceHigh) || num(ipo.priceLow) || 0;
-  var gmp = ipo.gmp;
+  var gmp = SHOW_GMP ? ipo.gmp : null;
   var st = statusOf(ipo);
   var cls = gmp == null ? 'flat' : (gmp > 0 ? 'pos' : (gmp < 0 ? 'neg' : 'flat'));
   var pct = (gmp != null && price) ? (gmp / price * 100) : null;
@@ -459,8 +460,8 @@ function card(ipo){
     + '<div class="ipo-meta">' + ((ipo.exchanges && ipo.exchanges.length) ? esc(ipo.exchanges.join(' · ')) : '') + (ipo.key ? '<span class="ipo-id">ID: ' + esc(ipo.key) + '</span>' : '') + (ipo.rhpUrl && /^https:\/\/www\.sebi\.gov\.in\//.test(ipo.rhpUrl) ? '<a class="ipo-rhp" href="' + esc(ipo.rhpUrl) + '" target="_blank" rel="noopener">RHP' + (ipo.rhpDate ? ' ' + fmtDate(ipo.rhpDate) : '') + ' \u2197</a>' : '') + '</div>'
     + '<div class="badges"><span class="badge">' + esc(ipo.type || 'Mainboard') + '</span>' + (ipo.tentative ? '<span class="badge tentative">Tentative</span>' : ipo.rhpOnly ? '<span class="badge tentative">RHP filed</span>' : '<span class="badge ' + st.toLowerCase() + '">' + st + '</span>')
     + (st === 'Open' && sub != null ? '<span class="badge sub">' + sub.toFixed(2) + 'x subscribed</span>' : '') + '</div></div>'
-    + '<div class="gmp-big"><div class="lbl">GMP</div><div class="num ' + cls + '">' + (gmp == null ? '—' : signed(gmp)) + '</div>'
-    + '<div class="pct ' + cls + '">' + (pct == null ? (gmp == null ? 'awaited' : '') : (pct > 0 ? '+' : pct < 0 ? '\u2212' : '') + Math.abs(pct).toFixed(1) + '%') + '</div></div></div>'
+    + '<div class="gmp-big"><div class="lbl">GMP</div><div class="num ' + cls + '">' + (!SHOW_GMP ? 'Hidden' : (gmp == null ? '—' : signed(gmp))) + '</div>'
+    + '<div class="pct ' + cls + '">' + (pct == null ? (SHOW_GMP ? (gmp == null ? 'awaited' : '') : '') : (pct > 0 ? '+' : pct < 0 ? '\u2212' : '') + Math.abs(pct).toFixed(1) + '%') + '</div></div></div>'
     + '<div class="ipo-grid">'
     + '<div><div class="k">Price Band</div><div class="v">' + band + '</div></div>'
     + '<div><div class="k">Est. Listing</div><div class="v gold">' + (gmp != null && price ? inr(price + gmp) : '—') + '</div></div>'

@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-04T14:02:39.671633Z",
+  "updated": "2026-12-04T19:01:09.471313Z",
   "sources": {
     "NSE": {
       "ok": true,
-      "ipos": 12
+      "ipos": 10
     },
     "BSE": {
       "ok": true,
-      "ipos": 9
+      "ipos": 8
     },
     "SEBI": {
       "ok": true,
@@ -18,220 +18,6 @@
     "2026-12-25"
   ],
   "ipos": [
-    {
-      "key": "MONOMARK-ENGINEERING-INDIA",
-      "symbol": "MONOMARK",
-      "bseCode": "MONOMARK ENGINEERING INDIA LIMITED",
-      "name": "Monomark Engineering (India) Limited",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": 60,
-      "priceHigh": 65,
-      "lotSize": 225,
-      "issueSizeCr": null,
-      "open": "2026-12-02",
-      "close": "2026-12-04",
-      "listing": "2026-12-09",
-      "subscriptionTimes": 139.82,
-      "exchanges": [
-        "NSE",
-        "BSE"
-      ],
-      "sources": [
-        "NSE",
-        "BSE"
-      ],
-      "rhpDate": "2026-11-23",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/monomark-engineering-india-limited-rhp_105932.html",
-      "subscription": {
-        "asOf": "2026-12-04T19:00:00+05:30",
-        "total": {
-          "times": 139.82,
-          "offered": 18909900,
-          "bid": 2644058250
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": 133.27,
-            "offered": 5394600,
-            "bid": 718961175
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": 270.71,
-            "offered": 4060800,
-            "bid": 1099286325
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": 274.43,
-            "offered": 2707200,
-            "bid": 742932225
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": 263.26,
-            "offered": 1353600,
-            "bid": 356354100
-          },
-          {
-            "key": "retail",
-            "label": "Retail",
-            "times": 87.35,
-            "offered": 9454500,
-            "bid": 825810750
-          }
-        ],
-        "history": [
-          {
-            "date": "2026-12-02",
-            "total": 8.06,
-            "qib": 0.77,
-            "nii": 13.05,
-            "bnii": 10.9,
-            "snii": 17.34,
-            "retail": 10.07
-          },
-          {
-            "date": "2026-12-03",
-            "total": 31.19,
-            "qib": 0.9,
-            "nii": 69.74,
-            "bnii": 65.48,
-            "snii": 78.26,
-            "retail": 31.9
-          },
-          {
-            "date": "2026-12-04",
-            "total": 139.82,
-            "qib": 133.27,
-            "nii": 270.71,
-            "bnii": 274.43,
-            "snii": 263.26,
-            "retail": 87.35
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Open"
-    },
-    {
-      "key": "SWARA",
-      "symbol": "SWARA",
-      "bseCode": "SWARA BABY PRODUCTS LIMITED",
-      "name": "Swara Baby Products Limited",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": 105,
-      "priceHigh": 111,
-      "lotSize": 135,
-      "issueSizeCr": 500.0,
-      "open": "2026-12-02",
-      "close": "2026-12-04",
-      "listing": "2026-12-09",
-      "subscriptionTimes": 0.66,
-      "exchanges": [
-        "NSE",
-        "BSE"
-      ],
-      "sources": [
-        "NSE",
-        "BSE"
-      ],
-      "rhpDate": "2026-11-29",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/swara-baby-products-limited-rhp_103317.html",
-      "subscription": {
-        "asOf": "2026-12-04T19:00:00+05:30",
-        "total": {
-          "times": 0.66,
-          "offered": 53381578,
-          "bid": 35440740
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": 1.6,
-            "offered": 15214285,
-            "bid": 24343335
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": 0.31,
-            "offered": 11410715,
-            "bid": 3533760
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": 0.32,
-            "offered": 7607144,
-            "bid": 2427435
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": 0.29,
-            "offered": 3803571,
-            "bid": 1106325
-          },
-          {
-            "key": "retail",
-            "label": "Retail",
-            "times": 0.28,
-            "offered": 26625000,
-            "bid": 7331310
-          },
-          {
-            "key": "employee",
-            "label": "Employee",
-            "times": 1.77,
-            "offered": 131578,
-            "bid": 232335
-          }
-        ],
-        "history": [
-          {
-            "date": "2026-12-02",
-            "total": 0.17,
-            "qib": 0.42,
-            "nii": 0.03,
-            "bnii": 0.02,
-            "snii": 0.05,
-            "retail": 0.09,
-            "employee": 0.42
-          },
-          {
-            "date": "2026-12-03",
-            "total": 0.22,
-            "qib": 0.42,
-            "nii": 0.07,
-            "bnii": 0.05,
-            "snii": 0.12,
-            "retail": 0.16,
-            "employee": 0.99
-          },
-          {
-            "date": "2026-12-04",
-            "total": 0.66,
-            "qib": 1.6,
-            "nii": 0.31,
-            "bnii": 0.32,
-            "snii": 0.29,
-            "retail": 0.28,
-            "employee": 1.77
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Open"
-    },
     {
       "key": "ENCUBE-ETHICALS",
       "symbol": "ENCUBE",
@@ -682,6 +468,30 @@
       "status": "Open"
     },
     {
+      "key": "CLOUD INTERIORS LIMITED",
+      "symbol": null,
+      "bseCode": "CLOUD INTERIORS LIMITED",
+      "name": "Cloud Interiors Limited",
+      "type": "SME",
+      "series": "SME",
+      "priceLow": 64,
+      "priceHigh": 66,
+      "lotSize": null,
+      "issueSizeCr": null,
+      "open": "2026-12-07",
+      "close": "2026-12-09",
+      "listing": "2026-12-14",
+      "subscriptionTimes": null,
+      "exchanges": [
+        "BSE"
+      ],
+      "sources": [
+        "BSE"
+      ],
+      "listingEstimated": true,
+      "status": "Upcoming"
+    },
+    {
       "key": "GUJARAT-VICTORY-FORGINGS",
       "symbol": "GUJVICTORY",
       "bseCode": "GUJARAT VICTORY FORGINGS LIMITED",
@@ -1023,20 +833,20 @@
       "status": "Closed"
     },
     {
-      "key": "FOODLINK-F-AND-B-HOLDINGS-INDIA",
-      "symbol": "FOODLINK",
-      "bseCode": "FOODLINK F&B HOLDINGS (INDIA) LIMITED",
-      "name": "Foodlink F&B Holdings (India) Limited",
+      "key": "MONOMARK-ENGINEERING-INDIA",
+      "symbol": "MONOMARK",
+      "bseCode": "MONOMARK ENGINEERING INDIA LIMITED",
+      "name": "Monomark Engineering (India) Limited",
       "type": "Mainboard",
       "series": "EQ",
-      "priceLow": 181,
-      "priceHigh": 191,
-      "lotSize": 78,
-      "issueSizeCr": 192.0,
-      "open": "2026-11-26",
-      "close": "2026-11-30",
-      "listing": "2026-12-03",
-      "subscriptionTimes": 3.08,
+      "priceLow": 60,
+      "priceHigh": 65,
+      "lotSize": 225,
+      "issueSizeCr": null,
+      "open": "2026-12-02",
+      "close": "2026-12-04",
+      "listing": "2026-12-09",
+      "subscriptionTimes": 139.82,
       "exchanges": [
         "NSE",
         "BSE"
@@ -1045,85 +855,196 @@
         "NSE",
         "BSE"
       ],
-      "bseIpoNo": "8097",
-      "rhpDate": "2026-11-19",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/foodlink-fandb-holdings-india-limited-rhp_105865.html",
+      "rhpDate": "2026-11-23",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/monomark-engineering-india-limited-rhp_105932.html",
       "subscription": {
-        "asOf": "2026-11-30T18:57:00+05:30",
+        "asOf": "2026-12-04T19:00:00+05:30",
         "total": {
-          "times": 3.08,
-          "offered": 10474048,
-          "bid": 32256900
+          "times": 139.82,
+          "offered": 18909900,
+          "bid": 2644058250
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 1.78,
-            "offered": 5613270,
-            "bid": 10012470
+            "times": 133.27,
+            "offered": 5394600,
+            "bid": 718961175
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 2.89,
-            "offered": 2916467,
-            "bid": 8433048
+            "times": 270.71,
+            "offered": 4060800,
+            "bid": 1099286325
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 2.73,
-            "offered": 1944312,
-            "bid": 5301270
+            "times": 274.43,
+            "offered": 2707200,
+            "bid": 742932225
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 3.22,
-            "offered": 972155,
-            "bid": 3131778
+            "times": 263.26,
+            "offered": 1353600,
+            "bid": 356354100
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 7.1,
-            "offered": 1944311,
-            "bid": 13811382
+            "times": 87.35,
+            "offered": 9454500,
+            "bid": 825810750
           }
         ],
         "history": [
           {
-            "date": "2026-11-26",
-            "total": 1.08,
-            "qib": 1.01,
-            "nii": 0.4,
-            "bnii": 0.33,
-            "snii": 0.53,
-            "retail": 2.33
+            "date": "2026-12-02",
+            "total": 8.06,
+            "qib": 0.77,
+            "nii": 13.05,
+            "bnii": 10.9,
+            "snii": 17.34,
+            "retail": 10.07
           },
           {
-            "date": "2026-11-27",
-            "total": 1.47,
-            "qib": 1.01,
-            "nii": 0.72,
-            "bnii": 0.59,
-            "snii": 0.97,
-            "retail": 3.95
+            "date": "2026-12-03",
+            "total": 31.19,
+            "qib": 0.9,
+            "nii": 69.74,
+            "bnii": 65.48,
+            "snii": 78.26,
+            "retail": 31.9
           },
           {
-            "date": "2026-11-30",
-            "total": 3.08,
-            "qib": 1.78,
-            "nii": 2.89,
-            "bnii": 2.73,
-            "snii": 3.22,
-            "retail": 7.1
+            "date": "2026-12-04",
+            "total": 139.82,
+            "qib": 133.27,
+            "nii": 270.71,
+            "bnii": 274.43,
+            "snii": 263.26,
+            "retail": 87.35
           }
         ]
       },
       "listingEstimated": true,
-      "status": "Listed"
+      "status": "Closed"
+    },
+    {
+      "key": "SWARA",
+      "symbol": "SWARA",
+      "bseCode": "SWARA BABY PRODUCTS LIMITED",
+      "name": "Swara Baby Products Limited",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": 105,
+      "priceHigh": 111,
+      "lotSize": 135,
+      "issueSizeCr": 500.0,
+      "open": "2026-12-02",
+      "close": "2026-12-04",
+      "listing": "2026-12-09",
+      "subscriptionTimes": 0.66,
+      "exchanges": [
+        "NSE",
+        "BSE"
+      ],
+      "sources": [
+        "NSE",
+        "BSE"
+      ],
+      "rhpDate": "2026-11-29",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/swara-baby-products-limited-rhp_103317.html",
+      "subscription": {
+        "asOf": "2026-12-04T19:00:00+05:30",
+        "total": {
+          "times": 0.66,
+          "offered": 53381578,
+          "bid": 35440740
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 1.6,
+            "offered": 15214285,
+            "bid": 24343335
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 0.31,
+            "offered": 11410715,
+            "bid": 3533760
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 0.32,
+            "offered": 7607144,
+            "bid": 2427435
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 0.29,
+            "offered": 3803571,
+            "bid": 1106325
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 0.28,
+            "offered": 26625000,
+            "bid": 7331310
+          },
+          {
+            "key": "employee",
+            "label": "Employee",
+            "times": 1.77,
+            "offered": 131578,
+            "bid": 232335
+          }
+        ],
+        "history": [
+          {
+            "date": "2026-12-02",
+            "total": 0.17,
+            "qib": 0.42,
+            "nii": 0.03,
+            "bnii": 0.02,
+            "snii": 0.05,
+            "retail": 0.09,
+            "employee": 0.42
+          },
+          {
+            "date": "2026-12-03",
+            "total": 0.22,
+            "qib": 0.42,
+            "nii": 0.07,
+            "bnii": 0.05,
+            "snii": 0.12,
+            "retail": 0.16,
+            "employee": 0.99
+          },
+          {
+            "date": "2026-12-04",
+            "total": 0.66,
+            "qib": 1.6,
+            "nii": 0.31,
+            "bnii": 0.32,
+            "snii": 0.29,
+            "retail": 0.28,
+            "employee": 1.77
+          }
+        ]
+      },
+      "listingEstimated": true,
+      "status": "Closed"
     },
     {
       "key": "AIRPRO",
@@ -1204,6 +1125,10 @@
     {
       "name": "crystal crop protection",
       "date": "2026-11-28"
+    },
+    {
+      "name": "foodlink f and b holdings india",
+      "date": "2026-12-05"
     },
     {
       "name": "mahanadi coalfields",

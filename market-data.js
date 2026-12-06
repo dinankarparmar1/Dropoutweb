@@ -81,7 +81,7 @@ const STOCK_LIST = [
   { symbol: 'TECHM.NS', name: 'Tech Mahindra' },
   { symbol: 'SBILIFE.NS', name: 'SBI Life Insurance' },
   { symbol: 'HDFCLIFE.NS', name: 'HDFC Life Insurance' },
-  { symbol: 'LTIM.NS', name: 'LTIMindtree' },
+  { symbol: 'LTM.NS', name: 'LTM (LTIMindtree)' },
   { symbol: 'TRENT.NS', name: 'Trent' },
   { symbol: 'TATACONSUM.NS', name: 'Tata Consumer Products' },
   { symbol: 'TATAPOWER.NS', name: 'Tata Power' },

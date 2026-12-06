@@ -25,6 +25,21 @@ import ipo_data as m  # noqa: E402
 
 m.time.sleep = lambda *_: None
 
+# The fake NSE/BSE/SEBI payloads below use fixed November 2026 dates, so pin
+# "now" to a day inside that window. Without this the tests start failing as
+# soon as the real calendar moves past the sample IPOs' listing dates.
+FROZEN_NOW = datetime(2026, 11, 16, 12, 0, tzinfo=m.IST)
+
+
+class _FrozenDatetime(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return FROZEN_NOW.astimezone(tz) if tz else FROZEN_NOW.replace(tzinfo=None)
+
+
+datetime = _FrozenDatetime  # noqa: F811 -- used by the helpers below
+m.datetime = _FrozenDatetime
+
 NSE_CURRENT = [
     {"symbol": "SAMPINFRA", "companyName": "Sample Infra Projects Limited", "series": "EQ",
      "issueStartDate": "12-Nov-2026", "issueEndDate": "17-NOV-2026", "status": "Active",

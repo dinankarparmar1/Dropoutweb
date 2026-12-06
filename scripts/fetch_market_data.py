@@ -381,12 +381,14 @@ def build_market_breadth(session: requests.Session, debug: bool):
 # drift over time as NSE rebalances -- if a tile silently stops appearing
 # for a stock that's left an index, or a new addition is missing, that's
 # why. Update the lists below, no other code changes needed.
+# Renames so far: TATAMOTORS -> TMPV (Tata Motors demerger, Oct 2025),
+# LTIM -> LTM (Feb 2026); TV18BRDCST merged into NETWORK18.
 
 NIFTY50_SYMBOLS = [
     "RELIANCE","HDFCBANK","BHARTIARTL","SBIN","ICICIBANK","TCS","INFY",
     "BAJFINANCE","HINDUNILVR","LT","SUNPHARMA","MARUTI","M&M","HCLTECH",
     "AXISBANK","ITC","NTPC","ONGC","KOTAKBANK","TITAN","ULTRACEMCO",
-    "ADANIPORTS","BEL","TECHM","WIPRO","TATAMOTORS","BAJAJ-AUTO",
+    "ADANIPORTS","BEL","TECHM","WIPRO","TMPV","BAJAJ-AUTO",
     "ASIANPAINT","TATASTEEL","POWERGRID","JSWSTEEL","GRASIM","NESTLEIND",
     "CIPLA","DRREDDY","EICHERMOT","APOLLOHOSP","BPCL","DIVISLAB",
     "BRITANNIA","COALINDIA","HEROMOTOCO","HINDALCO","INDUSINDBK","SBILIFE",
@@ -400,14 +402,14 @@ BANK_NIFTY_SYMBOLS = [
 
 SECTOR_STOCKS = {
     "Banking": ["HDFCBANK","ICICIBANK","SBIN","AXISBANK","KOTAKBANK","INDUSINDBK"],
-    "IT": ["TCS","INFY","HCLTECH","WIPRO","TECHM","LTIM"],
-    "Auto": ["MARUTI","M&M","TATAMOTORS","BAJAJ-AUTO","EICHERMOT","HEROMOTOCO"],
+    "IT": ["TCS","INFY","HCLTECH","WIPRO","TECHM","LTM"],
+    "Auto": ["MARUTI","M&M","TMPV","BAJAJ-AUTO","EICHERMOT","HEROMOTOCO"],
     "Pharma": ["SUNPHARMA","CIPLA","DRREDDY","DIVISLAB","APOLLOHOSP","LUPIN"],
     "FMCG": ["HINDUNILVR","ITC","NESTLEIND","BRITANNIA","TATACONSUM","DABUR"],
     "Metals": ["TATASTEEL","JSWSTEEL","HINDALCO","VEDL","JINDALSTEL","SAIL"],
     "Energy": ["RELIANCE","ONGC","BPCL","COALINDIA","NTPC","POWERGRID"],
     "Realty": ["DLF","GODREJPROP","OBEROIRLTY","PRESTIGE","PHOENIXLTD","LODHA"],
-    "Media": ["ZEEL","SUNTV","PVRINOX","NETWORK18","TV18BRDCST"],
+    "Media": ["ZEEL","SUNTV","PVRINOX","NETWORK18"],
     "Financial Services": ["BAJFINANCE","BAJAJFINSV","SBILIFE","HDFCLIFE","SHRIRAMFIN","ICICIGI"],
     "Healthcare": ["APOLLOHOSP","MAXHEALTH","FORTIS","LALPATHLAB","METROPOLIS"],
     "Consumer Durables": ["TITAN","ASIANPAINT","VOLTAS","HAVELLS","CROMPTON","BLUESTARCO"],

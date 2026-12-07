@@ -106,7 +106,52 @@ SECTORS = {
     "Media": "PVRINOX SUNTV",
     "Realty": "DLF GODREJPROP OBEROIRLTY PRESTIGE LODHA PHOENIXLTD",
 }
-SECTOR_OF = {s: sec for sec, names in SECTORS.items() for s in names.split()}
+# SECTORS above = the F&O sample universe (and a fallback sector for F&O names
+# that are not in the Nifty 500 list). Real sectors come from NSE's official
+# Nifty 500 list (data/nifty500.csv, column "Industry").
+FNO_SAMPLE = sorted({s for names in SECTORS.values() for s in names.split()})
+N500_FILE = ROOT / "data" / "nifty500.csv"
+N500_URL = "https://archives.nseindia.com/content/indices/ind_nifty500list.csv"
+CUSTOM_TO_OFFICIAL = {
+    "PSU Banks": "Financial Services", "Private Banks": "Financial Services",
+    "NBFC & Lending": "Financial Services", "Insurance": "Financial Services",
+    "Capital Markets": "Financial Services", "IT": "Information Technology",
+    "Auto": "Automobile and Auto Components", "Auto Ancillaries": "Automobile and Auto Components",
+    "Pharma": "Healthcare", "Healthcare": "Healthcare", "FMCG": "Fast Moving Consumer Goods",
+    "Metals & Mining": "Metals & Mining", "Oil & Gas": "Oil Gas & Consumable Fuels",
+    "Power": "Power", "Capital Goods": "Capital Goods", "Defence": "Capital Goods",
+    "Infra & Construction": "Construction", "Logistics": "Services",
+    "Cement & Building": "Construction Materials", "Chemicals": "Chemicals",
+    "Consumer Durables": "Consumer Durables", "Retail & Internet": "Consumer Services",
+    "Telecom": "Telecommunication", "Media": "Media Entertainment & Publication",
+    "Realty": "Realty",
+}
+
+
+def refresh_nifty500(timeout=15):
+    """Try to pull NSE's current Nifty 500 list (server only); keep the bundled copy on failure."""
+    try:
+        import requests
+        r = requests.get(N500_URL, timeout=timeout, headers={"User-Agent": "Mozilla/5.0"})
+        if r.ok and r.text.startswith("Company Name") and r.text.count("\n") > 400:
+            N500_FILE.write_text(r.text)
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def load_nifty500():
+    try:
+        with open(N500_FILE, newline="") as f:
+            return {r["Symbol"].strip(): r["Industry"].strip() for r in csv.DictReader(f) if r.get("Symbol")}
+    except FileNotFoundError:
+        return {}
+
+
+NIFTY500 = load_nifty500()
+SECTOR_OF = {s: CUSTOM_TO_OFFICIAL.get(sec, sec) for sec, names in SECTORS.items() for s in names.split()}
+SECTOR_OF.update(NIFTY500)
 
 
 # ============================================================ indicators
@@ -500,8 +545,8 @@ def score_stock(candles, prev_close, oi_change_pct=None, now_ts=None):
 
 # ============================================================ data sources
 def sample_universe():
-    names = [s for names in SECTORS.values() for s in names.split()]
-    return sorted(set(names))
+    """Every Nifty 500 stock plus every F&O stock."""
+    return sorted(set(NIFTY500) | set(FNO_SAMPLE))
 
 
 def sample_candles(symbol, n=LOOKBACK_DAYS * BARS_PER_DAY):
@@ -557,11 +602,21 @@ class Kite:
             return r
         r.raise_for_status()
 
+    def universe(self, extra=()):
+        """Every F&O stock (with its nearest future) plus every symbol in `extra` (Nifty 500)."""
+        fno = self.fno_universe()
+        out = {u: {**v, "fno": True} for u, v in fno.items()}
+        for sym in extra:
+            if sym not in out and sym in self.nse_tok:
+                out[sym] = {"nse_token": self.nse_tok[sym], "fno": False}
+        return out
+
     def fno_universe(self):
         """Nearest-month stock futures -> {underlying: {nse_token, fut_token}}."""
         nfo = list(csv.DictReader(io.StringIO(self._get("/instruments/NFO").text)))
         nse = list(csv.DictReader(io.StringIO(self._get("/instruments/NSE").text)))
         nse_tok = {r["tradingsymbol"]: r["instrument_token"] for r in nse if r["segment"] == "NSE"}
+        self.nse_tok = nse_tok
         futs = {}
         for r in nfo:
             if r["instrument_type"] != "FUT" or r["segment"] != "NFO-FUT":
@@ -644,12 +699,13 @@ class KiteFeed:
             print(*a, flush=True)
 
     def bootstrap(self):
-        uni = self.k.fno_universe()
-        self.log(f"F&O stocks: {len(uni)} - loading history (takes a couple of minutes)...")
+        uni = self.k.universe(NIFTY500.keys())
+        self.log(f"Stocks: {len(uni)} (F&O {sum(1 for v in uni.values() if v.get('fno'))}) - "
+                 "loading history (takes a few minutes)...")
         for i, (sym, info) in enumerate(sorted(uni.items()), 1):
             try:
                 c = self.k.candles(info["nse_token"])
-                poi = self.k.prev_day_oi(info["fut_token"])
+                poi = self.k.prev_day_oi(info["fut_token"]) if info.get("fno") else None
             except Exception as e:  # one bad symbol shouldn't kill the run
                 self.log(f"  skip {sym}: {e}")
                 continue
@@ -663,14 +719,14 @@ class KiteFeed:
 
     def refresh(self, now_ts=None):
         st = self.state
-        keys = [f"NSE:{s}" for s in st] + [f"NFO:{v['fut_symbol']}" for v in st.values()]
+        keys = [f"NSE:{s}" for s in st] + [f"NFO:{v['fut_symbol']}" for v in st.values() if v.get("fut_symbol")]
         q = self.k.quotes(keys)
         now_ts = now_ts or int(time.time())
         live = market_open(datetime.fromtimestamp(now_ts, IST))
         b = _bucket(now_ts)
         for sym, v in st.items():
             eq = q.get(f"NSE:{sym}") or {}
-            fut = q.get(f"NFO:{v['fut_symbol']}") or {}
+            fut = (q.get(f"NFO:{v['fut_symbol']}") or {}) if v.get("fut_symbol") else {}
             v["prev_close"] = (eq.get("ohlc") or {}).get("close") or v["prev_close"]
             v["oi"] = fut.get("oi") or v["oi"]
             v["oi_lo"] = fut.get("oi_day_low")
@@ -711,7 +767,7 @@ class KiteFeed:
                 oi_chg = (oi - v["oi_lo"]) / v["oi_lo"] * 100
             else:
                 oi_chg = None
-            yield sym, v["candles"], v["prev_close"], oi_chg
+            yield sym, v["candles"], v["prev_close"], oi_chg, bool(v.get("fno", True))
 
 
 def kite_from_env():
@@ -728,9 +784,10 @@ def load_kite(debug):
 
 
 def load_sample(debug):
+    fno = set(FNO_SAMPLE)
     for sym in sample_universe():
         c, pc, oi = sample_candles(sym)
-        yield sym, c, pc, oi
+        yield sym, c, pc, (oi if sym in fno else None), sym in fno
 
 
 # ============================================================ main
@@ -783,9 +840,12 @@ def pick_side(order, stocks, label):
 
 def build(rows, now_ts=None):
     stocks, hist = {}, {}
-    for sym, candles, prev_close, oi_chg in rows:
+    for row in rows:
+        sym, candles, prev_close, oi_chg = row[:4]
+        fno = row[4] if len(row) > 4 else True
         r = score_stock(candles, prev_close, oi_chg, now_ts)
         r["sector"] = SECTOR_OF.get(sym, "Others")
+        r["fno"] = fno
         # compact: [unix_seconds, o, h, l, c, v]
         def compact(cs):
             return [[_ts(c[0]), round(c[1], 2), round(c[2], 2), round(c[3], 2), round(c[4], 2), int(c[5])] for c in cs]
@@ -799,8 +859,10 @@ def build(rows, now_ts=None):
         stocks[sym] = r
 
     ranked = sorted(stocks.items(), key=lambda kv: kv[1]["score"], reverse=True)
-    bull = [s for s, r in ranked if r["direction"] > 0 and r["score"] > 0][:BOARD_SIZE]
-    bear = [s for s, r in ranked if r["direction"] < 0 and r["score"] > 0][:BOARD_SIZE]
+    # the Liquidity Board is F&O only (it leans on futures OI); every stock still
+    # shows in the flow, funnel and sectors
+    bull = [s for s, r in ranked if r["fno"] and r["direction"] > 0 and r["score"] > 0][:BOARD_SIZE]
+    bear = [s for s, r in ranked if r["fno"] and r["direction"] < 0 and r["score"] > 0][:BOARD_SIZE]
 
     # percentile on one signed scale: strongest bullish ~p100, strongest bearish ~p0
     signed = sorted((r["score"] * (r["direction"] or 0), s) for s, r in stocks.items())
@@ -880,6 +942,7 @@ def build(rows, now_ts=None):
             dn[b] += 1
 
     return {
+        "fno_count": sum(1 for r in stocks.values() if r["fno"]),
         "bull_count": sum(1 for r in stocks.values() if r["pChange"] > 0),
         "bear_count": sum(1 for r in stocks.values() if r["pChange"] < 0),
         "choppy_count": sum(1 for r in stocks.values() if r["choppy"]),
@@ -1013,6 +1076,7 @@ class FirebasePush:
         for k, v in payload["stocks"].items():
             stocks[ids[k]] = {
                 "sector": v["sector"], "path": scaled(v["path"]), "pChange": round(v["pChange"] * sc, 2),
+                "fno": v.get("fno", True),
                 "direction": v["direction"], "choppy": v["choppy"], "score": round(v["score"] / 5) * 5,
                 "rank": v.get("rank"), "buildup": v.get("buildup"), "gate": v["gate"],
                 "rank_delta": v.get("rank_delta"), "new_top10": v.get("new_top10"), "pick": v.get("pick"),
@@ -1048,7 +1112,9 @@ class FirebasePush:
         import gzip
         slim = dict(payload)
         slim.pop("_hist", None)
-        slim["stocks"] = {k: {kk: vv for kk, vv in v.items() if kk != "candles"}
+        # candles, liquidity and (except for board stocks) order blocks are fetched only when someone opens that stock
+        slim["stocks"] = {k: {kk: vv for kk, vv in v.items()
+                              if kk not in ("candles", "liquidity") and (kk != "order_blocks" or v.get("rank"))}
                           for k, v in payload["stocks"].items()}
         raw = json.dumps(slim, separators=(",", ":")).encode()
         return base64.b64encode(gzip.compress(raw, 6)).decode()
@@ -1078,9 +1144,11 @@ class FirebasePush:
                        data=json.dumps(self.pack(self.preview(payload))), timeout=30)
         r.raise_for_status()
         if force_candles or time.time() - self.last_candles > self.CANDLE_PUSH_S:
-            candles = {k.replace(".", "_"): v["candles"] for k, v in payload["stocks"].items()}
-            r = self.r.put(f"{self.db}/ob/candles.json", params={"auth": tok},
-                           data=json.dumps(candles, separators=(",", ":")), timeout=60)
+            detail = {k.replace(".", "_"): {"c": v["candles"], "ob": v.get("order_blocks", []),
+                                             "lq": v.get("liquidity", [])}
+                      for k, v in payload["stocks"].items()}
+            r = self.r.put(f"{self.db}/ob/detail.json", params={"auth": tok},
+                           data=json.dumps(detail, separators=(",", ":")), timeout=90)
             r.raise_for_status()
             self.last_candles = time.time()
 

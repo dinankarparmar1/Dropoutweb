@@ -66,7 +66,7 @@ button,input{font-family:inherit;}
 .lockbox .alt button{background:transparent;border:1px solid rgba(212,175,55,.45);color:#f3d576;border-radius:100px;padding:10px 18px;font-weight:600;cursor:pointer;margin-top:8px;}
 
 /* STAGE */
-.stage{position:relative;display:flex;flex:1;min-height:640px;height:calc(100vh - 92px);}
+.stage{position:relative;display:flex;flex:1;min-height:640px;height:calc(100vh - 136px);}
 .flow{position:relative;flex:1 1 50%;min-width:0;}
 #flowc{position:absolute;inset:0;width:100%;height:100%;}
 .counter{position:absolute;top:4px;font-family:var(--mono);text-align:right;line-height:1.05;pointer-events:none;}
@@ -103,6 +103,16 @@ button,input{font-family:inherit;}
 .card.xl .bu{display:inline-block;margin:0 0 0 6px;vertical-align:middle;}
 .card.xl .pc{line-height:1.05;}
 .card.l .sym{font-size:12.5px;} .card.l .pc{font-size:12px;}
+
+/* SECTOR BAR */
+.secbar{display:flex;gap:6px;padding:8px 16px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin;}
+.secbar::-webkit-scrollbar{height:4px;} .secbar::-webkit-scrollbar-thumb{background:#222;border-radius:4px;}
+.secbar button{flex:0 0 auto;display:flex;gap:7px;align-items:center;background:#0d1011;border:1px solid var(--line);color:var(--m);border-radius:8px;padding:6px 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;cursor:pointer;white-space:nowrap;}
+.secbar button b{font-weight:700;}
+.secbar button i{font-style:normal;color:var(--md);}
+.secbar button.on{border-color:#9cc3ff;background:rgba(59,130,246,.16);color:#fff;box-shadow:0 0 12px -2px rgba(59,130,246,.6);}
+.secbar button.all.on{border-color:rgba(57,255,122,.5);background:var(--gd);box-shadow:none;color:var(--g);}
+body.v-sec .secbar{display:none;}
 
 /* VIEW SWITCH + FOCUS CHIP */
 .seg{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:9px;background:#0d1011;}
@@ -358,6 +368,7 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
   .col{display:contents;}
   .card{min-height:84px;}
   .card.xl{grid-column:span 2;min-height:150px;grid-row:span 2;}
+  .card.dim{display:none;}
   .search{width:100%;}
   .top{flex-wrap:wrap;}
   .chips{margin-left:0;justify-content:flex-start;}
@@ -425,6 +436,7 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
       <div class="setups"><span class="xr-t">◉ SETUPS</span><div id="picks"></div><span class="hint">TAP TO OPEN · TOP 3 PER SIDE</span></div>
     </section>
 
+    <div class="secbar" id="secbar"></div>
     <div class="stage" id="stage">
       <div class="flow" id="flow">
         <canvas id="flowc"></canvas>
@@ -515,7 +527,7 @@ var LIVE_URL = 'data/orderblock.live.json', DATA_URL = 'data/orderblock.json', R
 
 var G = '#39ff7a', R = '#ff3b5c', B = '#3b82f6', AMB = '#f5a623';
 var D = null, HL = null, FUNNEL = {}, ORDER = [], GEO = null, CUR = null, FOCUS = null, HSEC = null, LABELS = [], VIEW = 'flow';
-var SHORT = {'PSU Banks':'PSU BANK','Private Banks':'PVT BANK','NBFC & Lending':'NBFC','Insurance':'INSURE','Capital Markets':'CAP MKTS','IT':'IT','Auto':'AUTO','Auto Ancillaries':'AUTO ANC','Pharma':'PHARMA','Healthcare':'HEALTH','FMCG':'FMCG','Metals & Mining':'METALS','Oil & Gas':'OIL&GAS','Power':'POWER','Capital Goods':'CAP GOODS','Defence':'DEFENCE','Infra & Construction':'INFRA','Logistics':'LOGISTICS','Cement & Building':'CEMENT','Chemicals':'CHEMICAL','Consumer Durables':'DURABLES','Retail & Internet':'RETAIL','Telecom':'TELECOM','Media':'MEDIA','Realty':'REALTY','Others':'OTHERS'};
+var SHORT = {'Financial Services':'FIN SERV','Capital Goods':'CAP GOODS','Healthcare':'HEALTH','Automobile and Auto Components':'AUTO','Fast Moving Consumer Goods':'FMCG','Information Technology':'IT','Chemicals':'CHEMICAL','Consumer Services':'CONS SERV','Oil Gas & Consumable Fuels':'OIL&GAS','Consumer Durables':'DURABLES','Power':'POWER','Metals & Mining':'METALS','Services':'SERVICES','Construction':'CONSTRUCT','Construction Materials':'CEMENT','Realty':'REALTY','Telecommunication':'TELECOM','Textiles':'TEXTILES','Media Entertainment & Publication':'MEDIA','Diversified':'DIVERSIFD','Forest Materials':'FOREST','PSU Banks':'PSU BANK','Private Banks':'PVT BANK','NBFC & Lending':'NBFC','Insurance':'INSURE','Capital Markets':'CAP MKTS','IT':'IT','Auto':'AUTO','Auto Ancillaries':'AUTO ANC','Pharma':'PHARMA','Healthcare':'HEALTH','FMCG':'FMCG','Metals & Mining':'METALS','Oil & Gas':'OIL&GAS','Power':'POWER','Capital Goods':'CAP GOODS','Defence':'DEFENCE','Infra & Construction':'INFRA','Logistics':'LOGISTICS','Cement & Building':'CEMENT','Chemicals':'CHEMICAL','Consumer Durables':'DURABLES','Retail & Internet':'RETAIL','Telecom':'TELECOM','Media':'MEDIA','Realty':'REALTY','Others':'OTHERS'};
 function short(n){ return SHORT[n] || n.toUpperCase().slice(0, 9); }
 function inFocus(k){ var sec = HSEC || FOCUS; return !sec || D.stocks[k].sector === sec; }
 function $(i){ return document.getElementById(i); }
@@ -729,7 +741,7 @@ function drawFlow(){
   x.strokeStyle = 'rgba(255,255,255,.15)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx0, sy); x.lineTo(sx1, sy); x.stroke();
   var mlast = mp.length ? mp[mp.length - 1] : 0;
   x.font = '700 10.5px JetBrains Mono, monospace'; x.fillStyle = mlast >= 0 ? G : R;
-  x.fillText('F&O AVG ' + pc(mlast), cx0 + 4, 12);
+  x.fillText('MARKET AVG ' + pc(mlast), cx0 + 4, 12);
 
   // sector levels (blue lines) + every sector label, spread so none overlap
   var smax = Math.max.apply(null, D.sectors.map(function(s){ return s.count; }));
@@ -768,6 +780,7 @@ function drawFlow(){
   syms.forEach(function(k){
     var q = PATHS[k]; if (q.n < 1 || k === HL) return;
     var foc = inFocus(k), sel = (HSEC || FOCUS) && foc, up = D.stocks[k].pChange >= 0;
+    if (!foc) return;                       // a sector is selected: other sectors' lines disappear
     var path = P2[k] = (csig && PCACHE.p[k]) || (PCACHE.p[k] = smoothPath(q, X, Y, y0));
     var star = MOV[k] < TOPN;
     x.lineWidth = sel ? 1.6 : star ? 1.1 : 0.8;
@@ -790,10 +803,24 @@ function drawFlow(){
   }
   x.globalCompositeOperation = 'source-over'; x.restore();
 
-  // focused sector: name every one of its stocks at the end of its line
+  // selected sector's own average line
+  var fsc = (HSEC || FOCUS) && D.sectors.filter(function(z){ return z.name === (HSEC || FOCUS); })[0];
+  if (fsc && fsc.path && fsc.path.length) {
+    x.strokeStyle = '#9cc3ff'; x.lineWidth = 3; x.shadowColor = '#3b82f6'; x.shadowBlur = 14;
+    x.beginPath(); fsc.path.forEach(function(v, i){ i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v)); }); x.stroke();
+    x.shadowBlur = 0;
+    var lp = fsc.path[fsc.path.length - 1];
+    x.font = '800 11px JetBrains Mono, monospace'; x.fillStyle = '#cfe0ff';
+    x.fillText(short(fsc.name) + ' AVG ' + pc(fsc.avg), cx0 + 8, Y(lp) - 8);
+  }
+
+  // focused sector: name its stocks at the end of their lines (top/bottom movers if many)
   var fsec = HSEC || FOCUS;
   if (fsec) {
-    var ends = syms.filter(function(k){ return D.stocks[k].sector === fsec && PATHS[k].n >= 1; })
+    var mem = syms.filter(function(k){ return D.stocks[k].sector === fsec && PATHS[k].n >= 1; })
+      .sort(function(a, b){ return D.stocks[b].pChange - D.stocks[a].pChange; });
+    if (mem.length > 18) mem = mem.slice(0, 9).concat(mem.slice(-9));
+    var ends = mem
       .map(function(k){ var q = PATHS[k]; return {k: k, x: cx1, y: Y(q.end), up: D.stocks[k].pChange >= 0}; })
       .sort(function(a, b){ return a.y - b.y; });
     ends.forEach(function(e, i){ e.ly = i ? Math.max(e.y, ends[i - 1].ly + 11) : e.y; });
@@ -811,11 +838,11 @@ function drawFlow(){
   x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1.2; x.shadowColor = '#fff'; x.shadowBlur = 6;
   x.beginPath(); x.moveTo(cx0, y0); x.lineTo(fx1, y0); x.stroke(); x.shadowBlur = 0;
 
-  x.font = '700 10px JetBrains Mono, monospace'; x.fillStyle = '#fff'; x.fillText(String(syms.length), cx1 - 26, y0 - 5);
+  x.font = '700 10px JetBrains Mono, monospace'; x.fillStyle = '#fff'; x.fillText(String((HSEC || FOCUS) ? syms.filter(inFocus).length : syms.length), cx1 - 26, y0 - 5);
 
   // funnel: all stocks sorted by % change (bulls above zero, bears below)
   ORDER = syms.slice().sort(function(a, b){ return D.stocks[b].pChange - D.stocks[a].pChange; });
-  var ups = ORDER.filter(function(k){ return D.stocks[k].pChange >= 0; }), dns = ORDER.filter(function(k){ return D.stocks[k].pChange < 0; });
+  var ups = ORDER.filter(function(k){ return inFocus(k) && D.stocks[k].pChange >= 0; }), dns = ORDER.filter(function(k){ return inFocus(k) && D.stocks[k].pChange < 0; });
   var pmax = Math.max.apply(null, ORDER.map(function(k){ return Math.abs(D.stocks[k].pChange); }).concat([0.5]));
   FUNNEL = {};
   function lane(list, ya, yb, col){
@@ -874,7 +901,8 @@ function drawLinks(){
     var sym = c.dataset.sym, fy = FUNNEL[sym]; if (fy == null) return;
     var r = c.getBoundingClientRect(), bull = c.classList.contains('bull'), on = sym === HL;
     var x0 = fl.right - st.left - 2, y0 = fy + (fl.top - st.top), x1 = r.left - st.left, y1 = r.top - st.top + r.height / 2, mid = (x0 + x1) / 2;
-    if (!inFocus(sym) && !on) { x.globalAlpha = 0.12; } else x.globalAlpha = 1;
+    if (!inFocus(sym) && !on) return;
+    x.globalAlpha = 1;
     x.strokeStyle = on ? (bull ? G : R) : bull ? 'rgba(57,255,122,.45)' : 'rgba(255,59,92,.42)';
     x.lineWidth = on ? 2.6 : 1;
     if (on) { x.shadowColor = bull ? G : R; x.shadowBlur = 14; }
@@ -900,7 +928,7 @@ function setHL(k){
 function tipHTML(k){
   var s = D.stocks[k], up = s.pChange >= 0, pos = ORDER.indexOf(k) + 1;
   return '<div class="t1"><span class="ic" style="background:' + (up ? G : R) + '">' + (PV() ? '?' : esc(k[0])) + '</span>' + nm(k) + '</div>' +
-    '<div class="t2">' + esc(s.sector).toUpperCase() + ' · ' + esc(sectorAvgText(s.sector)) + '</div>' +
+    '<div class="t2">' + esc(s.sector).toUpperCase() + ' · ' + esc(sectorAvgText(s.sector)) + (s.fno === false ? ' · CASH' : ' · F&O') + '</div>' +
     '<div class="r"><span>₹' + f2(s.price) + '</span><span class="' + (up ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span></div>' +
     '<div class="r"><span>RANK</span><span>#' + pos + '/' + ORDER.length + (s.rank ? ' · board ' + two(s.rank) : '') + '</span></div>' +
     '<div class="r"><span>OI</span><span>' + (s.oi_change_pct == null ? '—' : pc(s.oi_change_pct)) + ' · ' + esc((s.buildup || '—').toUpperCase()) + '</span></div>' +
@@ -979,7 +1007,26 @@ $('flowc').addEventListener('click', function(e){
 function setFocus(sec){
   FOCUS = sec; HSEC = null;
   $('focus').style.display = sec ? 'inline-flex' : 'none'; $('focus-n').textContent = sec ? short(sec) : '';
-  drawFlow(); drawLinks();
+  renderSecbar(); drawFlow(); drawLinks();
+}
+function renderSecbar(){
+  if (!D) return;
+  var n = Object.keys(D.stocks).length;
+  var h = '<button class="all' + (FOCUS ? '' : ' on') + '" data-s="">ALL <b>' + n + '</b></button>';
+  h += D.sectors.map(function(sc){
+    return '<button class="' + (FOCUS === sc.name ? 'on' : '') + '" data-s="' + esc(sc.name) + '" title="' + esc(sc.name) + '">' +
+      esc(short(sc.name)) + ' <b class="' + (sc.avg >= 0 ? 'up' : 'dn') + '">' + pc(sc.avg) + '</b> <i>' + sc.count + '</i></button>';
+  }).join('');
+  var bar = $('secbar'), keep = bar.scrollLeft;
+  bar.innerHTML = h; bar.scrollLeft = keep;
+  var on = bar.querySelector('button.on:not(.all)'); if (on && (on.offsetLeft < bar.scrollLeft || on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollLeft = on.offsetLeft - 16;
+  bar.querySelectorAll('button').forEach(function(b){
+    b.onclick = function(){ setFocus(b.dataset.s ? (FOCUS === b.dataset.s ? null : b.dataset.s) : null); };
+    if (!mobile()) {
+      b.onmouseenter = function(){ if (b.dataset.s && b.dataset.s !== FOCUS) { HSEC = b.dataset.s; drawFlow(); drawLinks(); } };
+      b.onmouseleave = function(){ if (HSEC) { HSEC = null; drawFlow(); drawLinks(); } };
+    }
+  });
 }
 $('focus').onclick = function(){ setFocus(null); };
 var VIEWS = ['flow', 'sec', 'home', 'journal', 'settings'];
@@ -1434,6 +1481,7 @@ function renderHome(){ if (D && window.OBX) window.OBX.home(); }
 // ---------------------------------------------------------------- load
 function renderAll(){
   ORDER = Object.keys(D.stocks).sort(function(a, b){ return D.stocks[b].pChange - D.stocks[a].pChange; });
+  renderSecbar();
   if (VIEW === 'sec') { renderSectors(); } else if (VIEW === 'home') { renderHome(); } else if (VIEW === 'flow') { renderXray(); renderCards(); drawFlow(); drawLinks(); }
   if (CUR) drawDetail();
 }
@@ -1556,8 +1604,8 @@ function fbAccess(){
 function fbCandles(k, redraw){
   if (FB.ts[k] && Date.now() - FB.ts[k] < 60000) return;
   FB.ts[k] = Date.now();
-  firebase.database().ref('ob/candles/' + k.replace(/\./g, '_')).once('value').then(function(snap){
-    var c = snap.val(); if (!c) return;
+  firebase.database().ref('ob/detail/' + k.replace(/\./g, '_')).once('value').then(function(snap){
+    var c = snap.val(); if (!c || !c.c) return;
     FB.candles[k] = c; attachCandles();
     if (redraw && CUR === k) drawDetail();
   }).catch(function(){});
@@ -1565,9 +1613,9 @@ function fbCandles(k, redraw){
 function attachCandles(){
   Object.keys(FB.candles).forEach(function(k){
     var s = D.stocks[k]; if (!s) return;
-    var c = FB.candles[k], last = c[c.length - 1];
+    var det = FB.candles[k], c = det.c, last = c[c.length - 1];
     if (last && s.price) { last[4] = s.price; last[2] = Math.max(last[2], s.price); last[3] = Math.min(last[3], s.price); }
-    s.candles = c;
+    s.candles = c; s.order_blocks = det.ob || []; s.liquidity = det.lq || [];
   });
   if (CUR && FB.live) fbCandles(CUR, true);
 }

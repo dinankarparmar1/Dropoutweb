@@ -128,12 +128,13 @@ def test_kite_source_end_to_end(monkeypatch):
 
     rows = list(ob.load_kite(False))
     assert [r[0] for r in rows] == ["SBIN"]          # index future skipped
-    sym, c, prev_close, oi = rows[0]
+    sym, c, prev_close, oi, fno = rows[0]
+    assert fno is True
     assert prev_close == 820.0 and round(oi, 1) == 10.0   # 110000 vs yesterday's 100000
     assert isinstance(c[0][0], int) and c[-1][4] == 840.0
     out = ob.build(rows)
     s = out["stocks"]["SBIN"]
-    assert s["sector"] == "PSU Banks" and len(s["path"]) == 25 and s["buildup"] == "Long build-up"
+    assert s["sector"] == "Financial Services" and len(s["path"]) == 25 and s["buildup"] == "Long build-up"
 
 
 
@@ -166,7 +167,7 @@ def test_live_refresh_builds_new_candle_and_volume():
     k.q["NSE:SBIN"] = {"last_price": 101.5, "volume": 1450, "ohlc": {"close": 99.0}}
     feed.refresh(now_ts=t0 + 400)
     assert c[-1][3] == 101.5 and c[-1][5] == 150
-    sym, cs, pc, oi = next(feed.rows())
+    sym, cs, pc, oi, fno = next(feed.rows())
     assert pc == 99.0 and round(oi, 1) == 10.0
 
 
@@ -178,7 +179,8 @@ def test_firebase_pack_roundtrip_drops_candles():
     s = ob.FirebasePush.pack(payload)
     back = json.loads(gzip.decompress(base64.b64decode(s)))
     k = next(iter(back["stocks"]))
-    assert "candles" not in back["stocks"][k] and back["board"] == payload["board"]
+    assert "candles" not in back["stocks"][k] and "liquidity" not in back["stocks"][k]
+    assert back["board"] == payload["board"]
     assert len(s) < len(json.dumps(payload)) / 3
 
 

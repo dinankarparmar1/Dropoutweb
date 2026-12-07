@@ -81,6 +81,11 @@ def print_rules():
     verified = "auth != null && auth.token.email_verified === true"
     rules = {"rules": {
         ".read": False, ".write": False,
+        "kite": {
+            "request": {".read": f"auth != null && auth.token.email === '{writer}'",
+                        ".write": f"({verified} && {admin}) || (auth != null && auth.token.email === '{writer}')"},
+            "status": {".read": f"{verified} && {admin}",
+                       ".write": f"auth != null && auth.token.email === '{writer}'"}},
         "preview": {".read": True, ".write": f"auth != null && auth.token.email === '{writer}'"},
         "ob": {
             ".read": f"{verified} && root.child('allowed').child({me}).val() === true",
@@ -141,16 +146,25 @@ def login(api_key, api_secret):
         pass
     raw = input("\nAfter logging in, paste the FULL URL you were redirected to (or just the request_token):\n> ").strip()
     req = parse_qs(urlparse(raw).query).get("request_token", [raw])[0]
-    checksum = hashlib.sha256((api_key + req + api_secret).encode()).hexdigest()
+    try:
+        tok = exchange(api_key, api_secret, req)
+    except RuntimeError as e:
+        sys.exit(str(e))
+    print("Logged in. Token saved for today.")
+    return tok
+
+
+def exchange(api_key, api_secret, request_token):
+    """request_token (from the Kite login redirect) -> access_token, cached in .kite_token.json"""
+    checksum = hashlib.sha256((api_key + request_token + api_secret).encode()).hexdigest()
     r = requests.post("https://api.kite.trade/session/token",
-                      data={"api_key": api_key, "request_token": req, "checksum": checksum},
+                      data={"api_key": api_key, "request_token": request_token, "checksum": checksum},
                       headers={"X-Kite-Version": "3"}, timeout=20)
     if r.status_code != 200:
-        sys.exit(f"Kite login failed ({r.status_code}): {r.text[:300]}")
+        raise RuntimeError(f"Kite login failed ({r.status_code}): {r.text[:300]}")
     tok = r.json()["data"]["access_token"]
     TOKEN.write_text(json.dumps({"api_key": api_key, "access_token": tok,
                                  "created": datetime.now(IST).isoformat()}))
-    print("Logged in. Token saved for today.")
     return tok
 
 

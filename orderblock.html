@@ -330,18 +330,11 @@ body.preview .lockbox .stats{margin-bottom:12px;}
   <div id="adm-list">Loading…</div>
 </div></div>
 
+<script src="assets/js/ob-config.js"></script>
 <script>
 (function(){
 'use strict';
-var CONFIG = {
-  requireLogin: true,
-  // Family-only live view. Paste the web-app config from Firebase console
-  // (Project settings > Your apps). These values are public by design;
-  // the database rules decide who can actually read the live data.
-  firebase: { apiKey: '', authDomain: '', databaseURL: '', projectId: '', appId: '' },
-  // Google e-mails that see the Requests panel and can approve people
-  adminEmails: []
-};
+var CONFIG = Object.assign({ requireLogin: true, firebase: {}, adminEmails: [] }, window.OB_CONFIG || {});
 var LIVE_URL = 'data/orderblock.live.json', DATA_URL = 'data/orderblock.json', REFRESH_MS = 60000, SESSION_BARS = 25;
 
 var G = '#39ff7a', R = '#ff3b5c', B = '#3b82f6';

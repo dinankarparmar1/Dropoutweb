@@ -673,6 +673,16 @@ class FirebasePush:
         self.expires = time.time() + int(j.get("expiresIn", 3600))
         return self.id_token
 
+    def get(self, path):
+        r = self.r.get(f"{self.db}/{path}.json", params={"auth": self._auth()}, timeout=20)
+        r.raise_for_status()
+        return r.json()
+
+    def put(self, path, value):
+        r = self.r.put(f"{self.db}/{path}.json", params={"auth": self._auth()},
+                       data=json.dumps(value), timeout=20)
+        r.raise_for_status()
+
     def seed_allowed(self, emails):
         """Approve these e-mails (family/admin) so they never have to request access."""
         keys = {e.strip().lower().replace(".", ","): True for e in emails if e.strip()}

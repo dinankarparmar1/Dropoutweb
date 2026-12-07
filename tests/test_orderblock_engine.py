@@ -214,3 +214,45 @@ def test_preview_hides_names_prices_and_exact_percent():
     shown = sorted(v["pChange"] for v in pv["stocks"].values())
     assert real != shown                                          # % are scaled, not exact
     assert fp.preview(payload)["board"] == pv["board"]            # stable ids within a run
+
+
+def test_daemon_phone_login_flow(monkeypatch, tmp_path):
+    """Token dropped by kite-login.html -> exchanged -> engine started -> status pushed."""
+    import importlib.util, datetime as dt
+    spec = importlib.util.spec_from_file_location("server_daemon", ob.ROOT / "scripts" / "server_daemon.py")
+    sd = importlib.util.module_from_spec(spec); spec.loader.exec_module(sd)
+
+    store = {"kite/request": None}
+    statuses = []
+
+    class FakeFB:
+        def get(self, p): return store.get(p)
+        def put(self, p, v):
+            if p == "kite/status": statuses.append(v["state"])
+            elif p == "kite/request/used": store["kite/request"]["used"] = True
+            else: store[p] = v
+
+    d = object.__new__(sd.Daemon)
+    d.env, d.api_key, d.secret, d.fb, d.last_status = {"LIVE_EVERY": "20"}, "k", "s", FakeFB(), None
+    now = dt.datetime(2026, 12, 8, 9, 0, tzinfo=sd.IST)
+    calls = {"n": 0}
+
+    def fake_sleep(_):
+        calls["n"] += 1
+        if calls["n"] == 2:   # phone login happens while the daemon is waiting
+            store["kite/request"] = {"token": "REQ123", "ts": now.timestamp() * 1000, "used": False}
+    monkeypatch.setattr(sd.time, "sleep", fake_sleep)
+    monkeypatch.setattr(sd.rk, "cached_token", lambda k: None)
+    got = {}
+    monkeypatch.setattr(sd.rk, "exchange", lambda k, s, r: got.setdefault("req", r) and "ACCESS")
+    monkeypatch.setattr(sd.ob, "run_live", lambda out, every=20: got.setdefault("live", every))
+
+    class FixedDT(dt.datetime):
+        @classmethod
+        def now(cls, tz=None): return now
+    monkeypatch.setattr(sd, "datetime", FixedDT)
+
+    d.run_day(now)
+    assert got == {"req": "REQ123", "live": 20}
+    assert store["kite/request"]["used"] is True
+    assert statuses == ["waiting", "starting", "closed"]

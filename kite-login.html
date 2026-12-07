@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050607">
+<title>Kite Login · Order Block Terminal</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050607;--g:#39ff7a;--r:#ff3b5c;--w:#eef2f0;--m:#8a948f;--md:#4d5551;--gold:#d4af37;--mono:'JetBrains Mono',ui-monospace,monospace;}
+*{box-sizing:border-box;}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--w);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(57,255,122,.08),transparent 60%),var(--bg);}
+.box{width:min(420px,100%);background:#0d1011;border:1px solid rgba(212,175,55,.4);border-radius:18px;padding:26px 22px;text-align:center;}
+.top{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--m);}
+h1{font-family:var(--mono);font-size:20px;margin:8px 0 18px;}
+.state{border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px;margin-bottom:18px;}
+.state .s{font-family:var(--mono);font-weight:800;font-size:15px;letter-spacing:.06em;}
+.state .msg{color:var(--m);font-size:13px;margin-top:6px;line-height:1.5;}
+.state .t{color:var(--md);font-size:11px;margin-top:8px;font-family:var(--mono);}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:middle;background:var(--md);}
+.live .dot{background:var(--g);box-shadow:0 0 10px var(--g);animation:p 1.4s infinite;}
+.waiting .dot,.starting .dot{background:var(--gold);animation:p 1.4s infinite;}
+.error .dot{background:var(--r);}
+@keyframes p{50%{opacity:.3}}
+.btn{display:block;width:100%;border:0;border-radius:100px;padding:15px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px;
+  background:linear-gradient(135deg,#f3d576,#d4af37 55%,#8a6d1f);color:#1a1305;text-decoration:none;}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.15);color:var(--w);font-weight:600;}
+.note{font-size:11.5px;color:var(--md);margin-top:16px;line-height:1.6;}
+.who{font-size:12px;color:var(--m);margin-top:14px;}
+.who button{background:none;border:0;color:var(--m);text-decoration:underline;cursor:pointer;font-size:12px;}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="top">DROPOUT TRADERS · ADMIN</div>
+  <h1>KITE DAILY LOGIN</h1>
+  <div class="state" id="st"><div class="s"><span class="dot"></span><span id="st-s">LOADING…</span></div><div class="msg" id="st-m"></div><div class="t" id="st-t"></div></div>
+  <div id="act"></div>
+  <div class="who" id="who"></div>
+  <div class="note">Aapka password/TOTP sirf Zerodha ke page par jaata hai. Yahan se server ko sirf ek chhota, kuch minute ka token jaata hai — API secret server par hi rehta hai.</div>
+</div>
+
+<script src="assets/js/ob-config.js"></script>
+<script>
+(function(){
+'use strict';
+var C = window.OB_CONFIG || {}, FB = C.firebase || {};
+function $(i){ return document.getElementById(i); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function show(state, msg, t){
+  $('st').className = 'state ' + state;
+  var label = {live: 'LIVE ✅', waiting: 'LOGIN KA WAIT', starting: 'STARTING…', closed: 'MARKET CLOSED', sleeping: 'SLEEPING', skipped: 'AAJ SKIP', error: 'ERROR', sent: 'TOKEN BHEJ DIYA', none: 'SERVER OFFLINE?'}[state] || state.toUpperCase();
+  $('st-s').textContent = label; $('st-m').textContent = msg || ''; $('st-t').textContent = t || '';
+}
+if (!FB.apiKey || !FB.databaseURL || !C.kiteApiKey) { show('error', 'assets/js/ob-config.js mein Firebase config aur kiteApiKey bharna baaki hai.'); return; }
+
+// a Kite redirect lands here with ?request_token=...&status=success
+var q = new URLSearchParams(location.search);
+var reqTok = q.get('status') === 'success' ? q.get('request_token') : null;
+if (q.get('request_token')) history.replaceState(null, '', location.pathname);
+
+function kiteUrl(){ return 'https://kite.zerodha.com/connect/login?v=3&api_key=' + encodeURIComponent(C.kiteApiKey); }
+function isAdmin(u){ return u && (C.adminEmails || []).map(function(x){ return x.toLowerCase(); }).indexOf((u.email || '').toLowerCase()) > -1; }
+function load(src){ return new Promise(function(ok, bad){ var t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = bad; document.head.appendChild(t); }); }
+
+var base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+load(base + 'firebase-app-compat.js')
+  .then(function(){ return Promise.all([load(base + 'firebase-auth-compat.js'), load(base + 'firebase-database-compat.js')]); })
+  .then(function(){
+    firebase.initializeApp(FB);
+    firebase.auth().onAuthStateChanged(function(u){
+      if (!u) {
+        show('none', 'Pehle apne admin Google account se sign in karo.');
+        $('act').innerHTML = '<button class="btn" id="g">Sign in with Google</button>';
+        $('g').onclick = function(){ firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()); };
+        $('who').textContent = '';
+        return;
+      }
+      $('who').innerHTML = esc(u.email) + ' · <button id="out">logout</button>';
+      $('out').onclick = function(){ firebase.auth().signOut(); };
+      if (!isAdmin(u)) { show('error', 'Ye page sirf admin ke liye hai.'); $('act').innerHTML = ''; return; }
+
+      var db = firebase.database();
+      if (reqTok) {
+        var t = reqTok; reqTok = null;
+        db.ref('kite/request').set({token: t, ts: firebase.database.ServerValue.TIMESTAMP, used: false})
+          .then(function(){ show('sent', 'Server ko token mil gaya — 2-3 minute mein LIVE ho jaayega.'); })
+          .catch(function(){ show('error', 'Token bhej nahi paaye. Dobara Kite login karo.'); });
+      }
+      $('act').innerHTML = '<a class="btn" href="' + kiteUrl() + '">Login to Kite</a><a class="btn ghost" href="orderblock.html">Open Terminal</a>';
+      db.ref('kite/status').on('value', function(s){
+        var v = s.val();
+        if (!v) return show('none', 'Server se abhi koi status nahi aaya. Server chal raha hai?');
+        var when = v.updated ? new Date(v.updated).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', day: '2-digit', month: 'short'}) : '';
+        show(v.state, v.msg, when);
+        var a = document.querySelector('#act .btn');
+        if (a) a.style.display = (v.state === 'live' || v.state === 'starting') ? 'none' : 'block';
+      });
+    });
+  }).catch(function(){ show('error', 'Firebase load nahi hua — page refresh karo.'); });
+})();
+</script>
+</body>
+</html>

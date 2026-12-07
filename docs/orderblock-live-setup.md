@@ -1,51 +1,47 @@
-# Order Block Terminal — live setup (Kite + family view)
+# Order Block Terminal — live setup (Kite + Lightsail server + phone login)
 
-## Ek baar ka setup
+Laptop ki zaroorat nahi. Server (AWS Lightsail) din bhar chalta hai, aap roz phone se Kite login karte ho.
 
-### 1. Kite
-1. https://developers.kite.trade → apni app → **Redirect URL** = `http://127.0.0.1`
-2. Laptop par Python ho. Terminal: `pip install requests`
-3. Repo ki branch `feature/orderblock-terminal` laptop par lao.
-4. `python3 scripts/run_kite.py` chalao → `.env.kite` file banegi → `KITE_API_KEY` aur `KITE_API_SECRET` bharo.
-   (`.env.kite` GitHub par kabhi nahi jaati. Chat mein paste mat karna.)
+## A. Firebase (ek baar, ~15 min)
+1. https://console.firebase.google.com → **Add project**.
+2. **Authentication → Get started** → Sign-in method: **Google** ON, **Email/Password** ON.
+   - Users → **Add user**: writer email + strong password (server isse data bhejega).
+   - Settings → **Authorized domains** → `dropouttraders.in` add.
+3. **Realtime Database → Create** → Singapore → **Locked mode**.
+4. **Project settings → Your apps → Web (</>)** → `firebaseConfig` copy.
 
-### 2. Firebase (website par family ke liye live, free)
-1. https://console.firebase.google.com → **Add project** (Analytics off chalega).
-2. **Build → Authentication → Get started**
-   - Sign-in method: **Google** ON, **Email/Password** ON.
-   - Users tab → **Add user**: ek "writer" email + strong password (laptop isse data bhejega).
-   - Settings → **Authorized domains** → `dropouttraders.in` add karo.
-3. **Build → Realtime Database → Create database** → location Singapore → **Locked mode**.
-4. **Project settings → General → Your apps → Web (</>)** → app banao → `firebaseConfig` milega.
-   Isme se `apiKey, authDomain, databaseURL, projectId, appId` chahiye.
-   (Ye values public hoti hain — `orderblock.html` mein `CONFIG.firebase` mein jaati hain.)
-5. `.env.kite` mein bharo:
+## B. Kite app (ek baar)
+https://developers.kite.trade → apni app → **Redirect URL** = `https://dropouttraders.in/kite-login.html`
+
+## C. Website config (main karunga — mujhe bhejo)
+`assets/js/ob-config.js` mein: firebaseConfig (apiKey, authDomain, databaseURL, projectId, appId),
+aapka Gmail (`adminEmails`), aur Kite **API key** (`kiteApiKey`, public hoti hai — secret nahi).
+
+## D. Lightsail server (ek baar, ~10 min)
+1. https://lightsail.aws.amazon.com → **Create instance** → Region **Mumbai** → Linux → **Ubuntu 24.04** → plan $5 → Create.
+2. Instance ke **Connect using SSH** (browser terminal) mein ye ek line paste karo:
    ```
-   FIREBASE_API_KEY=...            (firebaseConfig.apiKey)
-   FIREBASE_DB_URL=...             (firebaseConfig.databaseURL)
-   FIREBASE_WRITER_EMAIL=...       (step 2 wala writer)
-   FIREBASE_WRITER_PASSWORD=...
-   ADMIN_EMAILS=aapka@gmail.com
-   FAMILY_EMAILS=papa@gmail.com,bhai@gmail.com
+   curl -fsSL https://raw.githubusercontent.com/dinankarparmar1/Dropoutweb/feature/orderblock-terminal/scripts/server_setup.sh | bash
    ```
-   Aur `orderblock.html` mein `CONFIG.adminEmails = ['aapka@gmail.com']`.
-6. `python3 scripts/run_kite.py --rules` → jo rules print hon, **Realtime Database → Rules** mein paste → **Publish**.
-   - Public visitors: live board chalta dikhega, par naam/price/% browser tak jaate hi nahi (`/preview`).
-   - Approved members (`/allowed`): poora live data. Family har subah apne aap approved.
-   - Koi bhi "Request Access" dabata hai → aapke **REQUESTS** panel mein aata hai → Approve.
+3. Ye keys poochega (secret/password type karte waqt dikhenge nahi): Kite API key + secret,
+   Firebase apiKey + databaseURL, writer email + password, aapka Gmail, family Gmails.
+4. Aakhir mein **Firebase rules** print honge → Firebase → Realtime Database → **Rules** → paste → **Publish**.
 
-## Roz (9:10 AM, 1 minute)
-1. `python3 scripts/run_kite.py`
-2. Zerodha login page khulega → ID, password, TOTP.
-3. "Site can't be reached" aaye to normal hai → address bar ka poora URL copy → terminal mein paste.
-4. 2–3 minute → "LIVE" likha aayega. Window khuli rakho, laptop sleep off. 3:35 PM par khud band.
+## E. Roz subah (phone se, 30 sec)
+1. `dropouttraders.in/kite-login.html` kholo (bookmark kar lo) → **Login to Kite**.
+2. Zerodha ID, password, TOTP → wapas page par aaoge → "TOKEN BHEJ DIYA" → 2–3 min mein **LIVE ✅**.
+3. 3:35 PM par server khud band. Agla din phir 8:50 se wait karega.
 
-Members: dropouttraders.in/orderblock.html → **MEMBER LOGIN** / "Already approved? Sign in" → Google account.
-Aap (admin): login karke upar **REQUESTS** chip → approve / revoke / email add.
+## Website par kaun kya dekhta hai
+- **Public:** board live chalta dikhta hai, naam/price/% chhupe (anonymous `/preview` feed) → "Request Access".
+- **Members (approved):** poora live data. Aap upar **REQUESTS** se approve/revoke karte ho.
+- **Family:** har subah apne aap approved.
 
-> Kite data sirf personal use ke liye hai. Licensed vendor lene tak sirf family approve karo; baaki requests jama hoti rahengi.
+> Kite data sirf personal use ke liye hai. Licensed vendor (TrueData/GDF) lene tak sirf family approve karo.
 
 ## Problem?
-- **403 / permission (Kite):** Kite Connect plan mein historical data access nahi — paid plan chahiye.
-- **"NO LIVE ACCESS"** website par: email `FAMILY_EMAILS` mein nahi, ya rules publish nahi hue.
-- **Firebase writer login failed:** `.env.kite` mein writer email/password check karo; Email/Password sign-in ON ho.
+- Server logs: Lightsail SSH → `journalctl -u orderblock -f`
+- Code update: `bash ~/dropoutweb/scripts/server_setup.sh`
+- Keys badalni hon: `nano ~/dropoutweb/.env.kite` phir `sudo systemctl restart orderblock`
+- **403 / permission (Kite):** Kite Connect plan mein historical data nahi — paid plan chahiye.
+- **"NO LIVE ACCESS"**: email approved nahi ya rules publish nahi hue.

@@ -544,9 +544,12 @@ def score_stock(candles, prev_close, oi_change_pct=None, now_ts=None):
 
 
 # ============================================================ data sources
+INCLUDE_ALL_N500 = os.environ.get("OB_ALL_N500") == "1"   # off: F&O stocks only
+
+
 def sample_universe():
-    """Every Nifty 500 stock plus every F&O stock."""
-    return sorted(set(NIFTY500) | set(FNO_SAMPLE))
+    """F&O stocks (plus the whole Nifty 500 if OB_ALL_N500=1)."""
+    return sorted(set(FNO_SAMPLE) | (set(NIFTY500) if INCLUDE_ALL_N500 else set()))
 
 
 def sample_candles(symbol, n=LOOKBACK_DAYS * BARS_PER_DAY):
@@ -699,7 +702,7 @@ class KiteFeed:
             print(*a, flush=True)
 
     def bootstrap(self):
-        uni = self.k.universe(NIFTY500.keys())
+        uni = self.k.universe(NIFTY500.keys() if INCLUDE_ALL_N500 else ())
         self.log(f"Stocks: {len(uni)} (F&O {sum(1 for v in uni.values() if v.get('fno'))}) - "
                  "loading history (takes a few minutes)...")
         for i, (sym, info) in enumerate(sorted(uni.items()), 1):
@@ -754,6 +757,19 @@ class KiteFeed:
             c = v["candles"][-1] if v["candles"] else None
             if c:
                 out[sym.replace(".", "_")] = [_ts(c[0]), round(c[1], 2), round(c[2], 2), round(c[3], 2), round(c[4], 2), int(c[5])]
+        return out
+
+    def ticks(self):
+        """{SYM: [price, pChange, oi_change_pct]} for the 2-second board ticks."""
+        out = {}
+        for sym, v in self.state.items():
+            pc, c = v.get("prev_close"), v["candles"]
+            if not pc or not c:
+                continue
+            price = c[-1][4]
+            oi, poi = v.get("oi"), v.get("prev_oi")
+            oi_chg = round((oi - poi) / poi * 100, 2) if oi and poi else None
+            out[sym] = [round(price, 2), round((price - pc) / pc * 100, 2), oi_chg]
         return out
 
     def rows(self):
@@ -1035,6 +1051,21 @@ class FirebasePush:
         self.expires = time.time() + int(j.get("expiresIn", 3600))
         return self.id_token
 
+    def push_ticks(self, ticks):
+        """ticks: {SYM: [price, pChange, oi_change_pct]} -> /ob/ticks (members) and an
+        anonymous /preview_ticks {id: scaled %} for the public preview."""
+        tok = self._auth()
+        stamp = datetime.now(timezone.utc).isoformat()
+        r = self.r.put(f"{self.db}/ob/ticks.json", params={"auth": tok},
+                       data=json.dumps({"u": stamp, "t": ticks}, separators=(",", ":")), timeout=15)
+        r.raise_for_status()
+        ids = getattr(self, "_ids", None)
+        if ids:
+            pv = {ids[k]: round(v[1] * self._scale, 2) for k, v in ticks.items() if k in ids}
+            r = self.r.put(f"{self.db}/preview_ticks.json", params={"auth": tok},
+                           data=json.dumps({"u": stamp, "t": pv}, separators=(",", ":")), timeout=15)
+            r.raise_for_status()
+
     def get(self, path):
         r = self.r.get(f"{self.db}/{path}.json", params={"auth": self._auth()}, timeout=20)
         r.raise_for_status()
@@ -1068,6 +1099,7 @@ class FirebasePush:
             self._scale = _r.uniform(0.7, 1.3)
         syms = sorted(payload["stocks"], key=lambda k: hashlib.sha256(f"{self._salt}{k}".encode()).hexdigest())
         ids = {k: f"X{i:03d}" for i, k in enumerate(syms)}
+        self._ids = ids
         sc = self._scale
 
         def scaled(xs):
@@ -1153,8 +1185,13 @@ class FirebasePush:
             self.last_candles = time.time()
 
 
-def run_live(out, every=20, debug=False):
-    """Bootstrap once, then refresh every `every` seconds until the market closes."""
+def run_live(out, every=30, debug=False, tick=None):
+    """
+    Bootstrap once, then until the market closes:
+      every `tick` s  (default 2): one Kite /quote call for every stock -> price/%/OI ticks
+      every `every` s (default 30): full rebuild (order blocks, scores, board, sectors)
+    """
+    tick = tick or float(os.environ.get("TICK_EVERY") or 2)
     feed = KiteFeed(kite_from_env(), debug=True)
     fb = FirebasePush.from_env()
     n = feed.bootstrap()
@@ -1164,8 +1201,8 @@ def run_live(out, every=20, debug=False):
         fb.push(p, force_candles=True)
         print("Website live view connected via Firebase (approved members only).", flush=True)
     else:
-        print("Firebase not configured - live data only on this laptop.", flush=True)
-    print(f"LIVE: {n} stocks loaded. Updating every {every}s - keep this window open. Ctrl+C to stop.", flush=True)
+        print("Firebase not configured - live data only on this machine.", flush=True)
+    print(f"LIVE: {n} stocks. Prices every {tick:g}s, full board every {every}s. Ctrl+C to stop.", flush=True)
     closed_written = False
     next_full = time.time() + every
     while True:
@@ -1189,17 +1226,18 @@ def run_live(out, every=20, debug=False):
                 if fb:
                     fb.push(p)
                     fb.push_bars(feed.bars())
+                    fb.push_ticks(feed.ticks())
                 b = p["board"]
                 print(f"{now:%H:%M:%S}  ▲{p['bull_count']} ▼{p['bear_count']}  "
                       f"top bull {', '.join(b['bullish'][:3])} | top bear {', '.join(b['bearish'][:3])}", flush=True)
-            elif fb:                                 # in between: just the live candles
+            elif fb:                                 # in between: prices every tick + the forming candles
+                fb.push_ticks(feed.ticks())
                 fb.push_bars(feed.bars())
         except KeyboardInterrupt:
             raise
-        except Exception as e:      # network blip: keep going
+        except Exception as e:      # network blip / rate limit: keep going
             print(f"{now:%H:%M:%S}  update failed ({e}) - retrying", flush=True)
-        step = TICK_S if fb else every
-        time.sleep(max(0.5, min(step - (time.time() - t0), next_full - time.time()) if fb else step - (time.time() - t0)))
+        time.sleep(max(1.0, min(tick if fb else every, max(1.0, next_full - time.time())) - (time.time() - t0)))
 
 
 def main():

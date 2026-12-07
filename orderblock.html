@@ -104,6 +104,14 @@ button,input{font-family:inherit;}
 .card.xl .pc{line-height:1.05;}
 .card.l .sym{font-size:12.5px;} .card.l .pc{font-size:12px;}
 
+/* LOGOS */
+.lg{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;background:#fff;object-fit:contain;flex:0 0 auto;}
+.lg.mono{background:#334;color:#fff;font:800 7.5px/14px var(--mono);text-align:center;letter-spacing:0;}
+.lg.big{width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-right:7px;}
+.lg.big.mono{font-size:10px;line-height:22px;}
+.lg.mid{width:18px;height:18px;vertical-align:-4px;}
+.lg.mid.mono{font-size:8.5px;line-height:18px;}
+
 /* SECTOR BAR */
 .secbar{display:flex;gap:6px;padding:8px 16px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin;}
 .secbar::-webkit-scrollbar{height:4px;} .secbar::-webkit-scrollbar-thumb{background:#222;border-radius:4px;}
@@ -519,6 +527,7 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
 </div></div>
 
 <script src="assets/js/ob-config.js"></script>
+<script src="assets/js/ob-logos.js"></script>
 <script>
 (function(){
 'use strict';
@@ -538,6 +547,14 @@ function f2(n){ if (PV()) return '•••••'; return n == null ? '—' : N
 function f0(n){ if (PV()) return '•••'; return n == null ? '—' : Number(n).toLocaleString('en-IN', {maximumFractionDigits: 0}); }
 function pc(n){ if (PV()) return n == null ? '—' : (n >= 0 ? '+' : '−') + '•.••%'; return n == null ? '—' : (n > 0 ? '+' : '') + Number(n).toFixed(2) + '%'; }
 function fakeName(k){ var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; var L = 5 + h % 6, a = ''; for (var j = 0; j < L; j++) { h = (h * 1103515245 + 12345) >>> 0; a += String.fromCharCode(65 + (h >>> 16) % 26); } return a; }
+function logoHTML(k, cls){
+  if (PV()) return '';
+  var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+  var mono = '<span class="lg mono ' + (cls || '') + '" style="background:hsl(' + (h % 360) + ',55%,38%)">' + esc(k.replace(/[^A-Z0-9]/g, '').slice(0, 2)) + '</span>';
+  var d = (window.OB_LOGOS || {})[k];
+  if (!d) return mono;
+  return '<img class="lg ' + (cls || '') + '" loading="lazy" alt="" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(d) + '&sz=64" data-m="' + esc(mono) + '" onerror="this.outerHTML=this.dataset.m">';
+}
 function nm(k){ return PV() ? '<span class="blurname">' + fakeName(k) + '</span>' : esc(k); }
 function two(n){ return (n < 10 ? '0' : '') + n; }
 function fit(c){ var r = c.getBoundingClientRect(), k = window.devicePixelRatio || 1; c.width = Math.round(r.width * k); c.height = Math.round(r.height * k); var x = c.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); return {x: x, w: r.width, h: r.height}; }
@@ -566,7 +583,7 @@ function cardHTML(sym, s, side){
   var sz = sizeOf(s.rank), z = s.setup, lb = LB(s);
   var cls = 'card ' + side + ' ' + sz + (s.pick ? ' pick' : '') + (s.event_risk ? ' risk' : '') + (s.new_top10 ? ' flash' : '');
   var h = '<div class="' + cls + '" data-sym="' + esc(sym) + '">';
-  h += '<div class="hd"><span class="sym">' + (s.pick ? '<span class="pkb">PICK ' + s.pick + '</span>' : '') + nm(sym) + '</span><span class="rk">' + two(s.rank) + delta(s) + '</span></div>';
+  h += '<div class="hd"><span class="sym">' + (s.pick ? '<span class="pkb">PICK ' + s.pick + '</span>' : '') + logoHTML(sym, sz === 'xl' ? 'big' : '') + nm(sym) + '</span><span class="rk">' + two(s.rank) + delta(s) + '</span></div>';
   if (sz === 'xl') {
     h += '<div style="position:relative;z-index:2"><span class="tag">' + (s.event_risk ? 'EVENT RISK' : side === 'bull' ? 'BULLISH' : 'BEARISH') + '</span><span class="bu">' + esc(s.buildup || '') + ' <i>' + strength(s.score) + '</i></span></div>';
     h += '<div class="pc">' + pc(s.pChange) + '</div>';
@@ -927,7 +944,7 @@ function setHL(k){
 // ---------------------------------------------------------------- tooltip
 function tipHTML(k){
   var s = D.stocks[k], up = s.pChange >= 0, pos = ORDER.indexOf(k) + 1;
-  return '<div class="t1"><span class="ic" style="background:' + (up ? G : R) + '">' + (PV() ? '?' : esc(k[0])) + '</span>' + nm(k) + '</div>' +
+  return '<div class="t1">' + (PV() ? '<span class="ic" style="background:' + (up ? G : R) + '">?</span>' : logoHTML(k, 'mid')) + nm(k) + '</div>' +
     '<div class="t2">' + esc(s.sector).toUpperCase() + ' · ' + esc(sectorAvgText(s.sector)) + (s.fno === false ? ' · CASH' : ' · F&O') + '</div>' +
     '<div class="r"><span>₹' + f2(s.price) + '</span><span class="' + (up ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span></div>' +
     '<div class="r"><span>RANK</span><span>#' + pos + '/' + ORDER.length + (s.rank ? ' · board ' + two(s.rank) : '') + '</span></div>' +
@@ -1063,7 +1080,7 @@ function renderSectors(){
     h += '<canvas data-i="' + i + '"></canvas><div class="tiles">';
     sc.stocks.forEach(function(k){
       var st = D.stocks[k], onBoard = st.rank && ((st.direction > 0 && D.board.bullish.indexOf(k) > -1) || (st.direction < 0 && D.board.bearish.indexOf(k) > -1));
-      h += '<div class="tile" data-k="' + esc(k) + '" style="background:' + heatColor(st.pChange, mxK) + '"><b>' + nm(k) + '</b><span>' + pc(st.pChange) + '</span>' + (onBoard ? '<em>' + (st.direction > 0 ? '▲' : '▼') + two(st.rank) + '</em>' : '') + '</div>';
+      h += '<div class="tile" data-k="' + esc(k) + '" style="background:' + heatColor(st.pChange, mxK) + '"><b>' + logoHTML(k) + nm(k) + '</b><span>' + pc(st.pChange) + '</span>' + (onBoard ? '<em>' + (st.direction > 0 ? '▲' : '▼') + two(st.rank) + '</em>' : '') + '</div>';
     });
     return h + '</div></div>';
   }).join('');
@@ -1095,7 +1112,7 @@ function suggest(){
   if (!q || !D) { box.style.display = 'none'; return; }
   var hits = Object.keys(D.stocks).filter(function(k){ return k.indexOf(q) > -1; }).sort(function(a, b){ return a.indexOf(q) - b.indexOf(q) || a.localeCompare(b); }).slice(0, 12);
   SEL = hits.length ? 0 : -1;
-  box.innerHTML = hits.map(function(k, i){ var s = D.stocks[k]; return '<div data-k="' + esc(k) + '"' + (i === 0 ? ' class="sel"' : '') + '><span>' + esc(k) + '</span><span class="' + (s.pChange >= 0 ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span></div>'; }).join('');
+  box.innerHTML = hits.map(function(k, i){ var s = D.stocks[k]; return '<div data-k="' + esc(k) + '"' + (i === 0 ? ' class="sel"' : '') + '><span>' + logoHTML(k) + esc(k) + '</span><span class="' + (s.pChange >= 0 ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span></div>'; }).join('');
   box.style.display = hits.length ? 'block' : 'none';
   box.querySelectorAll('div').forEach(function(d){ d.onmousedown = function(){ openDetail(d.dataset.k); }; });
 }
@@ -1136,7 +1153,7 @@ $('modal').addEventListener('click', function(e){ if (e.target === this) closeDe
 function drawDetail(){
   var s = D.stocks[CUR], cs = s.candles, z = s.setup, lb = LB(s), bull = s.direction > 0;
   var sideTxt = s.event_risk ? 'EVENT RISK' : s.direction > 0 ? 'BULLISH' : s.direction < 0 ? 'BEARISH' : 'FLAT';
-  $('m-sym').innerHTML = esc(CUR);
+  $('m-sym').innerHTML = logoHTML(CUR, 'big') + esc(CUR);
   $('m-sub').innerHTML = esc(s.sector) + ' · ₹' + f2(s.price) + ' <span class="' + (s.pChange >= 0 ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span> · ' + esc(sectorAvgText(s.sector)) + ' · ' + INT_MIN + 'm';
   var tag = $('m-tag'); tag.textContent = sideTxt; tag.className = 'mtag ' + (s.event_risk ? 'risk' : bull ? 'bull' : s.direction < 0 ? 'bear' : 'flat');
   $('m-risk').innerHTML = s.event_risk ? '<div class="riskbar">⚠ Unusually large fall for this stock — marked as event risk. No zone or levels are drawn.</div>' : '';
@@ -1490,6 +1507,49 @@ function getData(){
   return fetch(LIVE_URL + '?t=' + Date.now()).then(function(r){ if (!r.ok) throw 0; return r.json(); })
     .catch(function(){ return fetch(DATA_URL + '?t=' + Date.now()).then(function(r){ if (!r.ok) throw 0; return r.json(); }); });
 }
+// ---------------------------------------------------------------- live ticks (every ~2 s)
+// t = {SYM: [price, pChange, oiChange]} for members, {id: pChange} for the public preview
+var RAF = 0;
+function applyTicks(t, stamp){
+  if (!D) return;
+  Object.keys(t).forEach(function(k){
+    var s = D.stocks[k], v = t[k]; if (!s) return;
+    if (Array.isArray(v)) { s.price = v[0]; s.pChange = v[1]; if (v[2] != null) s.oi_change_pct = v[2]; }
+    else s.pChange = v;
+    if (s.path && s.path.length) s.path[s.path.length - 1] = s.pChange;
+    var c = s.candles; if (c && c.length && s.price) { var l = c[c.length - 1]; l[4] = s.price; l[2] = Math.max(l[2], s.price); l[3] = Math.min(l[3], s.price); }
+  });
+  D.sectors.forEach(function(sc){
+    var m = sc.stocks.filter(function(k){ return D.stocks[k]; });
+    if (!m.length) return;
+    var avg = m.reduce(function(a, k){ return a + D.stocks[k].pChange; }, 0) / m.length;
+    sc.avg = +avg.toFixed(2);
+    sc.adv = m.filter(function(k){ return D.stocks[k].pChange > 0; }).length;
+    sc.dec = m.filter(function(k){ return D.stocks[k].pChange < 0; }).length;
+    if (sc.path && sc.path.length) sc.path[sc.path.length - 1] = sc.avg;
+  });
+  D.sectors.sort(function(a, b){ return b.avg - a.avg; });
+  if (stamp) D.updated = stamp;
+  if (!RAF) RAF = requestAnimationFrame(function(){ RAF = 0; redrawLive(); });
+}
+function redrawLive(){
+  ORDER = Object.keys(D.stocks).sort(function(a, b){ return D.stocks[b].pChange - D.stocks[a].pChange; });
+  $('upd').textContent = 'LIVE ' + new Date(D.updated).toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata', hour12: false});
+  $('mkt').className = 'chip live'; $('mkt-t').textContent = D.is_preview ? 'LIVE · PREVIEW' : 'LIVE · KITE';
+  renderSecbar();
+  if (VIEW === 'sec') { renderSectors(); }
+  else {
+    document.querySelectorAll('.card').forEach(function(c){
+      var s = D.stocks[c.dataset.sym]; if (!s) return;
+      var p = c.querySelector('.pc'); if (p) p.textContent = pc(s.pChange);
+      var x = c.querySelector('.px'); if (x) x.textContent = f2(s.price);
+      drawMini(c.querySelector('canvas'), s, c.classList.contains('bull'), c.classList.contains('xl'));
+    });
+    drawFlow(); drawLinks();
+  }
+  if (CUR && D.stocks[CUR] && D.stocks[CUR].candles) drawDetail();
+}
+
 function applyData(d){
     var first = !D;
     snapPaths();
@@ -1570,6 +1630,11 @@ function lockView(state, extra){
 }
 function fbSubscribe(){
   if (FB.ref || !FB.user || document.hidden || !FB.allowed) return;
+  FB.tickRef = firebase.database().ref('ob/ticks');
+  FB.tickRef.on('value', function(snap){
+    var v = snap.val();
+    if (FB.live && v && v.t && Date.now() - new Date(v.u).getTime() < 60000) applyTicks(v.t, v.u);
+  }, function(){});
   FB.ref = firebase.database().ref('ob/summary');
   FB.ref.on('value', function(snap){
     var v = snap.val();
@@ -1581,7 +1646,7 @@ function fbSubscribe(){
     });
   }, function(){ FB.ref = null; FB.live = false; });
 }
-function fbUnsubscribe(){ if (FB.ref) { FB.ref.off(); FB.ref = null; } }
+function fbUnsubscribe(){ if (FB.ref) { FB.ref.off(); FB.ref = null; } if (FB.tickRef) { FB.tickRef.off(); FB.tickRef = null; } }
 function fbAccess(){
   // watch my own entry in /allowed; unlock the moment the admin approves
   if (FB.allowRef) FB.allowRef.off();
@@ -1714,9 +1779,17 @@ window.OB = {
 fbInit();
 load();
 (function tick(){
-  var ms = D && D.is_preview ? 10000 : D && D.source === 'kite' ? 20000 : REFRESH_MS;
+  var ms = D && D.is_preview ? 30000 : D && D.source === 'kite' ? 30000 : REFRESH_MS;
   setTimeout(function(){ if (istOpen() && !document.hidden) load(); tick(); }, ms);
 })();
+// public preview: anonymous % ticks every 3 s between full refreshes
+setInterval(function(){
+  if (!FB_ENABLED || !MASK || !D || !D.is_preview || document.hidden || !istOpen()) return;
+  fetch(CONFIG.firebase.databaseURL.replace(/\/$/, '') + '/preview_ticks.json?t=' + Date.now())
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(v){ if (v && v.t && Date.now() - new Date(v.u).getTime() < 60000) applyTicks(v.t, v.u); })
+    .catch(function(){});
+}, 3000);
 var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ if (D) renderAll(); }, 150); });
 })();
 </script>

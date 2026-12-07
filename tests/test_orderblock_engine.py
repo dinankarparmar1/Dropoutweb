@@ -334,3 +334,26 @@ def test_feed_bars_gives_forming_candle():
     feed = ob.KiteFeed(None)
     feed.state = {"M&M": {"candles": [[100, 1, 2, 0.5, 1.5, 10], [400, 1.5, 3, 1.4, 2.2, 7]]}}
     assert feed.bars() == {"M&M": [400, 1.5, 3, 1.4, 2.2, 7]}
+def test_ticks_snapshot_and_preview_ticks_are_anonymous():
+    import json
+    feed = ob.KiteFeed(k=None) if False else ob.KiteFeed(None)
+    feed.state = {"SBIN": {"candles": [[0, 1, 1, 1, 102.0, 0]], "prev_close": 100.0, "oi": 110, "prev_oi": 100},
+                  "INFY": {"candles": [[0, 1, 1, 1, 95.0, 0]], "prev_close": 100.0, "oi": None, "prev_oi": None}}
+    t = feed.ticks()
+    assert t == {"SBIN": [102.0, 2.0, 10.0], "INFY": [95.0, -5.0, None]}
+
+    sent = {}
+
+    class S:
+        def put(self, url, params=None, data=None, timeout=None):
+            sent[url.rsplit("/", 1)[-1]] = json.loads(data)
+            class R:
+                def raise_for_status(self): pass
+            return R()
+    fp = ob.FirebasePush("k", "https://db", "w", "p")
+    fp.r = S(); fp._auth = lambda: "tok"
+    fp._ids, fp._scale = {"SBIN": "X001", "INFY": "X002"}, 1.1
+    fp.push_ticks(t)
+    assert sent["ticks.json"]["t"]["SBIN"] == [102.0, 2.0, 10.0]
+    pv = sent["preview_ticks.json"]["t"]
+    assert pv == {"X001": 2.2, "X002": -5.5} and "SBIN" not in json.dumps(pv)

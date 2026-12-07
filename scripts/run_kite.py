@@ -88,6 +88,7 @@ def print_rules():
                         ".write": f"({verified} && {admin}) || (auth != null && auth.token.email === '{writer}')"},
             "status": {".read": f"{verified} && {admin}",
                        ".write": f"auth != null && auth.token.email === '{writer}'"}},
+        "preview_ticks": {".read": True, ".write": f"auth != null && auth.token.email === '{writer}'"},
         "preview": {".read": True, ".write": f"auth != null && auth.token.email === '{writer}'"},
         "ob": {
             ".read": f"{verified} && root.child('allowed').child({me}).val() === true",

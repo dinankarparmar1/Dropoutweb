@@ -181,15 +181,36 @@ def test_firebase_pack_roundtrip_drops_candles():
     assert len(s) < len(json.dumps(payload)) / 3
 
 
-def test_rules_only_family_reads_and_writer_writes(tmp_path, monkeypatch, capsys):
+def test_rules_members_read_writer_writes_admin_approves(tmp_path, monkeypatch, capsys):
     import importlib.util, json
     spec = importlib.util.spec_from_file_location("run_kite", ob.ROOT / "scripts" / "run_kite.py")
     rk = importlib.util.module_from_spec(spec); spec.loader.exec_module(rk)
     env = tmp_path / ".env.kite"
-    env.write_text("FIREBASE_WRITER_EMAIL=me@gmail.com\nFAMILY_EMAILS=Papa@gmail.com, bhai@gmail.com\n")
+    env.write_text("FIREBASE_WRITER_EMAIL=writer@x.com\nADMIN_EMAILS=Me@gmail.com\n")
     monkeypatch.setattr(rk, "ENV", env)
     rk.print_rules()
     out = capsys.readouterr().out
-    rules = json.loads(out[out.index("{"):])["rules"]["ob"]
-    assert "papa@gmail.com" in rules[".read"] and "bhai@gmail.com" in rules[".read"] and "me@gmail.com" in rules[".read"]
-    assert "email_verified" in rules[".read"] and rules[".write"] == "auth != null && auth.token.email === 'me@gmail.com'"
+    r = json.loads(out[out.index("{"):])["rules"]
+    assert "root.child('allowed')" in r["ob"][".read"] and "email_verified" in r["ob"][".read"]
+    assert r["ob"][".write"] == "auth != null && auth.token.email === 'writer@x.com'"
+    assert "me@gmail.com" in r["allowed"][".write"] and "me@gmail.com" in r["requests"][".read"]
+    assert r["requests"]["$uid"]["$other"][".validate"] is False
+
+
+
+def test_preview_hides_names_prices_and_exact_percent():
+    import json
+    rows = list(ob.load_sample(False))
+    payload = ob.build(rows); payload["updated"] = "x"
+    fp = ob.FirebasePush("k", "https://db", "w", "p")
+    pv = fp.preview(payload)
+    blob = json.dumps(pv)
+    for sym in list(payload["stocks"])[:50]:
+        assert '"' + sym + '"' not in blob                       # no real symbol anywhere
+    st = next(iter(pv["stocks"].values()))
+    assert st["price"] is None and st["support"] is None and not st["order_blocks"]
+    assert pv["is_preview"] and len(pv["board"]["bullish"]) == len(payload["board"]["bullish"])
+    real = sorted(round(v["pChange"], 2) for v in payload["stocks"].values())
+    shown = sorted(v["pChange"] for v in pv["stocks"].values())
+    assert real != shown                                          # % are scaled, not exact
+    assert fp.preview(payload)["board"] == pv["board"]            # stable ids within a run

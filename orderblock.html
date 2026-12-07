@@ -174,11 +174,45 @@ body.v-sec #sectors{display:block;} body.v-sec .stage{display:none;}
 .lg3::before{background:var(--gold);height:2px !important;} .lg4::before{border-top:2px dashed var(--b);height:0 !important;}
 
 /* LOCK */
-#lock{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(5,6,7,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+#lock{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(5,6,7,.45);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);}
 .locked #lock{display:flex;}
+.blurname{filter:blur(4px);user-select:none;-webkit-user-select:none;}
+body.preview #lock{display:flex;inset:auto 18px 18px auto;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;align-items:flex-end;justify-content:flex-end;}
+body.preview .lockbox{pointer-events:auto;width:340px;padding:18px 18px 14px;box-shadow:0 20px 60px -10px rgba(0,0,0,.9),0 0 0 1px rgba(57,255,122,.15);}
+body.preview .lockbox h3{font-size:15px;margin-bottom:8px;}
+body.preview .lockbox ul{display:none;}
+body.preview .lockbox .stats{margin-bottom:12px;}
+.lockbox.nudge{animation:nudge .5s ease;}
+@keyframes nudge{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@media (max-width:1000px){ body.preview #lock{inset:auto 8px 8px 8px;} body.preview .lockbox{width:100%;} body.preview .lockbox .stats,body.preview .lockbox .small{display:none;} body.preview .lockbox{padding:12px 14px 10px;} body.preview .lockbox h3{font-size:13px;margin-bottom:8px;} body.preview .lockbox .live-dot{margin-bottom:6px;} body.preview .lockbox .msg:empty{display:none;} body.preview .lockbox .link{margin-top:6px;} body.preview .cards{padding-bottom:190px;} }
 .lockbox{width:min(420px,92%);text-align:center;background:#0d1011;border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:28px 24px;}
 .lockbox h3{font-family:var(--mono);font-size:18px;margin:0 0 10px;}
 .lockbox p{color:var(--m);font-size:13.5px;line-height:1.6;margin:0 0 18px;}
+.lockbox .live-dot{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--g);margin-bottom:12px;}
+.lockbox .live-dot i{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.lockbox ul{list-style:none;padding:0;margin:0 0 18px;text-align:left;font-size:13px;color:var(--m);line-height:1.9;}
+.lockbox ul li::before{content:'▸';color:var(--g);margin-right:8px;}
+.lockbox .stats{display:flex;justify-content:center;gap:22px;margin:0 0 16px;font-family:var(--mono);}
+.lockbox .stats b{display:block;font-size:20px;color:var(--w);} .lockbox .stats span{font-size:9.5px;letter-spacing:.12em;color:var(--m);}
+.lockbox form{display:flex;flex-direction:column;gap:8px;text-align:left;margin-top:4px;}
+.lockbox input,.adm input{background:#07090a;border:1px solid rgba(255,255,255,.14);border-radius:9px;color:var(--w);padding:11px 12px;font-size:14px;outline:0;}
+.lockbox input:focus,.adm input:focus{border-color:var(--gold);}
+.lockbox .link{background:none;border:0;color:var(--m);font-size:12.5px;margin-top:12px;cursor:pointer;text-decoration:underline;}
+.lockbox .msg{font-size:12.5px;color:var(--m);margin-top:10px;min-height:16px;}
+.lockbox .small{font-size:11px;color:var(--md);margin-top:12px;line-height:1.5;}
+.btn{border:0;cursor:pointer;justify-content:center;}
+#adm{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:110;display:none;align-items:center;justify-content:center;padding:16px;}
+#adm.on{display:flex;}
+.adm{width:min(640px,100%);max-height:90vh;overflow:auto;background:var(--bg2);border:1px solid rgba(212,175,55,.4);border-radius:12px;padding:16px;font-family:var(--mono);}
+.adm h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center;}
+.adm h3 button{background:transparent;border:1px solid var(--line);color:var(--w);border-radius:8px;width:32px;height:32px;cursor:pointer;}
+.adm .row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:9px 2px;border-top:1px solid var(--line);font-size:12px;}
+.adm .row small{display:block;color:var(--m);font-size:11px;margin-top:2px;}
+.adm .row button{border:0;border-radius:7px;padding:7px 12px;font-weight:700;font-size:11px;cursor:pointer;font-family:var(--mono);}
+.adm .ok{background:var(--g);color:#032a12;} .adm .no{background:rgba(255,59,92,.2);color:var(--r);}
+.adm .add{display:flex;gap:8px;margin:6px 0 12px;} .adm .add input{flex:1;}
+.adm .warn{font-size:11px;color:#f3d576;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.5;}
 .btn{display:inline-flex;padding:12px 24px;border-radius:100px;font-weight:700;font-size:14px;background:linear-gradient(135deg,#f3d576,#d4af37 55%,#8a6d1f);color:#1a1305;}
 
 /* RESPONSIVE */
@@ -233,6 +267,7 @@ body.v-sec #sectors{display:block;} body.v-sec .stage{display:none;}
         <span class="chip" id="upd">—</span>
         <span class="chip sample" id="smp" style="display:none">SAMPLE DATA</span>
         <span class="chip fam" id="fam" style="display:none"></span>
+        <span class="chip fam" id="admchip" style="display:none">REQUESTS</span>
       </div>
     </header>
 
@@ -275,11 +310,24 @@ body.v-sec #sectors{display:block;} body.v-sec .stage{display:none;}
   </div>
 </div>
 
-<div id="lock"><div class="lockbox">
-  <h3>LOGIN TO OPEN THE TERMINAL</h3>
-  <p>The Order Block Terminal is for Dropout Traders members. Log in or create a free account to continue.</p>
-  <a class="btn" id="lock-a" href="auth.html">Login / Sign up</a>
-  <div class="alt" id="lock-fam">Family member?<br><button id="lock-fam-btn">Sign in with Google</button></div>
+<div id="lock"><div class="lockbox" id="lockbox">
+  <div class="live-dot"><i></i>LIVE TERMINAL · MEMBERS ONLY</div>
+  <h3>ORDER BLOCK TERMINAL</h3>
+  <div class="stats"><div><b id="lk-n">218</b><span>F&amp;O STOCKS</span></div><div><b>25</b><span>SECTORS</span></div><div><b>LIVE</b><span>TICK UPDATES</span></div></div>
+  <ul>
+    <li>Har F&amp;O stock ke order blocks, support/resistance, liquidity</li>
+    <li>Live bullish/bearish board, OI build-up, VWAP gate</li>
+    <li>Saare sectors aur unke stocks ek screen par</li>
+  </ul>
+  <div id="lk-body"><a class="btn" id="lock-a" href="auth.html">Login / Sign up</a></div>
+  <div class="small" id="lk-small">Board live chal raha hai — naam, price aur levels sirf members ko. Analytics tool, investment advice nahi.</div>
+</div></div>
+
+<div id="adm"><div class="adm">
+  <h3>ACCESS REQUESTS <button id="adm-x" aria-label="Close">×</button></h3>
+  <div class="warn">Kite ka data sirf aapke personal use ke liye hai. Licensed data vendor lene tak sirf family ko approve karo — baaki requests yahan jama hoti rahengi.</div>
+  <div class="add"><input id="adm-email" placeholder="email@gmail.com (seedha add karo)"><button class="ok" id="adm-add" style="border:0;border-radius:7px;padding:0 14px;font-weight:700;cursor:pointer">ADD</button></div>
+  <div id="adm-list">Loading…</div>
 </div></div>
 
 <script>
@@ -290,7 +338,9 @@ var CONFIG = {
   // Family-only live view. Paste the web-app config from Firebase console
   // (Project settings > Your apps). These values are public by design;
   // the database rules decide who can actually read the live data.
-  firebase: { apiKey: '', authDomain: '', databaseURL: '', projectId: '', appId: '' }
+  firebase: { apiKey: '', authDomain: '', databaseURL: '', projectId: '', appId: '' },
+  // Google e-mails that see the Requests panel and can approve people
+  adminEmails: []
 };
 var LIVE_URL = 'data/orderblock.live.json', DATA_URL = 'data/orderblock.json', REFRESH_MS = 60000, SESSION_BARS = 25;
 
@@ -301,9 +351,13 @@ function short(n){ return SHORT[n] || n.toUpperCase().slice(0, 9); }
 function inFocus(k){ var sec = HSEC || FOCUS; return !sec || D.stocks[k].sector === sec; }
 function $(i){ return document.getElementById(i); }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function f2(n){ return n == null ? '—' : Number(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
-function f0(n){ return n == null ? '—' : Number(n).toLocaleString('en-IN', {maximumFractionDigits: 0}); }
-function pc(n){ return n == null ? '—' : (n > 0 ? '+' : '') + Number(n).toFixed(2) + '%'; }
+var MASK = false;
+function PV(){ return MASK || !!(D && D.is_preview); }
+function f2(n){ if (PV()) return '•••••'; return n == null ? '—' : Number(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function f0(n){ if (PV()) return '•••'; return n == null ? '—' : Number(n).toLocaleString('en-IN', {maximumFractionDigits: 0}); }
+function pc(n){ if (PV()) return n == null ? '—' : (n >= 0 ? '+' : '−') + '•.••%'; return n == null ? '—' : (n > 0 ? '+' : '') + Number(n).toFixed(2) + '%'; }
+function fakeName(k){ var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; var L = 5 + h % 6, a = ''; for (var j = 0; j < L; j++) { h = (h * 1103515245 + 12345) >>> 0; a += String.fromCharCode(65 + (h >>> 16) % 26); } return a; }
+function nm(k){ return PV() ? '<span class="blurname">' + fakeName(k) + '</span>' : esc(k); }
 function two(n){ return (n < 10 ? '0' : '') + n; }
 function fit(c){ var r = c.getBoundingClientRect(), k = window.devicePixelRatio || 1; c.width = Math.round(r.width * k); c.height = Math.round(r.height * k); var x = c.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); return {x: x, w: r.width, h: r.height}; }
 function mobile(){ return window.innerWidth <= 1000; }
@@ -313,7 +367,9 @@ function istOpen(){ var n = new Date(Date.now() + (330 + new Date().getTimezoneO
 var logged = false; try { logged = !!localStorage.getItem('dt_auth_token'); } catch(e) {}
 $('lock-a').href = 'auth.html?redirect=' + encodeURIComponent('orderblock.html');
 if (logged) { $('side-user').href = 'dashboard.html'; $('side-user').title = 'Dashboard'; }
-if (CONFIG.requireLogin && !logged) document.body.classList.add('locked');
+var FB_ENABLED = !!(CONFIG.firebase && CONFIG.firebase.apiKey && CONFIG.firebase.databaseURL);
+if (FB_ENABLED) { MASK = true; document.body.classList.add('preview'); }
+else if (CONFIG.requireLogin && !logged) document.body.classList.add('locked');
 
 // ---------------------------------------------------------------- cards
 // columns left -> right: ranks 13-20 (small), 8-12, 4-7, 1-3 (biggest)
@@ -323,7 +379,7 @@ function strength(sc){ var n = Math.max(1, Math.min(5, Math.round(sc / 20))); re
 function zone(s){ var live = (s.order_blocks || []).filter(function(o){ return !o.mitigated && o.type === (s.direction > 0 ? 'bull' : 'bear'); }); var o = live[live.length - 1]; return o ? f0(o.bottom) + '–' + f0(o.top) : '—'; }
 function cardHTML(sym, s, side){
   var sz = sizeOf(s.rank), h = '<div class="card ' + side + ' ' + sz + '" data-sym="' + esc(sym) + '">';
-  h += '<div class="hd"><span class="sym">' + esc(sym) + '</span><span class="rk">' + two(s.rank) + '</span></div>';
+  h += '<div class="hd"><span class="sym">' + nm(sym) + '</span><span class="rk">' + two(s.rank) + '</span></div>';
   if (sz === 'xl') {
     h += '<div style="position:relative;z-index:2"><span class="tag">' + (side === 'bull' ? 'BULLISH' : 'BEARISH') + '</span><span class="bu">' + esc(s.buildup || '') + ' <i>' + strength(s.score) + '</i></span></div>';
     h += '<div class="pc">' + pc(s.pChange) + '</div>';
@@ -460,7 +516,7 @@ function drawFlow(){
     ends.forEach(function(e){
       var tw = x.measureText(e.k).width + 6;
       x.fillStyle = 'rgba(5,6,7,.85)'; x.fillRect(e.x - tw - 6, e.ly - 7, tw, 11);
-      x.fillStyle = e.up ? G : R; x.fillText(e.k, e.x - 9, e.ly + 2);
+      x.fillStyle = e.up ? G : R; x.fillText(PV() ? fakeName(e.k).replace(/./g, '▇') : e.k, e.x - 9, e.ly + 2);
       x.beginPath(); x.arc(e.x, e.y, 2.5, 0, Math.PI * 2); x.fill();
     });
     x.textAlign = 'left';
@@ -540,7 +596,7 @@ function setHL(k){
 // ---------------------------------------------------------------- tooltip
 function tipHTML(k){
   var s = D.stocks[k], up = s.pChange >= 0, pos = ORDER.indexOf(k) + 1;
-  return '<div class="t1"><span class="ic" style="background:' + (up ? G : R) + '">' + esc(k[0]) + '</span>' + esc(k) + '</div>' +
+  return '<div class="t1"><span class="ic" style="background:' + (up ? G : R) + '">' + (PV() ? '?' : esc(k[0])) + '</span>' + nm(k) + '</div>' +
     '<div class="t2">' + esc(s.sector).toUpperCase() + ' · ' + esc(sectorAvgText(s.sector)) + '</div>' +
     '<div class="r"><span>₹' + f2(s.price) + '</span><span class="' + (up ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span></div>' +
     '<div class="r"><span>RANK</span><span>#' + pos + '/' + ORDER.length + (s.rank ? ' · board ' + two(s.rank) : '') + '</span></div>' +
@@ -629,7 +685,7 @@ function renderSectors(){
     h += '<canvas data-i="' + i + '"></canvas><div class="tiles">';
     sc.stocks.forEach(function(k){
       var st = D.stocks[k], onBoard = st.rank && ((st.direction > 0 && D.board.bullish.indexOf(k) > -1) || (st.direction < 0 && D.board.bearish.indexOf(k) > -1));
-      h += '<div class="tile" data-k="' + esc(k) + '" style="background:' + heatColor(st.pChange, mxK) + '"><b>' + esc(k) + '</b><span>' + pc(st.pChange) + '</span>' + (onBoard ? '<em>' + (st.direction > 0 ? '▲' : '▼') + two(st.rank) + '</em>' : '') + '</div>';
+      h += '<div class="tile" data-k="' + esc(k) + '" style="background:' + heatColor(st.pChange, mxK) + '"><b>' + nm(k) + '</b><span>' + pc(st.pChange) + '</span>' + (onBoard ? '<em>' + (st.direction > 0 ? '▲' : '▼') + two(st.rank) + '</em>' : '') + '</div>';
     });
     return h + '</div></div>';
   }).join('');
@@ -657,6 +713,7 @@ function renderSectors(){
 var SEL = -1;
 function suggest(){
   var q = $('q').value.trim().toUpperCase(), box = $('sugg');
+  if (PV() && q) { box.innerHTML = '<div><span>🔒 Stock search members ke liye hai</span></div>'; box.style.display = 'block'; box.firstChild.onmousedown = nudge; return; }
   if (!q || !D) { box.style.display = 'none'; return; }
   var hits = Object.keys(D.stocks).filter(function(k){ return k.indexOf(q) > -1; }).sort(function(a, b){ return a.indexOf(q) - b.indexOf(q) || a.localeCompare(b); }).slice(0, 12);
   SEL = hits.length ? 0 : -1;
@@ -677,7 +734,12 @@ document.addEventListener('keydown', function(e){
 });
 
 // ---------------------------------------------------------------- detail: order block chart
+function nudge(){
+  var b = $('lockbox'); if (!b) return;
+  b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+}
 function openDetail(k){
+  if (PV()) { nudge(); return; }
   if (!D || !D.stocks[k]) return;
   CUR = k; $('q').value = ''; $('sugg').style.display = 'none'; hideTip();
   $('modal').classList.add('on'); if (FB.live) fbCandles(k, true); drawDetail();
@@ -761,24 +823,39 @@ function applyData(d){
     var open = istOpen();
     var fresh = Date.now() - new Date(d.updated).getTime() < 120000;
     $('mkt').className = 'chip' + (open && fresh ? ' live' : '');
-    $('mkt-t').textContent = !open ? 'MARKET CLOSED · LAST SESSION' : fresh ? 'LIVE · KITE' : 'MARKET OPEN · DATA DELAYED';
+    $('mkt-t').textContent = !open ? 'MARKET CLOSED · LAST SESSION' : fresh ? (d.is_preview ? 'LIVE · PREVIEW' : 'LIVE · KITE') : 'MARKET OPEN · DATA DELAYED';
     if (d.is_sample) $('mkt-t').textContent = open ? 'MARKET OPEN · SAMPLE' : 'MARKET CLOSED · SAMPLE';
     $('upd').textContent = 'UPDATED ' + new Date(d.updated).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: FB.live ? '2-digit' : undefined}).toUpperCase();
     $('smp').style.display = d.is_sample ? '' : 'none';
     $('q').placeholder = 'Search ' + Object.keys(d.stocks).length + ' stocks';
     if (FB.live) attachCandles();
     renderAll();
+    if ($('lk-n')) $('lk-n').textContent = Object.keys(d.stocks).length;
     var h = decodeURIComponent((location.hash || '').slice(1)).toUpperCase();
     if (h && d.stocks[h] && !CUR) openDetail(h);
 }
+function previewData(){
+  var url = CONFIG.firebase.databaseURL.replace(/\/$/, '') + '/preview.json?t=' + Date.now();
+  return fetch(url).then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .then(function(v){ if (!v) throw 0; return unpack(v); })
+    .then(function(d){ if (Date.now() - new Date(d.updated).getTime() > 5 * 60000) throw 0; return d; });
+}
 function load(){
   if (FB.live) return;               // Firebase pushes updates itself
+  if (MASK && FB_ENABLED) {
+    return previewData().then(function(d){ stopTeaser(); applyData(d); })
+      .catch(function(){ getData().then(function(d){ applyData(d); startTeaser(); }); });
+  }
   getData().then(applyData).catch(function(){ if (!D) $('mkt-t').textContent = 'DATA NOT AVAILABLE YET'; });
 }
 
-// ---------------------------------------------------------------- family live view (Firebase)
-var FB = {live: false, ref: null, user: null, candles: {}, ts: {}};
-function fbOn(){ return CONFIG.firebase && CONFIG.firebase.apiKey && CONFIG.firebase.databaseURL; }
+// ---------------------------------------------------------------- members live view (Firebase)
+// Not approved: blurred PREVIEW built from the public sample file (no Kite data
+// reaches the browser) + "Request access". Approved: real live board.
+var FB = {live: false, ref: null, user: null, candles: {}, ts: {}, allowRef: null, reqRef: null, admRef: null};
+function fbOn(){ return FB_ENABLED; }
+function ekey(e){ return String(e || '').toLowerCase().replace(/\./g, ','); }
+function isAdmin(){ return FB.user && (CONFIG.adminEmails || []).map(function(x){ return x.toLowerCase(); }).indexOf((FB.user.email || '').toLowerCase()) > -1; }
 function loadScript(src){ return new Promise(function(ok, bad){ var t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = bad; document.head.appendChild(t); }); }
 function unpack(b64){
   var bin = Uint8Array.from(atob(b64), function(c){ return c.charCodeAt(0); });
@@ -786,23 +863,67 @@ function unpack(b64){
   return new Response(stream).text().then(JSON.parse);
 }
 function famChip(text, on){ var c = $('fam'); c.style.display = 'inline-flex'; c.textContent = text; c.classList.toggle('on', !!on); }
-function famLogin(){ firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){ famChip('LOGIN FAILED · RETRY'); }); }
+function famLogin(){ return firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(){ lockMsg('Login cancel ho gaya — dobara try karo.'); }); }
+function lockMsg(t){ var m = document.querySelector('#lk-body .msg'); if (m) m.textContent = t; }
+function lockView(state, extra){
+  var b = $('lk-body'), h = '';
+  if (state === 'out') {
+    h = '<button class="btn" id="lk-req">Request Access</button><div><button class="link" id="lk-in">Already approved? Sign in</button></div><div class="msg"></div>';
+  } else if (state === 'form') {
+    h = '<form id="lk-form"><input id="lk-name" placeholder="Aapka naam" required maxlength="60" value="' + esc(FB.user.displayName || '') + '">' +
+        '<input id="lk-phone" placeholder="WhatsApp number" required maxlength="15" inputmode="tel" pattern="[0-9+ ]{10,15}">' +
+        '<button class="btn" type="submit">Send Request</button></form>' +
+        '<div class="msg">' + esc(FB.user.email) + ' se request jaayegi</div><button class="link" id="lk-out">Doosra account</button>';
+  } else if (state === 'pending') {
+    h = '<div style="font-family:var(--mono);color:#f3d576;font-size:14px">⏳ REQUEST PENDING</div><div class="msg">Approve hote hi ye screen apne aap khul jaayegi. (' + esc(FB.user.email) + ')</div><button class="link" id="lk-out">Logout</button>';
+  } else if (state === 'wait') {
+    h = '<div class="msg">' + (extra || 'Checking access…') + '</div>';
+  }
+  b.innerHTML = h;
+  if ($('lk-req')) $('lk-req').onclick = function(){ FB.wantRequest = true; FB.user ? fbAccess() : famLogin(); };
+  if ($('lk-in')) $('lk-in').onclick = famLogin;
+  if ($('lk-out')) $('lk-out').onclick = function(){ firebase.auth().signOut(); };
+  if ($('lk-form')) $('lk-form').onsubmit = function(e){
+    e.preventDefault();
+    var req = {name: $('lk-name').value.trim().slice(0, 60), phone: $('lk-phone').value.trim().slice(0, 15),
+               email: FB.user.email, ts: firebase.database.ServerValue.TIMESTAMP, status: 'pending'};
+    firebase.database().ref('requests/' + FB.user.uid).set(req).then(function(){ lockView('pending'); })
+      .catch(function(){ lockMsg('Request nahi gayi — dobara try karo.'); });
+  };
+}
 function fbSubscribe(){
-  if (FB.ref || !FB.user || document.hidden) return;
+  if (FB.ref || !FB.user || document.hidden || !FB.allowed) return;
   FB.ref = firebase.database().ref('ob/summary');
   FB.ref.on('value', function(snap){
-    var v = snap.val(); if (!v) return;
+    var v = snap.val();
+    if (!v) { famChip('LIVE · WAITING FOR MARKET DATA ✕', true); return; }
     unpack(v).then(function(d){
-      FB.live = true; document.body.classList.remove('locked');
+      FB.live = true; stopTeaser(); setMode('member');
       famChip('LIVE · ' + (FB.user.displayName || FB.user.email).split(' ')[0].toUpperCase() + ' ✕', true);
       applyData(d);
     });
-  }, function(err){
-    FB.ref = null; FB.live = false;
-    famChip('NO LIVE ACCESS · ' + FB.user.email + ' ✕');
-  });
+  }, function(){ FB.ref = null; FB.live = false; });
 }
 function fbUnsubscribe(){ if (FB.ref) { FB.ref.off(); FB.ref = null; } }
+function fbAccess(){
+  // watch my own entry in /allowed; unlock the moment the admin approves
+  if (FB.allowRef) FB.allowRef.off();
+  lockView('wait');
+  FB.allowRef = firebase.database().ref('allowed/' + ekey(FB.user.email));
+  FB.allowRef.on('value', function(snap){
+    FB.allowed = snap.val() === true;
+    if (FB.allowed) { setMode('member'); fbSubscribe(); return; }
+    fbUnsubscribe(); FB.live = false; setMode('preview'); load();
+    famChip((FB.user.displayName || FB.user.email).split(' ')[0].toUpperCase() + ' · LOGOUT ✕');
+    firebase.database().ref('requests/' + FB.user.uid).once('value').then(function(r){
+      var q = r.val();
+      if (q && q.status === 'pending') lockView('pending');
+      else if (q && q.status === 'revoked') lockView('wait', 'Access abhi band hai. Admin se baat karo.');
+      else lockView('form');
+    }).catch(function(){ lockView('form'); });
+  }, function(){ lockView('form'); });
+  famChip((FB.user.displayName || FB.user.email).split(' ')[0].toUpperCase() + ' · LOGOUT ✕');
+}
 function fbCandles(k, redraw){
   if (FB.ts[k] && Date.now() - FB.ts[k] < 60000) return;
   FB.ts[k] = Date.now();
@@ -813,7 +934,6 @@ function fbCandles(k, redraw){
   }).catch(function(){});
 }
 function attachCandles(){
-  // keep cached candles on fresh summaries and patch the running candle with the live price
   Object.keys(FB.candles).forEach(function(k){
     var s = D.stocks[k]; if (!s) return;
     var c = FB.candles[k], last = c[c.length - 1];
@@ -822,29 +942,88 @@ function attachCandles(){
   });
   if (CUR && FB.live) fbCandles(CUR, true);
 }
+
+// ---- admin: approve / revoke
+function adminPanel(){
+  if (!isAdmin()) { $('admchip').style.display = 'none'; return; }
+  var chip = $('admchip'); chip.style.display = 'inline-flex';
+  chip.onclick = function(){ $('adm').classList.add('on'); };
+  $('adm-x').onclick = function(){ $('adm').classList.remove('on'); };
+  $('adm-add').onclick = function(){
+    var e = $('adm-email').value.trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(e)) return;
+    firebase.database().ref('allowed/' + ekey(e)).set(true).then(function(){ $('adm-email').value = ''; });
+  };
+  var reqs = {}, allowed = {};
+  function draw(){
+    var pend = Object.keys(reqs).filter(function(u){ return reqs[u].status === 'pending'; });
+    chip.textContent = 'REQUESTS' + (pend.length ? ' (' + pend.length + ')' : '');
+    var rows = Object.keys(reqs).sort(function(a, b){ return (reqs[b].ts || 0) - (reqs[a].ts || 0); }).map(function(u){
+      var r = reqs[u], ok = allowed[ekey(r.email)] === true;
+      return '<div class="row"><div>' + esc(r.name || '—') + ' · ' + esc(r.phone || '') + '<small>' + esc(r.email) + ' · ' + new Date(r.ts || 0).toLocaleString('en-IN') + ' · ' + (ok ? 'APPROVED' : esc(r.status || '')) + '</small></div>' +
+        (ok ? '<button class="no" data-u="' + esc(u) + '" data-a="revoke">REVOKE</button>' : '<button class="ok" data-u="' + esc(u) + '" data-a="approve">APPROVE</button>') + '</div>';
+    });
+    var direct = Object.keys(allowed).filter(function(k){ return allowed[k] === true && !Object.keys(reqs).some(function(u){ return ekey(reqs[u].email) === k; }); })
+      .map(function(k){ return '<div class="row"><div>' + esc(k.replace(/,/g, '.')) + '<small>added directly · APPROVED</small></div><button class="no" data-k="' + esc(k) + '" data-a="remove">REMOVE</button></div>'; });
+    $('adm-list').innerHTML = (rows.concat(direct).join('')) || '<div class="row">Abhi koi request nahi.</div>';
+    $('adm-list').querySelectorAll('button').forEach(function(btn){
+      btn.onclick = function(){
+        var db = firebase.database(), a = btn.dataset.a;
+        if (a === 'remove') return db.ref('allowed/' + btn.dataset.k).remove();
+        var u = btn.dataset.u, r = reqs[u];
+        db.ref('allowed/' + ekey(r.email)).set(a === 'approve' ? true : null);
+        db.ref('requests/' + u + '/status').set(a === 'approve' ? 'approved' : 'revoked');
+      };
+    });
+  }
+  firebase.database().ref('requests').on('value', function(s){ reqs = s.val() || {}; draw(); });
+  firebase.database().ref('allowed').on('value', function(s){ allowed = s.val() || {}; draw(); });
+}
+
+// ---- teaser: blurred preview gently moves so the page feels alive (sample data only)
+var TEASE = null;
+function startTeaser(){
+  if (TEASE || !D || !D.is_sample) return;
+  TEASE = setInterval(function(){
+    if (!D || !D.is_sample || !MASK) return;
+    Object.keys(D.stocks).forEach(function(k){
+      var s = D.stocks[k], p = s.path, d = (Math.random() - 0.5) * 0.12;
+      if (p.length) p[p.length - 1] = +(p[p.length - 1] + d).toFixed(3);
+      s.pChange = +(s.pChange + d).toFixed(2); s.price = +(s.price * (1 + d / 100)).toFixed(2);
+    });
+    if (VIEW === 'flow') { drawFlow(); drawLinks(); }
+  }, 1500);
+}
+function stopTeaser(){ if (TEASE) { clearInterval(TEASE); TEASE = null; } }
+
+function setMode(m){
+  var was = MASK;
+  MASK = m !== 'member';
+  document.body.classList.toggle('preview', MASK);
+  document.body.classList.remove('locked');
+  if (was !== MASK) { CUR = null; $('modal').classList.remove('on'); }
+}
 function fbInit(){
   if (!fbOn()) return;
+  lockView('wait', 'Loading…');
   var v = '10.12.2', base = 'https://www.gstatic.com/firebasejs/' + v + '/';
   loadScript(base + 'firebase-app-compat.js')
     .then(function(){ return Promise.all([loadScript(base + 'firebase-auth-compat.js'), loadScript(base + 'firebase-database-compat.js')]); })
     .then(function(){
       firebase.initializeApp(CONFIG.firebase);
-      $('lock-fam').style.display = 'block';
-      $('lock-fam-btn').onclick = famLogin;
-      $('fam').onclick = function(){ if (FB.user) { fbUnsubscribe(); FB.live = false; firebase.auth().signOut(); } else famLogin(); };
-      famChip('FAMILY LIVE LOGIN');
+      $('fam').onclick = function(){ if (FB.user) firebase.auth().signOut(); else famLogin(); };
       firebase.auth().onAuthStateChanged(function(u){
-        FB.user = u;
-        if (u) { famChip('CONNECTING…'); fbSubscribe(); }
-        else { fbUnsubscribe(); FB.live = false; famChip('FAMILY LIVE LOGIN'); load(); }
+        FB.user = u; fbUnsubscribe(); FB.live = false; FB.allowed = false;
+        if (FB.allowRef) { FB.allowRef.off(); FB.allowRef = null; }
+        if (u) { fbAccess(); adminPanel(); }
+        else { setMode('preview'); famChip('MEMBER LOGIN'); $('admchip').style.display = 'none'; lockView('out'); load(); }
       });
       document.addEventListener('visibilitychange', function(){ if (document.hidden) fbUnsubscribe(); else fbSubscribe(); });
-    }).catch(function(){ /* SDK blocked - page keeps working with the normal data */ });
+    }).catch(function(){ lockView('wait', 'Login service load nahi hui — page refresh karo.'); });
 }
 fbInit();
 load();
 (function tick(){
-  var ms = D && D.source === 'kite' ? 20000 : REFRESH_MS;
+  var ms = D && D.is_preview ? 10000 : D && D.source === 'kite' ? 20000 : REFRESH_MS;
   setTimeout(function(){ if (istOpen() && !document.hidden) load(); tick(); }, ms);
 })();
 var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ if (D) renderAll(); }, 150); });

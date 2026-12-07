@@ -38,7 +38,9 @@ FIREBASE_API_KEY=
 FIREBASE_DB_URL=
 FIREBASE_WRITER_EMAIL=
 FIREBASE_WRITER_PASSWORD=
-# comma separated Google e-mails allowed to see the live board
+# your Google e-mail(s): see the Requests panel and approve people
+ADMIN_EMAILS=
+# comma separated Google e-mails approved automatically every morning (family)
 FAMILY_EMAILS=
 """
 ENV = ROOT / ".env.kite"
@@ -63,16 +65,41 @@ def env_values():
 
 
 def print_rules():
-    """Realtime Database rules: only the writer can write, only family e-mails can read."""
+    """
+    Realtime Database rules:
+      ob/        live board  - read: approved members (allowed/<email>) ; write: the laptop writer
+      allowed/   approvals   - read own entry (or admin) ; write: admin or writer
+      requests/  access asks - each signed-in user writes only their own ; admin reads all
+    """
     vals = env_values()
-    fam = [e.strip().lower() for e in vals.get("FAMILY_EMAILS", "").split(",") if e.strip()]
+    admins = [e.strip().lower() for e in vals.get("ADMIN_EMAILS", "").split(",") if e.strip()]
     writer = vals.get("FIREBASE_WRITER_EMAIL", "").strip().lower()
-    if not fam or not writer:
-        sys.exit("Fill FAMILY_EMAILS and FIREBASE_WRITER_EMAIL in .env.kite first.")
-    readers = " || ".join(f"auth.token.email === '{e}'" for e in sorted(set(fam + [writer])))
-    rules = {"rules": {".read": False, ".write": False, "ob": {
-        ".read": f"auth != null && auth.token.email_verified === true && ({readers})",
-        ".write": f"auth != null && auth.token.email === '{writer}'"}}}
+    if not admins or not writer:
+        sys.exit("Fill ADMIN_EMAILS and FIREBASE_WRITER_EMAIL in .env.kite first.")
+    admin = "(" + " || ".join(f"auth.token.email === '{e}'" for e in admins) + ")"
+    me = "auth.token.email.toLowerCase().replace('.', ',')"
+    verified = "auth != null && auth.token.email_verified === true"
+    rules = {"rules": {
+        ".read": False, ".write": False,
+        "preview": {".read": True, ".write": f"auth != null && auth.token.email === '{writer}'"},
+        "ob": {
+            ".read": f"{verified} && root.child('allowed').child({me}).val() === true",
+            ".write": f"auth != null && auth.token.email === '{writer}'"},
+        "allowed": {
+            ".read": f"{verified} && {admin}",
+            ".write": f"({verified} && {admin}) || (auth != null && auth.token.email === '{writer}')",
+            "$e": {".read": f"{verified} && {me} === $e"}},
+        "requests": {
+            ".read": f"{verified} && {admin}",
+            "$uid": {
+                ".write": f"({verified} && auth.uid === $uid && (!data.exists() || newData.child('status').val() === data.child('status').val())) || ({verified} && {admin})",
+                ".validate": "newData.hasChildren(['name', 'phone', 'email', 'ts', 'status'])",
+                "name": {".validate": "newData.isString() && newData.val().length <= 60"},
+                "phone": {".validate": "newData.isString() && newData.val().length <= 15"},
+                "email": {".validate": "newData.isString() && newData.val() === auth.token.email || " + admin},
+                "status": {".validate": "newData.val() === 'pending' || " + admin},
+                "ts": {".validate": "newData.isNumber()"},
+                "$other": {".validate": False}}}}}
     print("\nCopy everything below into Firebase console > Realtime Database > Rules, then Publish:\n")
     print(json.dumps(rules, indent=2))
 

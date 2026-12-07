@@ -25,10 +25,14 @@
    FIREBASE_DB_URL=...             (firebaseConfig.databaseURL)
    FIREBASE_WRITER_EMAIL=...       (step 2 wala writer)
    FIREBASE_WRITER_PASSWORD=...
-   FAMILY_EMAILS=aap@gmail.com,papa@gmail.com,bhai@gmail.com
+   ADMIN_EMAILS=aapka@gmail.com
+   FAMILY_EMAILS=papa@gmail.com,bhai@gmail.com
    ```
+   Aur `orderblock.html` mein `CONFIG.adminEmails = ['aapka@gmail.com']`.
 6. `python3 scripts/run_kite.py --rules` → jo rules print hon, **Realtime Database → Rules** mein paste → **Publish**.
-   Ab sirf in emails ko live data dikhega, writer hi likh sakta hai.
+   - Public visitors: live board chalta dikhega, par naam/price/% browser tak jaate hi nahi (`/preview`).
+   - Approved members (`/allowed`): poora live data. Family har subah apne aap approved.
+   - Koi bhi "Request Access" dabata hai → aapke **REQUESTS** panel mein aata hai → Approve.
 
 ## Roz (9:10 AM, 1 minute)
 1. `python3 scripts/run_kite.py`
@@ -36,7 +40,10 @@
 3. "Site can't be reached" aaye to normal hai → address bar ka poora URL copy → terminal mein paste.
 4. 2–3 minute → "LIVE" likha aayega. Window khuli rakho, laptop sleep off. 3:35 PM par khud band.
 
-Family: dropouttraders.in/orderblock.html → **FAMILY LIVE LOGIN** / "Sign in with Google" → apne Google account se login.
+Members: dropouttraders.in/orderblock.html → **MEMBER LOGIN** / "Already approved? Sign in" → Google account.
+Aap (admin): login karke upar **REQUESTS** chip → approve / revoke / email add.
+
+> Kite data sirf personal use ke liye hai. Licensed vendor lene tak sirf family approve karo; baaki requests jama hoti rahengi.
 
 ## Problem?
 - **403 / permission (Kite):** Kite Connect plan mein historical data access nahi — paid plan chahiye.

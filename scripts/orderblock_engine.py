@@ -30,6 +30,7 @@ Usage
 from __future__ import annotations
 
 import argparse
+import hashlib
 import csv
 import io
 import json
@@ -672,6 +673,58 @@ class FirebasePush:
         self.expires = time.time() + int(j.get("expiresIn", 3600))
         return self.id_token
 
+    def seed_allowed(self, emails):
+        """Approve these e-mails (family/admin) so they never have to request access."""
+        keys = {e.strip().lower().replace(".", ","): True for e in emails if e.strip()}
+        if keys:
+            r = self.r.patch(f"{self.db}/allowed.json", params={"auth": self._auth()},
+                             data=json.dumps(keys), timeout=20)
+            r.raise_for_status()
+
+    _salt = None
+    _scale = None
+
+    def preview(self, payload):
+        """
+        Anonymous live board for public visitors: real movement, no identities.
+        Names -> shuffled ids, no prices, % paths multiplied by a random factor
+        (picked once per run) so exact figures can't be read back.
+        """
+        import random as _r
+        if self._salt is None:
+            self._salt = _r.random()
+            self._scale = _r.uniform(0.7, 1.3)
+        syms = sorted(payload["stocks"], key=lambda k: hashlib.sha256(f"{self._salt}{k}".encode()).hexdigest())
+        ids = {k: f"X{i:03d}" for i, k in enumerate(syms)}
+        sc = self._scale
+
+        def scaled(xs):
+            return [round(x * sc, 2) for x in xs]
+        stocks = {}
+        for k, v in payload["stocks"].items():
+            stocks[ids[k]] = {
+                "sector": v["sector"], "path": scaled(v["path"]), "pChange": round(v["pChange"] * sc, 2),
+                "direction": v["direction"], "choppy": v["choppy"], "score": round(v["score"] / 5) * 5,
+                "rank": v.get("rank"), "buildup": v.get("buildup"), "gate": v["gate"],
+                "vs_vwap_pct": 1 if v["vs_vwap_pct"] >= 0 else -1,
+                "price": None, "vwap": None, "support": None, "resistance": None, "rr": None,
+                "oi_change_pct": None, "order_blocks": [], "liquidity": [],
+            }
+        return {
+            "updated": payload["updated"], "source": "preview", "is_sample": False, "is_preview": True,
+            "interval": payload.get("interval"),
+            "bull_count": payload["bull_count"], "bear_count": payload["bear_count"],
+            "choppy_count": payload["choppy_count"],
+            "board": {"bullish": [ids[k] for k in payload["board"]["bullish"]],
+                      "bearish": [ids[k] for k in payload["board"]["bearish"]]},
+            "sectors": [{"name": x["name"], "count": x["count"], "adv": x["adv"], "dec": x["dec"],
+                         "avg": round(x["avg"] * sc, 2), "path": scaled(x["path"]),
+                         "stocks": [ids[k] for k in x["stocks"]]} for x in payload["sectors"]],
+            "market_path": scaled(payload.get("market_path", [])),
+            "session_t": payload.get("session_t", []),
+            "stocks": stocks,
+        }
+
     @staticmethod
     def pack(payload):
         import base64
@@ -686,6 +739,9 @@ class FirebasePush:
         tok = self._auth()
         r = self.r.put(f"{self.db}/ob/summary.json", params={"auth": tok},
                        data=json.dumps(self.pack(payload)), timeout=30)
+        r.raise_for_status()
+        r = self.r.put(f"{self.db}/preview.json", params={"auth": tok},
+                       data=json.dumps(self.pack(self.preview(payload))), timeout=30)
         r.raise_for_status()
         if force_candles or time.time() - self.last_candles > self.CANDLE_PUSH_S:
             candles = {k.replace(".", "_"): v["candles"] for k, v in payload["stocks"].items()}
@@ -702,8 +758,9 @@ def run_live(out, every=20, debug=False):
     n = feed.bootstrap()
     p = write_payload(feed.rows(), "kite", out)
     if fb:
+        fb.seed_allowed((os.environ.get("FAMILY_EMAILS", "") + "," + os.environ.get("ADMIN_EMAILS", "")).split(","))
         fb.push(p, force_candles=True)
-        print("Website (family view) connected via Firebase.", flush=True)
+        print("Website live view connected via Firebase (approved members only).", flush=True)
     else:
         print("Firebase not configured - live data only on this laptop.", flush=True)
     print(f"LIVE: {n} stocks loaded. Updating every {every}s - keep this window open. Ctrl+C to stop.", flush=True)

@@ -1,0 +1,5 @@
+# Kite secrets / tokens and real (licensed) market data stay on your computer
+.env.kite
+.kite_token.json
+data/orderblock.live.json
+__pycache__/

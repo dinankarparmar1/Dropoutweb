@@ -386,7 +386,15 @@ class Kite:
                       **{"from": frm.strftime("%Y-%m-%d %H:%M:%S"),
                          "to": to.strftime("%Y-%m-%d %H:%M:%S")})
         time.sleep(0.35)  # historical API allows ~3 req/s
-        return [[c[0], c[1], c[2], c[3], c[4], c[5]] for c in r.json()["data"]["candles"]]
+        # Kite sends "2026-12-07T09:15:00+0530"; older Pythons can't parse "+0530",
+        # so turn it into unix seconds here.
+        out = []
+        for c in r.json()["data"]["candles"]:
+            t = c[0]
+            if isinstance(t, str) and len(t) > 5 and t[-5] in "+-" and t[-4:].isdigit():
+                t = t[:-2] + ":" + t[-2:]
+            out.append([_ts(t), c[1], c[2], c[3], c[4], c[5]])
+        return out
 
 
 def load_kite(debug):
@@ -515,6 +523,8 @@ def main():
 
     rows = load_kite(a.debug) if a.source == "kite" else load_sample(a.debug)
     payload = build(rows)
+    if not payload["stocks"]:
+        sys.exit("No stocks came back - check the Kite token / historical-data access.")
     payload = {
         "updated": datetime.now(timezone.utc).isoformat(),
         "source": a.source,

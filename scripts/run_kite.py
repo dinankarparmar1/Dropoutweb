@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""
+One command for real data:  python3 scripts/run_kite.py
+
+1. Reads your Kite key + secret from the file .env.kite (in the repo folder):
+       KITE_API_KEY=xxxxxxxx
+       KITE_API_SECRET=xxxxxxxx
+   This file is in .gitignore - it never goes to GitHub. Never paste it in chat.
+2. Once a day it opens the Kite login. After you log in, Kite sends you to your
+   redirect URL; copy that whole URL from the browser and paste it here.
+   The access token is saved in .kite_token.json (also git-ignored) and reused
+   until it expires (Kite tokens expire every morning).
+3. Runs the order-block engine on every F&O stock and writes
+   data/orderblock.live.json (git-ignored). orderblock.html prefers this file,
+   so open http://localhost:8000/orderblock.html to see real data.
+
+Needs:  pip install requests
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import webbrowser
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+ENV = ROOT / ".env.kite"
+TOKEN = ROOT / ".kite_token.json"
+OUT = ROOT / "data" / "orderblock.live.json"
+IST = timezone(timedelta(hours=5, minutes=30))
+
+try:
+    import requests
+except ImportError:
+    sys.exit("requests missing - run:  pip install requests")
+
+
+def load_env():
+    if not ENV.exists():
+        ENV.write_text("KITE_API_KEY=\nKITE_API_SECRET=\n")
+        sys.exit(f"Created {ENV.name}. Put your Kite API key and secret in it, then run again.")
+    vals = {}
+    for line in ENV.read_text().splitlines():
+        if "=" in line and not line.strip().startswith("#"):
+            k, v = line.split("=", 1)
+            vals[k.strip()] = v.strip().strip('"').strip("'")
+    if not vals.get("KITE_API_KEY") or not vals.get("KITE_API_SECRET"):
+        sys.exit(f"Fill KITE_API_KEY and KITE_API_SECRET in {ENV.name}, then run again.")
+    return vals["KITE_API_KEY"], vals["KITE_API_SECRET"]
+
+
+def token_valid(api_key, tok):
+    r = requests.get("https://api.kite.trade/user/profile",
+                     headers={"X-Kite-Version": "3", "Authorization": f"token {api_key}:{tok}"}, timeout=15)
+    return r.status_code == 200
+
+
+def cached_token(api_key):
+    if not TOKEN.exists():
+        return None
+    try:
+        data = json.loads(TOKEN.read_text())
+    except ValueError:
+        return None
+    if data.get("api_key") != api_key or not data.get("access_token"):
+        return None
+    return data["access_token"] if token_valid(api_key, data["access_token"]) else None
+
+
+def login(api_key, api_secret):
+    url = f"https://kite.zerodha.com/connect/login?v=3&api_key={api_key}"
+    print("\nOpening Kite login. If the browser doesn't open, visit:\n  " + url)
+    try:
+        webbrowser.open(url)
+    except Exception:
+        pass
+    raw = input("\nAfter logging in, paste the FULL URL you were redirected to (or just the request_token):\n> ").strip()
+    req = parse_qs(urlparse(raw).query).get("request_token", [raw])[0]
+    checksum = hashlib.sha256((api_key + req + api_secret).encode()).hexdigest()
+    r = requests.post("https://api.kite.trade/session/token",
+                      data={"api_key": api_key, "request_token": req, "checksum": checksum},
+                      headers={"X-Kite-Version": "3"}, timeout=20)
+    if r.status_code != 200:
+        sys.exit(f"Kite login failed ({r.status_code}): {r.text[:300]}")
+    tok = r.json()["data"]["access_token"]
+    TOKEN.write_text(json.dumps({"api_key": api_key, "access_token": tok,
+                                 "created": datetime.now(IST).isoformat()}))
+    print("Logged in. Token saved for today.")
+    return tok
+
+
+def main():
+    api_key, api_secret = load_env()
+    tok = cached_token(api_key) or login(api_key, api_secret)
+    env = dict(os.environ, KITE_API_KEY=api_key, KITE_ACCESS_TOKEN=tok)
+    print("\nFetching F&O stocks from Kite (about 1-2 minutes)...")
+    code = subprocess.call([sys.executable, str(ROOT / "scripts" / "orderblock_engine.py"),
+                            "--source", "kite", "--out", str(OUT), "--debug"], env=env)
+    if code:
+        sys.exit(code)
+    print(f"\nDone -> {OUT.relative_to(ROOT)}")
+    print("To view:  python3 -m http.server 8000   then open http://localhost:8000/orderblock.html")
+
+
+if __name__ == "__main__":
+    main()

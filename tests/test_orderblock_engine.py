@@ -62,3 +62,60 @@ def test_sample_build_shape():
     assert len(out["board"]["bullish"]) <= ob.BOARD_SIZE
     any_stock = next(iter(out["stocks"].values()))
     assert len(any_stock["candles"][0]) == 6 and isinstance(any_stock["candles"][0][0], int)
+
+
+class _Resp:
+    def __init__(self, text=None, js=None, status=200):
+        self.text, self._js, self.status_code = text, js, status
+
+    def json(self):
+        return self._js
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise RuntimeError(self.status_code)
+
+
+def test_kite_source_end_to_end(monkeypatch):
+    """Fake Kite API: instruments CSV, quotes and '+0530' candle timestamps."""
+    nse_csv = ("instrument_token,exchange_token,tradingsymbol,name,last_price,expiry,strike,tick_size,lot_size,instrument_type,segment,exchange\n"
+               "779521,3045,SBIN,STATE BANK OF INDIA,0,,0,0.05,1,EQ,NSE,NSE\n"
+               "256265,1001,NIFTY 50,NIFTY 50,0,,0,0,0,EQ,INDICES,NSE\n")
+    nfo_csv = ("instrument_token,exchange_token,tradingsymbol,name,last_price,expiry,strike,tick_size,lot_size,instrument_type,segment,exchange\n"
+               "111,1,SBIN26DECFUT,SBIN,0,2026-12-29,0,0.05,750,FUT,NFO-FUT,NFO\n"
+               "112,2,SBIN27JANFUT,SBIN,0,2027-01-27,0,0.05,750,FUT,NFO-FUT,NFO\n"
+               "113,3,NIFTY26DECFUT,NIFTY,0,2026-12-29,0,0.05,75,FUT,NFO-FUT,NFO\n")
+    candles = []
+    for d in range(3):
+        for k in range(25):
+            hh, mm = divmod(9 * 60 + 15 + 15 * k, 60)
+            p = 800 + d * 5 + k * 0.4
+            candles.append([f"2026-12-0{d + 3}T{hh:02d}:{mm:02d}:00+0530", p, p + 1, p - 1, p + 0.3, 1000 + k])
+
+    def fake_get(self_session, url, params=None, timeout=None):
+        if url.endswith("/instruments/NSE"):
+            return _Resp(text=nse_csv)
+        if url.endswith("/instruments/NFO"):
+            return _Resp(text=nfo_csv)
+        if url.endswith("/quote"):
+            return _Resp(js={"data": {
+                "NSE:SBIN": {"last_price": 840.0, "ohlc": {"close": 820.0}},
+                "NFO:SBIN26DECFUT": {"oi": 110000, "oi_day_low": 100000}}})
+        if "/instruments/historical/779521/" in url:
+            return _Resp(js={"data": {"candles": candles}})
+        return _Resp(status=404)
+
+    import requests
+    monkeypatch.setattr(requests.Session, "get", fake_get)
+    monkeypatch.setattr(ob.time, "sleep", lambda s: None)
+    monkeypatch.setenv("KITE_API_KEY", "k")
+    monkeypatch.setenv("KITE_ACCESS_TOKEN", "t")
+
+    rows = list(ob.load_kite(False))
+    assert [r[0] for r in rows] == ["SBIN"]          # index future skipped
+    sym, c, prev_close, oi = rows[0]
+    assert prev_close == 820.0 and round(oi, 1) == 10.0
+    assert isinstance(c[0][0], int) and c[-1][4] == 840.0
+    out = ob.build(rows)
+    s = out["stocks"]["SBIN"]
+    assert s["sector"] == "PSU Banks" and len(s["path"]) == 25 and s["buildup"] == "Long build-up"

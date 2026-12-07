@@ -280,7 +280,7 @@ body.v-sec #sectors{display:block;} body.v-sec .stage{display:none;}
 (function(){
 'use strict';
 var CONFIG = { requireLogin: true };
-var DATA_URL = 'data/orderblock.json', REFRESH_MS = 60000, SESSION_BARS = 25;
+var LIVE_URL = 'data/orderblock.live.json', DATA_URL = 'data/orderblock.json', REFRESH_MS = 60000, SESSION_BARS = 25;
 
 var G = '#39ff7a', R = '#ff3b5c', B = '#3b82f6';
 var D = null, HL = null, FUNNEL = {}, ORDER = [], GEO = null, CUR = null, FOCUS = null, HSEC = null, LABELS = [], VIEW = 'flow';
@@ -733,8 +733,13 @@ function renderAll(){
   if (VIEW === 'sec') { renderSectors(); } else { renderCards(); drawFlow(); drawLinks(); }
   if (CUR) drawDetail();
 }
+// a local real-data run (scripts/run_kite.py) writes orderblock.live.json; use it when present
+function getData(){
+  return fetch(LIVE_URL + '?t=' + Date.now()).then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .catch(function(){ return fetch(DATA_URL + '?t=' + Date.now()).then(function(r){ if (!r.ok) throw 0; return r.json(); }); });
+}
 function load(){
-  fetch(DATA_URL + '?t=' + Date.now()).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){
+  getData().then(function(d){
     D = d;
     var open = istOpen();
     $('mkt').className = 'chip' + (open ? ' live' : ''); $('mkt-t').textContent = open ? 'LIVE' : 'MARKET CLOSED · LAST SESSION';

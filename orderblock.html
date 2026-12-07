@@ -553,7 +553,10 @@ function logoHTML(k, cls){
   var mono = '<span class="lg mono ' + (cls || '') + '" style="background:hsl(' + (h % 360) + ',55%,38%)">' + esc(k.replace(/[^A-Z0-9]/g, '').slice(0, 2)) + '</span>';
   var d = (window.OB_LOGOS || {})[k];
   if (!d) return mono;
-  return '<img class="lg ' + (cls || '') + '" loading="lazy" alt="" referrerpolicy="no-referrer" src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(d) + '&sz=64" data-m="' + esc(mono) + '" onerror="this.outerHTML=this.dataset.m">';
+  var src = d.indexOf('v2:') === 0 ? 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=64&url=' + encodeURIComponent('https://' + d.slice(3))
+          : d.indexOf('ddg:') === 0 ? 'https://icons.duckduckgo.com/ip3/' + encodeURIComponent(d.slice(4)) + '.ico'
+          : 'https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(d);
+  return '<img class="lg ' + (cls || '') + '" loading="lazy" alt="" referrerpolicy="no-referrer" src="' + src + '" data-m="' + esc(mono) + '" onerror="this.outerHTML=this.dataset.m">';
 }
 function nm(k){ return PV() ? '<span class="blurname">' + fakeName(k) + '</span>' : esc(k); }
 function two(n){ return (n < 10 ? '0' : '') + n; }

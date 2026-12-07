@@ -62,7 +62,8 @@ if (!FB.apiKey || !FB.databaseURL || !C.kiteApiKey) { show('error', 'assets/js/o
 
 // a Kite redirect lands here with ?request_token=...&status=success
 var q = new URLSearchParams(location.search);
-var reqTok = q.get('status') === 'success' ? q.get('request_token') : null;
+// Kite always sends request_token; 'status' may be missing - only reject an explicit failure
+var reqTok = q.get('request_token') && q.get('status') !== 'error' && q.get('status') !== 'failure' ? q.get('request_token') : null;
 if (q.get('request_token')) history.replaceState(null, '', location.pathname);
 
 function kiteUrl(){ return 'https://kite.zerodha.com/connect/login?v=3&api_key=' + encodeURIComponent(C.kiteApiKey); }

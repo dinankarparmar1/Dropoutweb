@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-One command for real data:  python3 scripts/run_kite.py
+One command for LIVE real data:  python3 scripts/run_kite.py
+(add --once to fetch a single snapshot and exit)
 
 1. Reads your Kite key + secret from the file .env.kite (in the repo folder):
        KITE_API_KEY=xxxxxxxx
@@ -10,9 +11,10 @@ One command for real data:  python3 scripts/run_kite.py
    redirect URL; copy that whole URL from the browser and paste it here.
    The access token is saved in .kite_token.json (also git-ignored) and reused
    until it expires (Kite tokens expire every morning).
-3. Runs the order-block engine on every F&O stock and writes
-   data/orderblock.live.json (git-ignored). orderblock.html prefers this file,
-   so open http://localhost:8000/orderblock.html to see real data.
+3. Loads every F&O stock once (~2-3 min), then updates price, volume and OI
+   every 20 seconds until 15:35, writing data/orderblock.live.json
+   (git-ignored). It also serves the site at http://localhost:8000 so you can
+   open http://localhost:8000/orderblock.html - keep this window open.
 
 Needs:  pip install requests
 """
@@ -92,17 +94,49 @@ def login(api_key, api_secret):
     return tok
 
 
+def serve():
+    """Serve the repo folder on http://localhost:8000 in the background."""
+    import functools
+    import http.server
+    import threading
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
+    handler.log_message = lambda *a, **k: None
+    try:
+        httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 8000), handler)
+    except OSError:
+        print("(port 8000 busy - assuming the site is already being served)")
+        return
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = "http://localhost:8000/orderblock.html"
+    print("Terminal: " + url)
+    try:
+        webbrowser.open(url)
+    except Exception:
+        pass
+
+
 def main():
+    once = "--once" in sys.argv
     api_key, api_secret = load_env()
     tok = cached_token(api_key) or login(api_key, api_secret)
     env = dict(os.environ, KITE_API_KEY=api_key, KITE_ACCESS_TOKEN=tok)
-    print("\nFetching F&O stocks from Kite (about 1-2 minutes)...")
-    code = subprocess.call([sys.executable, str(ROOT / "scripts" / "orderblock_engine.py"),
-                            "--source", "kite", "--out", str(OUT), "--debug"], env=env)
-    if code:
-        sys.exit(code)
-    print(f"\nDone -> {OUT.relative_to(ROOT)}")
-    print("To view:  python3 -m http.server 8000   then open http://localhost:8000/orderblock.html")
+    cmd = [sys.executable, str(ROOT / "scripts" / "orderblock_engine.py"),
+           "--source", "kite", "--out", str(OUT), "--debug"]
+    if once:
+        print("\nFetching one snapshot from Kite (about 2-3 minutes)...")
+        code = subprocess.call(cmd, env=env)
+        if code:
+            sys.exit(code)
+        print(f"\nDone -> {OUT.relative_to(ROOT)}")
+        serve()
+        input("Press Enter to stop the local site...")
+        return
+    serve()
+    print("\nGoing LIVE. First load takes ~2-3 minutes, then updates every 20s.\n")
+    try:
+        sys.exit(subprocess.call(cmd + ["--live"], env=env))
+    except KeyboardInterrupt:
+        print("\nStopped.")
 
 
 if __name__ == "__main__":

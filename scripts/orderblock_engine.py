@@ -374,56 +374,146 @@ class Kite:
 
     def quotes(self, keys):
         out = {}
-        for i in range(0, len(keys), 450):
+        for i in range(0, len(keys), 450):          # 450 instruments per call
             data = self._get("/quote", i=keys[i:i + 450]).json()["data"]
             out.update(data)
         return out
 
-    def candles(self, token):
+    def _hist(self, token, interval, days, oi=False):
         to = datetime.now(IST)
-        frm = to - timedelta(days=LOOKBACK_DAYS)
-        r = self._get(f"/instruments/historical/{token}/{INTERVAL}",
-                      **{"from": frm.strftime("%Y-%m-%d %H:%M:%S"),
-                         "to": to.strftime("%Y-%m-%d %H:%M:%S")})
+        frm = to - timedelta(days=days)
+        params = {"from": frm.strftime("%Y-%m-%d %H:%M:%S"), "to": to.strftime("%Y-%m-%d %H:%M:%S")}
+        if oi:
+            params["oi"] = 1
+        r = self._get(f"/instruments/historical/{token}/{interval}", **params)
         time.sleep(0.35)  # historical API allows ~3 req/s
+        return r.json()["data"]["candles"]
+
+    def candles(self, token):
         # Kite sends "2026-12-07T09:15:00+0530"; older Pythons can't parse "+0530",
         # so turn it into unix seconds here.
         out = []
-        for c in r.json()["data"]["candles"]:
-            t = c[0]
-            if isinstance(t, str) and len(t) > 5 and t[-5] in "+-" and t[-4:].isdigit():
-                t = t[:-2] + ":" + t[-2:]
-            out.append([_ts(t), c[1], c[2], c[3], c[4], c[5]])
+        for c in self._hist(token, INTERVAL, LOOKBACK_DAYS):
+            out.append([_ts(_fix_tz(c[0])), c[1], c[2], c[3], c[4], c[5]])
         return out
 
+    def prev_day_oi(self, fut_token):
+        """Closing OI of the last completed session (daily candle with oi=1)."""
+        today = datetime.now(IST).date()
+        prev = [c for c in self._hist(fut_token, "day", 10, oi=True)
+                if len(c) > 6 and _day_key(_ts(_fix_tz(c[0]))) < today]
+        return prev[-1][6] if prev else None
 
-def load_kite(debug):
+
+def _fix_tz(t):
+    if isinstance(t, str) and len(t) > 5 and t[-5] in "+-" and t[-4:].isdigit():
+        return t[:-2] + ":" + t[-2:]
+    return t
+
+
+def _bucket(ts, minutes=15):
+    """Start (unix s) of the IST candle bucket that contains ts, anchored at 09:15."""
+    d = datetime.fromtimestamp(ts, IST)
+    open_ = d.replace(hour=9, minute=15, second=0, microsecond=0)
+    k = max(0, int((d - open_).total_seconds() // (minutes * 60)))
+    return int((open_ + timedelta(minutes=minutes * k)).timestamp())
+
+
+def market_open(now=None):
+    n = now or datetime.now(IST)
+    m = n.hour * 60 + n.minute
+    return n.weekday() < 5 and 9 * 60 + 15 <= m <= 15 * 60 + 30
+
+
+class KiteFeed:
+    """
+    Live state for every F&O stock.
+      bootstrap(): one time - universe, 15m history, previous-day futures OI
+      refresh():   every few seconds - ONE /quote call for all stocks + futures,
+                   folds LTP / volume / OI into the current 15m candle
+      rows():      (symbol, candles, prev_close, oi_change_pct) for build()
+    """
+
+    def __init__(self, kite, debug=False):
+        self.k, self.debug, self.state = kite, debug, {}
+
+    def log(self, *a):
+        if self.debug:
+            print(*a, flush=True)
+
+    def bootstrap(self):
+        uni = self.k.fno_universe()
+        self.log(f"F&O stocks: {len(uni)} - loading history (takes a couple of minutes)...")
+        for i, (sym, info) in enumerate(sorted(uni.items()), 1):
+            try:
+                c = self.k.candles(info["nse_token"])
+                poi = self.k.prev_day_oi(info["fut_token"])
+            except Exception as e:  # one bad symbol shouldn't kill the run
+                self.log(f"  skip {sym}: {e}")
+                continue
+            if len(c) > 40:
+                self.state[sym] = {**info, "candles": c, "prev_oi": poi, "prev_close": None,
+                                   "oi": None, "vol0": None}
+            if i % 25 == 0:
+                self.log(f"  {i}/{len(uni)}")
+        self.refresh()
+        return len(self.state)
+
+    def refresh(self, now_ts=None):
+        st = self.state
+        keys = [f"NSE:{s}" for s in st] + [f"NFO:{v['fut_symbol']}" for v in st.values()]
+        q = self.k.quotes(keys)
+        now_ts = now_ts or int(time.time())
+        live = market_open(datetime.fromtimestamp(now_ts, IST))
+        b = _bucket(now_ts)
+        for sym, v in st.items():
+            eq = q.get(f"NSE:{sym}") or {}
+            fut = q.get(f"NFO:{v['fut_symbol']}") or {}
+            v["prev_close"] = (eq.get("ohlc") or {}).get("close") or v["prev_close"]
+            v["oi"] = fut.get("oi") or v["oi"]
+            v["oi_lo"] = fut.get("oi_day_low")
+            ltp, cum = eq.get("last_price"), eq.get("volume")
+            if not ltp:
+                continue
+            c = v["candles"]
+            last = c[-1]
+            if live and b > last[0]:                     # a new 15m candle starts
+                c.append([b, ltp, ltp, ltp, ltp, 0])
+                v["vol0"] = cum
+                if len(c) > LOOKBACK_DAYS * 25 + 5:
+                    del c[0]
+            else:                                         # update the running candle
+                if v["vol0"] is None and cum is not None and _day_key(last[0]) == _day_key(now_ts):
+                    v["vol0"] = cum - last[5]
+                last[2], last[3], last[4] = max(last[2], ltp), min(last[3], ltp), ltp
+            if cum is not None and v["vol0"] is not None:
+                c[-1][5] = max(0, cum - v["vol0"])
+
+    def rows(self):
+        for sym, v in self.state.items():
+            if not v["prev_close"]:
+                continue
+            oi, poi = v["oi"], v["prev_oi"]
+            if oi and poi:
+                oi_chg = (oi - poi) / poi * 100
+            elif oi and v.get("oi_lo"):                  # fallback if no previous-day OI
+                oi_chg = (oi - v["oi_lo"]) / v["oi_lo"] * 100
+            else:
+                oi_chg = None
+            yield sym, v["candles"], v["prev_close"], oi_chg
+
+
+def kite_from_env():
     key, tok = os.environ.get("KITE_API_KEY"), os.environ.get("KITE_ACCESS_TOKEN")
     if not key or not tok:
         sys.exit("KITE_API_KEY and KITE_ACCESS_TOKEN must be set for --source kite")
-    k = Kite(key, tok)
-    uni = k.fno_universe()
-    if debug:
-        print(f"F&O stocks: {len(uni)}")
-    q = k.quotes([f"NSE:{u}" for u in uni] + [f"NFO:{v['fut_symbol']}" for v in uni.values()])
-    for sym, info in uni.items():
-        eq = q.get(f"NSE:{sym}", {})
-        fut = q.get(f"NFO:{info['fut_symbol']}", {})
-        prev_close = (eq.get("ohlc") or {}).get("close")
-        oi, oi_lo = fut.get("oi"), fut.get("oi_day_low")
-        # Kite has no "previous day OI" field on /quote; day-low OI is a usable
-        # proxy for "OI added today".
-        oi_chg = ((oi - oi_lo) / oi_lo * 100) if oi and oi_lo else None
-        try:
-            c = k.candles(info["nse_token"])
-        except Exception as e:  # one bad symbol shouldn't kill the run
-            if debug:
-                print(f"skip {sym}: {e}")
-            continue
-        if len(c) > 40 and prev_close:
-            if eq.get("last_price"):
-                c[-1][4] = eq["last_price"]
-            yield sym, c, prev_close, oi_chg
+    return Kite(key, tok)
+
+
+def load_kite(debug):
+    feed = KiteFeed(kite_from_env(), debug)
+    feed.bootstrap()
+    yield from feed.rows()
 
 
 def load_sample(debug):
@@ -514,28 +604,74 @@ def build(rows):
     }
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--source", choices=["kite", "sample"], default="sample")
-    ap.add_argument("--out", default=str(OUT_FILE))
-    ap.add_argument("--debug", action="store_true")
-    a = ap.parse_args()
-
-    rows = load_kite(a.debug) if a.source == "kite" else load_sample(a.debug)
+def write_payload(rows, source, out):
     payload = build(rows)
     if not payload["stocks"]:
         sys.exit("No stocks came back - check the Kite token / historical-data access.")
     payload = {
         "updated": datetime.now(timezone.utc).isoformat(),
-        "source": a.source,
-        "is_sample": a.source == "sample",
+        "source": source,
+        "is_sample": source == "sample",
         "interval": INTERVAL,
         **payload,
     }
-    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.out).write_text(json.dumps(payload, separators=(",", ":")))
-    print(f"wrote {a.out}: {len(payload['stocks'])} stocks, "
-          f"{len(payload['board']['bullish'])} bull / {len(payload['board']['bearish'])} bear on board")
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, separators=(",", ":")))
+    os.replace(tmp, out)            # atomic: the page never reads a half-written file
+    return payload
+
+
+def run_live(out, every=20, debug=False):
+    """Bootstrap once, then refresh every `every` seconds until the market closes."""
+    feed = KiteFeed(kite_from_env(), debug=True)
+    n = feed.bootstrap()
+    p = write_payload(feed.rows(), "kite", out)
+    print(f"LIVE: {n} stocks loaded. Updating every {every}s - keep this window open. Ctrl+C to stop.", flush=True)
+    closed_written = False
+    while True:
+        now = datetime.now(IST)
+        if now.weekday() >= 5 or now.hour * 60 + now.minute > 15 * 60 + 35:
+            if not closed_written:
+                feed.refresh(); write_payload(feed.rows(), "kite", out)
+                print("Market closed - final board saved. Bye!")
+            return
+        t0 = time.time()
+        try:
+            feed.refresh()
+            p = write_payload(feed.rows(), "kite", out)
+            b = p["board"]
+            print(f"{now:%H:%M:%S}  ▲{p['bull_count']} ▼{p['bear_count']}  "
+                  f"top bull {', '.join(b['bullish'][:3])} | top bear {', '.join(b['bearish'][:3])}", flush=True)
+        except KeyboardInterrupt:
+            raise
+        except Exception as e:      # network blip: keep going
+            print(f"{now:%H:%M:%S}  update failed ({e}) - retrying", flush=True)
+        time.sleep(max(1, every - (time.time() - t0)))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--source", choices=["kite", "sample"], default="sample")
+    ap.add_argument("--out", default=str(OUT_FILE))
+    ap.add_argument("--live", action="store_true", help="kite only: keep updating until market close")
+    ap.add_argument("--every", type=int, default=20, help="seconds between live updates")
+    ap.add_argument("--debug", action="store_true")
+    a = ap.parse_args()
+
+    if a.live:
+        if a.source != "kite":
+            sys.exit("--live needs --source kite")
+        try:
+            run_live(a.out, a.every, a.debug)
+        except KeyboardInterrupt:
+            print("\nStopped.")
+        return
+    rows = load_kite(a.debug) if a.source == "kite" else load_sample(a.debug)
+    p = write_payload(rows, a.source, a.out)
+    print(f"wrote {a.out}: {len(p['stocks'])} stocks, "
+          f"{len(p['board']['bullish'])} bull / {len(p['board']['bearish'])} bear on board")
 
 
 if __name__ == "__main__":

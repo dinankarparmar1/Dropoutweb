@@ -99,10 +99,15 @@ def test_kite_source_end_to_end(monkeypatch):
             return _Resp(text=nfo_csv)
         if url.endswith("/quote"):
             return _Resp(js={"data": {
-                "NSE:SBIN": {"last_price": 840.0, "ohlc": {"close": 820.0}},
+                "NSE:SBIN": {"last_price": 840.0, "ohlc": {"close": 820.0}, "volume": 50000},
                 "NFO:SBIN26DECFUT": {"oi": 110000, "oi_day_low": 100000}}})
         if "/instruments/historical/779521/" in url:
             return _Resp(js={"data": {"candles": candles}})
+        if "/instruments/historical/111/day" in url:
+            assert params.get("oi") == 1
+            return _Resp(js={"data": {"candles": [
+                ["2026-12-04T00:00:00+0530", 1, 1, 1, 1, 10, 90000],
+                ["2026-12-05T00:00:00+0530", 1, 1, 1, 1, 10, 100000]]}})
         return _Resp(status=404)
 
     import requests
@@ -111,11 +116,54 @@ def test_kite_source_end_to_end(monkeypatch):
     monkeypatch.setenv("KITE_API_KEY", "k")
     monkeypatch.setenv("KITE_ACCESS_TOKEN", "t")
 
+    import datetime as _dt
+    real_dt = ob.datetime
+
+    class _FixedDT(real_dt):
+        @classmethod
+        def now(cls, tz=None):
+            return real_dt(2026, 12, 7, 18, 0, tzinfo=tz)   # after close, Monday
+    monkeypatch.setattr(ob, "datetime", _FixedDT)
+
     rows = list(ob.load_kite(False))
     assert [r[0] for r in rows] == ["SBIN"]          # index future skipped
     sym, c, prev_close, oi = rows[0]
-    assert prev_close == 820.0 and round(oi, 1) == 10.0
+    assert prev_close == 820.0 and round(oi, 1) == 10.0   # 110000 vs yesterday's 100000
     assert isinstance(c[0][0], int) and c[-1][4] == 840.0
     out = ob.build(rows)
     s = out["stocks"]["SBIN"]
     assert s["sector"] == "PSU Banks" and len(s["path"]) == 25 and s["buildup"] == "Long build-up"
+
+
+
+def test_live_refresh_builds_new_candle_and_volume():
+    import datetime as dt
+    day = dt.datetime(2026, 12, 7, 9, 15, tzinfo=ob.IST)
+    t0 = int(day.timestamp())
+    candles = [[t0 - 86400 + 900 * k, 100, 101, 99, 100, 10] for k in range(45)]
+    candles.append([t0, 100, 101, 99, 100.5, 400])             # today's running 09:15 candle
+
+    class FakeKite:
+        def __init__(self):
+            self.q = {}
+
+        def quotes(self, keys):
+            return self.q
+
+    k = FakeKite()
+    feed = ob.KiteFeed(k)
+    feed.state = {"SBIN": {"fut_symbol": "SBINFUT", "candles": candles, "prev_oi": 1000,
+                           "prev_close": None, "oi": None, "vol0": None}}
+    k.q = {"NSE:SBIN": {"last_price": 102.0, "volume": 1000, "ohlc": {"close": 99.0}},
+           "NFO:SBINFUT": {"oi": 1100}}
+    feed.refresh(now_ts=t0 + 600)                                  # 09:25 - same candle
+    c = feed.state["SBIN"]["candles"]
+    assert len(c) == 46 and c[-1][2] == 102.0 and c[-1][4] == 102.0 and c[-1][5] == 400
+    k.q["NSE:SBIN"] = {"last_price": 103.0, "volume": 1300, "ohlc": {"close": 99.0}}
+    feed.refresh(now_ts=t0 + 960)                                  # 09:31 - new 09:30 candle
+    assert len(c) == 47 and c[-1][0] == t0 + 900 and c[-1][4] == 103.0 and c[-1][5] == 0
+    k.q["NSE:SBIN"] = {"last_price": 101.5, "volume": 1450, "ohlc": {"close": 99.0}}
+    feed.refresh(now_ts=t0 + 1000)
+    assert c[-1][3] == 101.5 and c[-1][5] == 150
+    sym, cs, pc, oi = next(feed.rows())
+    assert pc == 99.0 and round(oi, 1) == 10.0

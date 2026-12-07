@@ -742,7 +742,10 @@ function load(){
   getData().then(function(d){
     D = d;
     var open = istOpen();
-    $('mkt').className = 'chip' + (open ? ' live' : ''); $('mkt-t').textContent = open ? 'LIVE' : 'MARKET CLOSED · LAST SESSION';
+    var fresh = Date.now() - new Date(d.updated).getTime() < 120000;
+    $('mkt').className = 'chip' + (open && fresh ? ' live' : '');
+    $('mkt-t').textContent = !open ? 'MARKET CLOSED · LAST SESSION' : fresh ? 'LIVE · KITE' : 'MARKET OPEN · DATA DELAYED';
+    if (d.is_sample) $('mkt-t').textContent = open ? 'MARKET OPEN · SAMPLE' : 'MARKET CLOSED · SAMPLE';
     $('upd').textContent = 'UPDATED ' + new Date(d.updated).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'}).toUpperCase();
     $('smp').style.display = d.is_sample ? '' : 'none';
     $('q').placeholder = 'Search ' + Object.keys(d.stocks).length + ' stocks';
@@ -752,7 +755,10 @@ function load(){
   }).catch(function(){ $('mkt-t').textContent = 'DATA NOT AVAILABLE YET'; });
 }
 load();
-setInterval(function(){ if (istOpen() && !document.hidden) load(); }, REFRESH_MS);
+(function tick(){
+  var ms = D && D.source === 'kite' ? 20000 : REFRESH_MS;
+  setTimeout(function(){ if (istOpen() && !document.hidden) load(); tick(); }, ms);
+})();
 var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ if (D) renderAll(); }, 150); });
 })();
 </script>

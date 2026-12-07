@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T14:19:38.354873Z",
+  "updated": "2026-12-07T15:03:53.382108Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -7,7 +7,7 @@
     },
     "BSE": {
       "ok": true,
-      "ipos": 11
+      "ipos": 12
     },
     "SEBI": {
       "ok": true,
@@ -873,7 +873,7 @@
     {
       "key": "INCRDFIN",
       "symbol": "INCRDFIN",
-      "bseCode": null,
+      "bseCode": "INCRED HOLDING LIMITED",
       "name": "InCred Holdings Limited",
       "type": "Mainboard",
       "series": "EQ",
@@ -886,10 +886,12 @@
       "listing": "2026-12-16",
       "subscriptionTimes": null,
       "exchanges": [
-        "NSE"
+        "NSE",
+        "BSE"
       ],
       "sources": [
-        "NSE"
+        "NSE",
+        "BSE"
       ],
       "listingEstimated": true,
       "status": "Upcoming"

@@ -1,6 +1,24 @@
 {
-  "updated": "2026-12-07T14:18:22.940371Z",
+  "updated": "2026-12-07T15:02:57.033502Z",
   "rows": [
+    {
+      "date": "07-Dec-2026 19:48:02",
+      "company": "TVS Infrastructure Trust",
+      "symbol": "TVSINVIT",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_26484_WebXMLFile_20261207_194802514.xml"
+    },
+    {
+      "date": "07-Dec-2026 19:48:02",
+      "company": "TVS Infrastructure Trust",
+      "symbol": "TVSINVIT",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_26484_WebXMLFile_20261207_194802514.xml"
+    },
     {
       "date": "07-Dec-2026 18:46:38",
       "company": "ARVIND PORT AND INFRA LIMITED",
@@ -207,24 +225,6 @@
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
       "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_13898_WebXMLFile_20261207_121840557.xml"
-    },
-    {
-      "date": "07-Dec-2026 11:45:20",
-      "company": "Gujarat Ambuja Exports Limited",
-      "symbol": "GAEL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_1937_WebXMLFile_20261207_114519989.xml"
-    },
-    {
-      "date": "07-Dec-2026 11:44:26",
-      "company": "REX PIPES AND CABLES INDUSTRIES LIMITED",
-      "symbol": "REXPIPES",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_19786_WebXMLFile_20261207_114426818.xml"
     }
   ],
   "source": "rss"

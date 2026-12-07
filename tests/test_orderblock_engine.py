@@ -1,0 +1,258 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import orderblock_engine as ob  # noqa: E402
+
+
+def bar(t, o, h, l, c, v=1000):
+    return [t, o, h, l, c, v]
+
+
+def flat(n, price=100.0, start=0):
+    return [bar(start + i, price, price + 0.2, price - 0.2, price) for i in range(n)]
+
+
+def test_bullish_order_block_detected_and_live():
+    candles = flat(20)
+    candles.append(bar(20, 100.0, 100.3, 99.0, 99.2))          # bearish candle = OB
+    candles += [bar(21, 99.3, 101.5, 99.3, 101.4),              # impulsive up-move
+                bar(22, 101.4, 103.0, 101.3, 102.9),
+                bar(23, 102.9, 104.0, 102.8, 103.8)]
+    candles += flat(5, 103.5, 24)
+    obs = ob.find_order_blocks(candles, ob.atr(candles))
+    bulls = [o for o in obs if o["type"] == "bull"]
+    assert bulls and bulls[0]["bottom"] == 99.0 and bulls[0]["top"] == 100.3
+    assert bulls[0]["mitigated"] is False
+
+
+def test_order_block_mitigated_on_close_below():
+    candles = flat(20)
+    candles.append(bar(20, 100.0, 100.3, 99.0, 99.2))
+    candles += [bar(21, 99.3, 101.5, 99.3, 101.4),
+                bar(22, 101.4, 103.0, 101.3, 102.9),
+                bar(23, 102.9, 104.0, 102.8, 103.8)]
+    candles += [bar(24, 103.0, 103.0, 97.5, 98.0)]               # closes below zone
+    bulls = [o for o in ob.find_order_blocks(candles, ob.atr(candles)) if o["type"] == "bull"]
+    assert bulls[0]["mitigated"] is True
+
+
+def test_choppy_stock_scores_zero():
+    candles = [bar(i, 100, 100.5, 99.5, 100.4 if i % 2 else 99.6) for i in range(60)]
+    r = ob.score_stock(candles, prev_close=100.0, oi_change_pct=5)
+    assert r["choppy"] is True and r["score"] == 0
+
+
+def test_trending_stock_scores_positive_and_bullish():
+    candles = [bar(i, 100 + i * 0.3, 100.4 + i * 0.3, 99.9 + i * 0.3, 100.3 + i * 0.3) for i in range(60)]
+    r = ob.score_stock(candles, prev_close=110.0, oi_change_pct=8)
+    assert r["direction"] == 1 and r["score"] > 40
+
+
+def test_liquidity_pools_cluster_equal_highs():
+    highs = [(1, 105.0), (5, 105.1), (9, 108.0)]
+    pools = ob.liquidity_pools(100.0, highs, [])
+    assert pools == [{"type": "buy_side", "price": 105.05}]
+
+
+def test_sample_build_shape():
+    rows = list(ob.load_sample(False))[:15]
+    out = ob.build(rows)
+    assert set(out) >= {"board", "sectors", "stocks", "bull_count", "bear_count"}
+    assert len(out["board"]["bullish"]) <= ob.BOARD_SIZE
+    any_stock = next(iter(out["stocks"].values()))
+    assert len(any_stock["candles"][0]) == 6 and isinstance(any_stock["candles"][0][0], int)
+
+
+class _Resp:
+    def __init__(self, text=None, js=None, status=200):
+        self.text, self._js, self.status_code = text, js, status
+
+    def json(self):
+        return self._js
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise RuntimeError(self.status_code)
+
+
+def test_kite_source_end_to_end(monkeypatch):
+    """Fake Kite API: instruments CSV, quotes and '+0530' candle timestamps."""
+    nse_csv = ("instrument_token,exchange_token,tradingsymbol,name,last_price,expiry,strike,tick_size,lot_size,instrument_type,segment,exchange\n"
+               "779521,3045,SBIN,STATE BANK OF INDIA,0,,0,0.05,1,EQ,NSE,NSE\n"
+               "256265,1001,NIFTY 50,NIFTY 50,0,,0,0,0,EQ,INDICES,NSE\n")
+    nfo_csv = ("instrument_token,exchange_token,tradingsymbol,name,last_price,expiry,strike,tick_size,lot_size,instrument_type,segment,exchange\n"
+               "111,1,SBIN26DECFUT,SBIN,0,2026-12-29,0,0.05,750,FUT,NFO-FUT,NFO\n"
+               "112,2,SBIN27JANFUT,SBIN,0,2027-01-27,0,0.05,750,FUT,NFO-FUT,NFO\n"
+               "113,3,NIFTY26DECFUT,NIFTY,0,2026-12-29,0,0.05,75,FUT,NFO-FUT,NFO\n")
+    candles = []
+    for d in range(3):
+        for k in range(25):
+            hh, mm = divmod(9 * 60 + 15 + 15 * k, 60)
+            p = 800 + d * 5 + k * 0.4
+            candles.append([f"2026-12-0{d + 3}T{hh:02d}:{mm:02d}:00+0530", p, p + 1, p - 1, p + 0.3, 1000 + k])
+
+    def fake_get(self_session, url, params=None, timeout=None):
+        if url.endswith("/instruments/NSE"):
+            return _Resp(text=nse_csv)
+        if url.endswith("/instruments/NFO"):
+            return _Resp(text=nfo_csv)
+        if url.endswith("/quote"):
+            return _Resp(js={"data": {
+                "NSE:SBIN": {"last_price": 840.0, "ohlc": {"close": 820.0}, "volume": 50000},
+                "NFO:SBIN26DECFUT": {"oi": 110000, "oi_day_low": 100000}}})
+        if "/instruments/historical/779521/" in url:
+            return _Resp(js={"data": {"candles": candles}})
+        if "/instruments/historical/111/day" in url:
+            assert params.get("oi") == 1
+            return _Resp(js={"data": {"candles": [
+                ["2026-12-04T00:00:00+0530", 1, 1, 1, 1, 10, 90000],
+                ["2026-12-05T00:00:00+0530", 1, 1, 1, 1, 10, 100000]]}})
+        return _Resp(status=404)
+
+    import requests
+    monkeypatch.setattr(requests.Session, "get", fake_get)
+    monkeypatch.setattr(ob.time, "sleep", lambda s: None)
+    monkeypatch.setenv("KITE_API_KEY", "k")
+    monkeypatch.setenv("KITE_ACCESS_TOKEN", "t")
+
+    import datetime as _dt
+    real_dt = ob.datetime
+
+    class _FixedDT(real_dt):
+        @classmethod
+        def now(cls, tz=None):
+            return real_dt(2026, 12, 7, 18, 0, tzinfo=tz)   # after close, Monday
+    monkeypatch.setattr(ob, "datetime", _FixedDT)
+
+    rows = list(ob.load_kite(False))
+    assert [r[0] for r in rows] == ["SBIN"]          # index future skipped
+    sym, c, prev_close, oi = rows[0]
+    assert prev_close == 820.0 and round(oi, 1) == 10.0   # 110000 vs yesterday's 100000
+    assert isinstance(c[0][0], int) and c[-1][4] == 840.0
+    out = ob.build(rows)
+    s = out["stocks"]["SBIN"]
+    assert s["sector"] == "PSU Banks" and len(s["path"]) == 25 and s["buildup"] == "Long build-up"
+
+
+
+def test_live_refresh_builds_new_candle_and_volume():
+    import datetime as dt
+    day = dt.datetime(2026, 12, 7, 9, 15, tzinfo=ob.IST)
+    t0 = int(day.timestamp())
+    candles = [[t0 - 86400 + 900 * k, 100, 101, 99, 100, 10] for k in range(45)]
+    candles.append([t0, 100, 101, 99, 100.5, 400])             # today's running 09:15 candle
+
+    class FakeKite:
+        def __init__(self):
+            self.q = {}
+
+        def quotes(self, keys):
+            return self.q
+
+    k = FakeKite()
+    feed = ob.KiteFeed(k)
+    feed.state = {"SBIN": {"fut_symbol": "SBINFUT", "candles": candles, "prev_oi": 1000,
+                           "prev_close": None, "oi": None, "vol0": None}}
+    k.q = {"NSE:SBIN": {"last_price": 102.0, "volume": 1000, "ohlc": {"close": 99.0}},
+           "NFO:SBINFUT": {"oi": 1100}}
+    feed.refresh(now_ts=t0 + 600)                                  # 09:25 - same candle
+    c = feed.state["SBIN"]["candles"]
+    assert len(c) == 46 and c[-1][2] == 102.0 and c[-1][4] == 102.0 and c[-1][5] == 400
+    k.q["NSE:SBIN"] = {"last_price": 103.0, "volume": 1300, "ohlc": {"close": 99.0}}
+    feed.refresh(now_ts=t0 + 960)                                  # 09:31 - new 09:30 candle
+    assert len(c) == 47 and c[-1][0] == t0 + 900 and c[-1][4] == 103.0 and c[-1][5] == 0
+    k.q["NSE:SBIN"] = {"last_price": 101.5, "volume": 1450, "ohlc": {"close": 99.0}}
+    feed.refresh(now_ts=t0 + 1000)
+    assert c[-1][3] == 101.5 and c[-1][5] == 150
+    sym, cs, pc, oi = next(feed.rows())
+    assert pc == 99.0 and round(oi, 1) == 10.0
+
+
+def test_firebase_pack_roundtrip_drops_candles():
+    import base64, gzip, json
+    rows = list(ob.load_sample(False))[:5]
+    payload = ob.build(rows)
+    payload["updated"] = "x"
+    s = ob.FirebasePush.pack(payload)
+    back = json.loads(gzip.decompress(base64.b64decode(s)))
+    k = next(iter(back["stocks"]))
+    assert "candles" not in back["stocks"][k] and back["board"] == payload["board"]
+    assert len(s) < len(json.dumps(payload)) / 3
+
+
+def test_rules_members_read_writer_writes_admin_approves(tmp_path, monkeypatch, capsys):
+    import importlib.util, json
+    spec = importlib.util.spec_from_file_location("run_kite", ob.ROOT / "scripts" / "run_kite.py")
+    rk = importlib.util.module_from_spec(spec); spec.loader.exec_module(rk)
+    env = tmp_path / ".env.kite"
+    env.write_text("FIREBASE_WRITER_EMAIL=writer@x.com\nADMIN_EMAILS=Me@gmail.com\n")
+    monkeypatch.setattr(rk, "ENV", env)
+    rk.print_rules()
+    out = capsys.readouterr().out
+    r = json.loads(out[out.index("{"):])["rules"]
+    assert "root.child('allowed')" in r["ob"][".read"] and "email_verified" in r["ob"][".read"]
+    assert r["ob"][".write"] == "auth != null && auth.token.email === 'writer@x.com'"
+    assert "me@gmail.com" in r["allowed"][".write"] and "me@gmail.com" in r["requests"][".read"]
+    assert r["requests"]["$uid"]["$other"][".validate"] is False
+
+
+
+def test_preview_hides_names_prices_and_exact_percent():
+    import json
+    rows = list(ob.load_sample(False))
+    payload = ob.build(rows); payload["updated"] = "x"
+    fp = ob.FirebasePush("k", "https://db", "w", "p")
+    pv = fp.preview(payload)
+    blob = json.dumps(pv)
+    for sym in list(payload["stocks"])[:50]:
+        assert '"' + sym + '"' not in blob                       # no real symbol anywhere
+    st = next(iter(pv["stocks"].values()))
+    assert st["price"] is None and st["support"] is None and not st["order_blocks"]
+    assert pv["is_preview"] and len(pv["board"]["bullish"]) == len(payload["board"]["bullish"])
+    real = sorted(round(v["pChange"], 2) for v in payload["stocks"].values())
+    shown = sorted(v["pChange"] for v in pv["stocks"].values())
+    assert real != shown                                          # % are scaled, not exact
+    assert fp.preview(payload)["board"] == pv["board"]            # stable ids within a run
+
+
+def test_daemon_phone_login_flow(monkeypatch, tmp_path):
+    """Token dropped by kite-login.html -> exchanged -> engine started -> status pushed."""
+    import importlib.util, datetime as dt
+    spec = importlib.util.spec_from_file_location("server_daemon", ob.ROOT / "scripts" / "server_daemon.py")
+    sd = importlib.util.module_from_spec(spec); spec.loader.exec_module(sd)
+
+    store = {"kite/request": None}
+    statuses = []
+
+    class FakeFB:
+        def get(self, p): return store.get(p)
+        def put(self, p, v):
+            if p == "kite/status": statuses.append(v["state"])
+            elif p == "kite/request/used": store["kite/request"]["used"] = True
+            else: store[p] = v
+
+    d = object.__new__(sd.Daemon)
+    d.env, d.api_key, d.secret, d.fb, d.last_status = {"LIVE_EVERY": "20"}, "k", "s", FakeFB(), None
+    now = dt.datetime(2026, 12, 8, 9, 0, tzinfo=sd.IST)
+    calls = {"n": 0}
+
+    def fake_sleep(_):
+        calls["n"] += 1
+        if calls["n"] == 2:   # phone login happens while the daemon is waiting
+            store["kite/request"] = {"token": "REQ123", "ts": now.timestamp() * 1000, "used": False}
+    monkeypatch.setattr(sd.time, "sleep", fake_sleep)
+    monkeypatch.setattr(sd.rk, "cached_token", lambda k: None)
+    got = {}
+    monkeypatch.setattr(sd.rk, "exchange", lambda k, s, r: got.setdefault("req", r) and "ACCESS")
+    monkeypatch.setattr(sd.ob, "run_live", lambda out, every=20: got.setdefault("live", every))
+
+    class FixedDT(dt.datetime):
+        @classmethod
+        def now(cls, tz=None): return now
+    monkeypatch.setattr(sd, "datetime", FixedDT)
+
+    d.run_day(now)
+    assert got == {"req": "REQ123", "live": 20}
+    assert store["kite/request"]["used"] is True
+    assert statuses == ["waiting", "starting", "closed"]

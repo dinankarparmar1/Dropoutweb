@@ -4,574 +4,585 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#07070a">
+<meta name="theme-color" content="#050607">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<title>Order Block Terminal — F&amp;O Liquidity Board, Order Blocks &amp; Market X-Ray | Dropout Traders</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>Order Block Terminal — F&amp;O Flow Board | Dropout Traders</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="96x96" href="/assets/icons/favicon-96.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
-<meta name="description" content="Order blocks, support/resistance and liquidity levels for every NSE F&amp;O stock, a ranked Liquidity Board and a Market X-Ray — a market analytics tool from Dropout Traders.">
+<meta name="description" content="Live flow board for every NSE F&amp;O stock: intraday paths, ranked bullish and bearish board, OI build-up, VWAP and order-block levels — a market analytics tool from Dropout Traders.">
 <link rel="canonical" href="https://dropouttraders.in/orderblock.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Order Block Terminal — Dropout Traders">
-<meta property="og:description" content="Order blocks, liquidity and a ranked F&amp;O board — market analytics, not advice.">
+<meta property="og:description" content="Every F&amp;O stock on one screen — flow, rank, OI build-up and order blocks. Analytics, not advice.">
 <meta property="og:url" content="https://dropouttraders.in/orderblock.html">
 <meta property="og:image" content="https://dropouttraders.in/assets/img/og-share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
-  --bg:#07070a; --bg-alt:#0c0c11; --bg-raise:#111116;
-  --panel:rgba(255,255,255,0.035); --panel-strong:rgba(255,255,255,0.06);
-  --panel-border:rgba(212,175,55,0.22); --panel-border-strong:rgba(212,175,55,0.45);
-  --gold:#d4af37; --gold-bright:#f3d576; --gold-deep:#8a6d1f;
-  --white:#f6f4ee; --muted:#a8a49b; --muted-dim:#6f6c66;
-  --green:#4a9a76; --green-bright:#5fbf93; --red:#b1594a; --red-bright:#d9705e;
-  --radius:14px; --radius-lg:22px; --ease:cubic-bezier(.16,.84,.44,1); --maxw:1180px;
+  --bg:#050607; --bg2:#0a0c0d; --line:rgba(255,255,255,.07);
+  --g:#39ff7a; --gd:rgba(57,255,122,.10);
+  --r:#ff3b5c;
+  --b:#3b82f6; --w:#eef2f0; --m:#8a948f; --md:#4d5551; --gold:#d4af37;
+  --mono:'JetBrains Mono','Space Mono',ui-monospace,monospace;
 }
-*,*::before,*::after{box-sizing:border-box;}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--white);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
-img{max-width:100%;display:block;}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--bg);color:var(--w);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
 a{color:inherit;text-decoration:none;}
 button,input{font-family:inherit;}
-button{cursor:pointer;}
-h1,h2,h3,h4{font-family:'Playfair Display',serif;margin:0;font-weight:600;letter-spacing:-0.01em;}
-p{margin:0;}
-.mono{font-family:'Space Mono',monospace;}
-.container{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 32px;}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:0.28em;text-transform:uppercase;color:var(--gold);}
-.eyebrow::before{content:'';width:22px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));}
-.glass{background:var(--panel);border:1px solid var(--panel-border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:var(--radius);}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 28px;font-size:14px;font-weight:600;letter-spacing:0.03em;border-radius:100px;border:1px solid transparent;transition:transform .4s var(--ease);white-space:nowrap;}
-.btn-gold{background:linear-gradient(135deg,var(--gold-bright),var(--gold) 55%,var(--gold-deep));color:#1a1305;box-shadow:0 8px 30px -6px rgba(212,175,55,0.55);}
-.btn-gold:hover{transform:translateY(-3px);}
-.btn-outline-gold{background:transparent;border-color:var(--panel-border-strong);color:var(--gold-bright);}
-.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none;}
+#app{display:flex;min-height:100vh;}
 
-/* NAV (same as rest of site) */
-#navbar{position:sticky;top:0;z-index:500;padding:16px 0;background:rgba(7,7,10,0.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--panel-border);}
-.nav-inner{display:flex;align-items:center;justify-content:space-between;position:relative;}
-.logo{display:flex;align-items:center;gap:11px;}
-.logo-mark{width:34px;height:34px;border-radius:50%;border:1px solid var(--panel-border-strong);overflow:hidden;background:#0e0d0c;flex-shrink:0;}
-.logo-mark img{width:100%;height:100%;object-fit:cover;}
-.logo-text{font-family:'Playfair Display',serif;font-size:15.5px;letter-spacing:0.06em;}
-.logo-text b{color:var(--gold);font-weight:700;}
-.nav-links{display:flex;align-items:center;gap:28px;}
-.nav-links a{font-size:13px;letter-spacing:0.03em;color:var(--muted);}
-.nav-links a:hover,.nav-links a.current{color:var(--gold-bright);}
-.mnav{display:none;}
-.mnav summary{list-style:none;cursor:pointer;color:var(--white);font-size:13px;border:1px solid var(--panel-border-strong);border-radius:100px;padding:9px 18px;}
-.mnav summary::-webkit-details-marker{display:none;}
-.mnav-panel{display:flex;flex-direction:column;gap:2px;position:absolute;right:20px;top:60px;background:var(--bg-raise);border:1px solid var(--panel-border-strong);border-radius:var(--radius);padding:12px;z-index:600;min-width:170px;}
-.mnav-panel a{padding:10px 14px;font-size:14px;color:var(--muted);border-radius:8px;}
-.mnav-panel a.current{color:var(--gold-bright);}
-@media (max-width:760px){ .nav-links{display:none;} .mnav{display:block;} .container{padding:0 18px;} }
+/* SIDEBAR */
+.side{width:52px;flex:0 0 52px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;background:#040505;position:sticky;top:0;height:100vh;}
+.side a{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--md);}
+.side a:hover{color:var(--w);background:rgba(255,255,255,.05);}
+.side a.on{color:var(--g);background:var(--gd);box-shadow:inset 0 0 0 1px rgba(57,255,122,.25);}
+.side a.mark{width:30px;height:30px;border-radius:50%;overflow:hidden;border:1px solid rgba(212,175,55,.5);margin-bottom:12px;padding:0;}
+.side a.mark img{width:100%;height:100%;object-fit:cover;display:block;}
+.side svg{width:18px;height:18px;}
+.side .grow{flex:1;}
 
-/* HERO */
-.hero{padding:46px 0 22px;}
-.hero h1{font-size:clamp(30px,4.6vw,50px);line-height:1.08;margin-top:14px;}
-.hero h1 .accent{color:var(--gold);font-style:italic;}
-.hero p{margin-top:14px;color:var(--muted);font-size:15px;line-height:1.7;max-width:620px;}
-.status-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center;}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:100px;font-family:'Space Mono',monospace;font-size:11.5px;letter-spacing:.06em;border:1px solid var(--panel-border);color:var(--muted);background:var(--panel);}
-.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted-dim);}
-.pill.live .dot{background:var(--green-bright);box-shadow:0 0 0 4px rgba(95,191,147,.18);}
-.pill.closed .dot{background:var(--gold);}
-.pill.sample{border-color:rgba(217,112,94,.5);color:var(--red-bright);}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
 
-/* TABS */
-.tabs{display:flex;gap:6px;padding:5px;border-radius:100px;width:max-content;max-width:100%;overflow-x:auto;margin:10px 0 22px;background:var(--panel);border:1px solid var(--panel-border);}
-.tab{background:transparent;border:0;color:var(--muted);padding:10px 18px;border-radius:100px;font-size:13.5px;font-weight:500;white-space:nowrap;}
-.tab.active{background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a1305;font-weight:600;}
-.view{display:none;}
-.view.active{display:block;}
+/* TOP BAR */
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);}
+.search{position:relative;display:flex;align-items:center;gap:8px;background:#0d1011;border:1px solid var(--line);border-radius:9px;padding:8px 12px;width:300px;max-width:100%;}
+.search svg{width:15px;height:15px;color:var(--m);flex:0 0 auto;}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--w);font-size:13px;}
+.search kbd{font-family:var(--mono);font-size:10.5px;color:var(--m);border:1px solid var(--line);border-radius:5px;padding:1px 6px;}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#0d1011;border:1px solid var(--line);border-radius:9px;max-height:300px;overflow:auto;z-index:60;display:none;}
+.sugg div{padding:8px 12px;font-family:var(--mono);font-size:12px;display:flex;justify-content:space-between;cursor:pointer;}
+.sugg div:hover,.sugg div.sel{background:rgba(255,255,255,.05);}
+.chips{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;}
+.chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;padding:5px 10px;border-radius:100px;border:1px solid var(--line);color:var(--m);display:inline-flex;gap:7px;align-items:center;white-space:nowrap;}
+.chip .d{width:6px;height:6px;border-radius:50%;background:var(--md);}
+.chip.live .d{background:var(--g);box-shadow:0 0 8px var(--g);}
+.chip.sample{color:var(--r);border-color:rgba(255,59,92,.4);}
 
-/* SUMMARY STRIP */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
-.stat{padding:16px 18px;}
-.stat .k{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-dim);}
-.stat .v{font-size:24px;font-weight:600;margin-top:6px;}
-.up{color:var(--green-bright);} .down{color:var(--red-bright);}
-@media (max-width:760px){ .stats{grid-template-columns:repeat(2,1fr);} }
+/* STAGE */
+.stage{position:relative;display:flex;flex:1;min-height:640px;height:calc(100vh - 92px);}
+.flow{position:relative;flex:1 1 50%;min-width:0;}
+#flowc{position:absolute;inset:0;width:100%;height:100%;}
+.counter{position:absolute;top:4px;font-family:var(--mono);text-align:right;line-height:1.05;pointer-events:none;}
+.counter .k{font-size:9.5px;letter-spacing:.14em;color:var(--m);}
+.counter .v{font-size:20px;font-weight:800;}
+.counter .row2{display:flex;gap:14px;justify-content:flex-end;}
+.cards{flex:0 0 49%;display:flex;flex-direction:column;gap:8px;padding:8px 10px 8px 64px;min-width:0;}
+.half{flex:1;display:grid;grid-template-columns:1fr 1.15fr 1.35fr 1.9fr;gap:6px;min-height:0;}
+.col{display:flex;flex-direction:column;gap:6px;min-height:0;}
+#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 
-/* BOARD */
-.board{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-@media (max-width:900px){ .board{grid-template-columns:1fr;} }
-.board-col{padding:18px;}
-.board-col h3{font-size:19px;display:flex;align-items:center;gap:10px;margin-bottom:12px;}
-.board-col h3 .tag{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.12em;padding:4px 9px;border-radius:100px;}
-.tag.bull{background:rgba(95,191,147,.12);color:var(--green-bright);}
-.tag.bear{background:rgba(217,112,94,.12);color:var(--red-bright);}
-.row{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:11px 8px;border-top:1px solid rgba(255,255,255,.05);cursor:pointer;border-radius:10px;}
-.row:hover{background:var(--panel-strong);}
-.row .rk{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted-dim);}
-.row .sym{font-weight:600;font-size:14.5px;}
-.row .sec{font-size:11.5px;color:var(--muted-dim);margin-top:2px;}
-.row .right{text-align:right;}
-.row .px{font-family:'Space Mono',monospace;font-size:13px;}
-.row .chg{font-size:12px;margin-top:2px;}
-.bar{height:4px;border-radius:4px;background:rgba(255,255,255,.06);margin-top:7px;overflow:hidden;grid-column:2 / 4;}
-.bar i{display:block;height:100%;border-radius:4px;}
-.empty{color:var(--muted-dim);font-size:13px;padding:14px 8px;}
+/* CARDS */
+.card{position:relative;flex:1;min-height:0;border-radius:6px;padding:5px 7px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;font-family:var(--mono);transition:transform .15s ease, box-shadow .15s ease;}
+.card.bull{background:linear-gradient(180deg,rgba(57,255,122,.13),rgba(57,255,122,.04));border:1px solid rgba(57,255,122,.42);box-shadow:0 0 14px -6px rgba(57,255,122,.55), inset 0 0 18px -10px rgba(57,255,122,.6);}
+.card.bear{background:linear-gradient(180deg,rgba(255,59,92,.14),rgba(255,59,92,.04));border:1px solid rgba(255,59,92,.42);box-shadow:0 0 14px -6px rgba(255,59,92,.55), inset 0 0 18px -10px rgba(255,59,92,.6);}
+.card:hover,.card.hl{transform:translateY(-1px);border-color:#fff;box-shadow:0 0 22px -4px rgba(255,255,255,.45);}
+.card .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;position:relative;z-index:2;}
+.card .sym{font-weight:800;font-size:11.5px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card .rk{font-size:9.5px;padding:1px 4px;border-radius:3px;background:rgba(0,0,0,.45);color:var(--m);flex:0 0 auto;}
+.card .pc{font-size:10.5px;font-weight:700;position:relative;z-index:2;}
+.card.bull .pc{color:var(--g);} .card.bear .pc{color:var(--r);}
+.card .bu{font-size:8.5px;letter-spacing:.1em;color:var(--m);margin-top:2px;position:relative;z-index:2;text-transform:uppercase;white-space:nowrap;}
+.card .bu i{font-style:normal;color:var(--gold);letter-spacing:0;}
+.card canvas{position:absolute;left:0;right:0;bottom:0;width:100%;height:62%;z-index:1;opacity:.9;}
+.card .px{position:absolute;right:6px;bottom:5px;font-size:9.5px;background:rgba(0,0,0,.6);padding:1px 5px;border-radius:3px;z-index:2;color:var(--w);}
+.card.xl{padding:8px 10px;}
+.card.xl .sym{font-size:15px;}
+.card.xl .pc{font-size:clamp(20px,2.1vw,30px);font-weight:800;margin-top:2px;text-shadow:0 0 18px currentColor;}
+.card.xl .tag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.1em;padding:2px 6px;border-radius:4px;margin-top:3px;position:relative;z-index:2;}
+.card.bull .tag{background:var(--g);color:#032a12;} .card.bear .tag{background:var(--r);color:#2a030b;}
+.card.xl canvas{left:42%;height:58%;bottom:auto;top:8px;width:56%;}
+.card.xl .lv{position:absolute;left:10px;right:10px;bottom:7px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:9px;color:var(--m);z-index:2;}
+.card.xl .lv b{display:block;color:var(--w);font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card.xl .bu{display:inline-block;margin:0 0 0 6px;vertical-align:middle;}
+.card.xl .pc{line-height:1.05;}
+.card.l .sym{font-size:12.5px;} .card.l .pc{font-size:12px;}
 
-/* CHART */
-.chart-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;}
-.search{display:flex;gap:8px;align-items:center;}
-.search input{background:var(--bg-raise);border:1px solid var(--panel-border-strong);color:var(--white);border-radius:100px;padding:11px 18px;font-size:14px;width:220px;text-transform:uppercase;}
-.search input:focus{outline:none;border-color:var(--gold);}
-.chart-title .s{font-family:'Playfair Display',serif;font-size:26px;}
-.chart-title .m{font-family:'Space Mono',monospace;font-size:13px;color:var(--muted);margin-left:10px;}
-.chart-wrap{padding:10px;position:relative;}
-canvas{display:block;width:100%;}
-#ob-canvas{height:430px;}
-@media (max-width:600px){ #ob-canvas{height:340px;} .search input{width:160px;} }
-.legend{display:flex;flex-wrap:wrap;gap:16px;padding:10px 8px 2px;font-size:12px;color:var(--muted);}
-.legend span::before{content:'';display:inline-block;width:12px;height:8px;margin-right:6px;vertical-align:middle;border-radius:2px;}
-.lg-bull::before{background:rgba(95,191,147,.35);border:1px solid var(--green-bright);}
-.lg-bear::before{background:rgba(217,112,94,.35);border:1px solid var(--red-bright);}
-.lg-sr::before{background:var(--gold);height:2px !important;}
-.lg-liq::before{border-top:2px dashed #7ea7d8;height:0 !important;}
-.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px;}
-@media (max-width:760px){ .levels{grid-template-columns:repeat(2,1fr);} }
-.ob-list{margin-top:14px;padding:16px 18px;}
-.ob-list h4{font-size:16px;margin-bottom:8px;}
-.ob-item{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-top:1px solid rgba(255,255,255,.05);color:var(--muted);}
-.ob-item b{color:var(--white);font-weight:500;}
+/* TOOLTIP */
+#tip{position:absolute;z-index:40;pointer-events:none;display:none;min-width:250px;background:rgba(10,12,13,.96);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:11px;box-shadow:0 20px 40px -10px rgba(0,0,0,.8);}
+#tip .t1{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;}
+#tip .t1 .ic{width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#000;}
+#tip .t2{color:var(--m);font-size:10px;margin:2px 0 8px 28px;}
+#tip .r{display:flex;justify-content:space-between;gap:16px;padding:3px 0;border-top:1px solid rgba(255,255,255,.05);}
+#tip .r span:first-child{color:var(--m);letter-spacing:.08em;}
+.up{color:var(--g);} .dn{color:var(--r);}
 
-/* XRAY */
-.xray-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;}
-@media (max-width:900px){ .xray-grid{grid-template-columns:1fr;} }
-#xray-canvas{height:420px;cursor:crosshair;}
-.xr-tip{position:absolute;pointer-events:none;background:var(--bg-raise);border:1px solid var(--panel-border-strong);border-radius:10px;padding:8px 12px;font-size:12.5px;display:none;white-space:nowrap;z-index:5;}
-.sector{padding:9px 0;border-top:1px solid rgba(255,255,255,.05);}
-.sector .top{display:flex;justify-content:space-between;font-size:13px;}
-.sector .top span:first-child{color:var(--muted);}
-.sbar{position:relative;height:6px;background:rgba(255,255,255,.05);border-radius:6px;margin-top:6px;}
-.sbar i{position:absolute;top:0;height:100%;border-radius:6px;}
-.sbar::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted-dim);}
+/* FOOT */
+.foot{padding:8px 16px;border-top:1px solid var(--line);font-size:10.5px;color:var(--md);line-height:1.5;}
+.foot b{color:var(--m);}
 
-/* LOCK + PLAN */
-.locked .gated{filter:blur(7px);pointer-events:none;user-select:none;}
-.lock{display:none;position:relative;}
-.locked .lock{display:block;}
-.lock-card{position:absolute;left:50%;top:120px;transform:translateX(-50%);z-index:20;width:min(440px,92%);padding:30px 26px;text-align:center;background:var(--bg-raise);border:1px solid var(--panel-border-strong);border-radius:var(--radius-lg);box-shadow:0 30px 80px -20px rgba(0,0,0,.8);}
-.lock-card h3{font-size:24px;margin-bottom:10px;}
-.lock-card p{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:20px;}
-.plan{margin:40px 0 10px;padding:28px;display:grid;grid-template-columns:1.2fr 1fr;gap:26px;align-items:center;}
-@media (max-width:760px){ .plan{grid-template-columns:1fr;} }
-.plan h3{font-size:26px;}
-.plan ul{margin:14px 0 0;padding:0;list-style:none;color:var(--muted);font-size:14px;line-height:2;}
-.plan ul li::before{content:'◆';color:var(--gold);font-size:9px;margin-right:10px;vertical-align:middle;}
-.price{font-family:'Playfair Display',serif;font-size:42px;color:var(--gold-bright);}
-.price small{font-family:'Inter',sans-serif;font-size:14px;color:var(--muted);}
-.plan .note{font-size:12px;color:var(--muted-dim);margin-top:10px;line-height:1.6;}
+/* DETAIL MODAL */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px;}
+#modal.on{display:flex;}
+.mbox{width:min(980px,100%);max-height:94vh;overflow:auto;background:var(--bg2);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:16px;}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;}
+.mhead .s{font-family:var(--mono);font-weight:800;font-size:20px;}
+.mhead .s small{font-weight:400;font-size:12px;color:var(--m);margin-left:8px;}
+.mhead button{background:transparent;border:1px solid var(--line);color:var(--w);border-radius:8px;width:34px;height:34px;font-size:18px;cursor:pointer;}
+#obc{width:100%;height:400px;display:block;background:#07090a;border-radius:8px;}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
+.mgrid div{background:#0d1011;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-family:var(--mono);}
+.mgrid span{display:block;font-size:9.5px;color:var(--m);letter-spacing:.12em;}
+.mgrid b{font-size:15px;}
+.mlist{margin-top:10px;font-family:var(--mono);font-size:12px;}
+.mlist div{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-top:1px solid var(--line);color:var(--m);}
+.mlist b{color:var(--w);font-weight:600;text-align:right;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--m);margin-top:8px;}
+.legend span::before{content:'';display:inline-block;width:11px;height:7px;margin-right:5px;vertical-align:middle;border-radius:2px;}
+.lg1::before{background:rgba(57,255,122,.3);border:1px solid var(--g);} .lg2::before{background:rgba(255,59,92,.3);border:1px solid var(--r);}
+.lg3::before{background:var(--gold);height:2px !important;} .lg4::before{border-top:2px dashed var(--b);height:0 !important;}
 
-/* FOOTER */
-footer{padding:44px 0 26px;border-top:1px solid var(--panel-border);margin-top:40px;}
-.disclaimer-box{padding:20px;border-radius:var(--radius);background:rgba(255,255,255,0.02);border:1px solid var(--panel-border);}
-.disclaimer-box p{font-size:11.5px;color:var(--muted-dim);line-height:1.75;}
-.disclaimer-box p+p{margin-top:8px;}
-.footer-bottom{margin-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted-dim);}
+/* LOCK */
+#lock{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(5,6,7,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+.locked #lock{display:flex;}
+.lockbox{width:min(420px,92%);text-align:center;background:#0d1011;border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:28px 24px;}
+.lockbox h3{font-family:var(--mono);font-size:18px;margin:0 0 10px;}
+.lockbox p{color:var(--m);font-size:13.5px;line-height:1.6;margin:0 0 18px;}
+.btn{display:inline-flex;padding:12px 24px;border-radius:100px;font-weight:700;font-size:14px;background:linear-gradient(135deg,#f3d576,#d4af37 55%,#8a6d1f);color:#1a1305;}
+
+/* RESPONSIVE */
+@media (max-width:1000px){
+  .side{display:none;}
+  .stage{display:block;height:auto;min-height:0;}
+  .flow{height:400px;}
+  #links{display:none;}
+  .cards{padding:10px;}
+  .half{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:84px;}
+  .col{display:contents;}
+  .card{min-height:84px;}
+  .card.xl{grid-column:span 2;min-height:150px;grid-row:span 2;}
+  .search{width:100%;}
+  .top{flex-wrap:wrap;}
+  .chips{margin-left:0;justify-content:flex-start;}
+  .mgrid{grid-template-columns:repeat(2,1fr);}
+  #obc{height:320px;}
+}
 </style>
 </head>
 <body>
+<div id="app">
+  <aside class="side">
+    <a href="index.html" class="mark" title="Dropout Traders"><img src="/assets/img/logo-mark.webp" alt="Dropout Traders" width="64" height="64"></a>
+    <a href="index.html" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg></a>
+    <a href="orderblock.html" class="on" title="Order Block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></a>
+    <a href="market-intelligence.html" title="Market Intelligence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg></a>
+    <a href="journal.html" title="Journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg></a>
+    <a href="courses.html" title="Courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></a>
+    <a href="calculators.html" title="Calculators"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg></a>
+    <span class="grow"></span>
+    <a href="auth.html" id="side-user" title="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+  </aside>
 
-<nav id="navbar">
-  <div class="container nav-inner">
-    <a href="index.html#home" class="logo">
-      <span class="logo-mark"><img src="/assets/img/logo-mark.webp" alt="" width="128" height="128" decoding="async"></span>
-      <span class="logo-text">DROPOUT <b>TRADERS</b></span>
-    </a>
-    <div class="nav-links">
-      <a href="index.html#home">Home</a>
-      <a href="courses.html">Courses</a>
-      <a href="market-intelligence.html">Market Intelligence</a>
-      <a href="orderblock.html" class="current">Order Block</a>
-      <a href="index.html#contact">Contact Us</a>
-      <a href="auth.html" id="nav-auth">Login</a>
-    </div>
-    <details class="mnav">
-      <summary>Menu</summary>
-      <div class="mnav-panel">
-        <a href="index.html#home">Home</a>
-        <a href="courses.html">Courses</a>
-        <a href="market-intelligence.html">Market Intelligence</a>
-        <a href="orderblock.html" class="current">Order Block</a>
-        <a href="index.html#contact">Contact Us</a>
-        <a href="auth.html" id="mnav-auth">Login</a>
+  <div class="main">
+    <header class="top">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" placeholder="Search stocks" autocomplete="off" aria-label="Search stocks">
+        <kbd>⌘K</kbd>
+        <div class="sugg" id="sugg"></div>
       </div>
-    </details>
-  </div>
-</nav>
-
-<main class="container" id="app">
-  <section class="hero">
-    <span class="eyebrow">Pro Terminal</span>
-    <h1>Order Block <span class="accent">Terminal</span></h1>
-    <p>Every F&amp;O stock scanned for order blocks, support, resistance and liquidity pools — ranked into a live board so you see the strongest setups first. Choppy stocks score zero.</p>
-    <div class="status-row">
-      <span class="pill" id="mkt-pill"><span class="dot"></span><span id="mkt-text">Loading…</span></span>
-      <span class="pill" id="upd-pill">—</span>
-      <span class="pill sample" id="sample-pill" style="display:none">SAMPLE DATA</span>
-    </div>
-  </section>
-
-  <div class="lock"><div class="lock-card">
-    <h3>Login to open the terminal</h3>
-    <p>The Order Block Terminal is for Dropout Traders members. Log in or create a free account to continue.</p>
-    <a class="btn btn-gold" id="lock-login" href="auth.html">Login / Sign up</a>
-  </div></div>
-
-  <div class="gated">
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-view="board">Liquidity Board</button>
-      <button class="tab" data-view="chart">Order Block Chart</button>
-      <button class="tab" data-view="xray">Market X-Ray</button>
-    </div>
-
-    <!-- LIQUIDITY BOARD -->
-    <section class="view active" id="view-board">
-      <div class="stats">
-        <div class="glass stat"><div class="k">Stocks scanned</div><div class="v" id="s-total">—</div></div>
-        <div class="glass stat"><div class="k">Advancing</div><div class="v up" id="s-bull">—</div></div>
-        <div class="glass stat"><div class="k">Declining</div><div class="v down" id="s-bear">—</div></div>
-        <div class="glass stat"><div class="k">Choppy (score 0)</div><div class="v" id="s-chop">—</div></div>
+      <div class="chips">
+        <span class="chip" id="mkt"><span class="d"></span><span id="mkt-t">LOADING</span></span>
+        <span class="chip" id="upd">—</span>
+        <span class="chip sample" id="smp" style="display:none">SAMPLE DATA</span>
       </div>
-      <div class="board">
-        <div class="glass board-col"><h3>Bullish <span class="tag bull">TOP 10</span></h3><div id="board-bull"></div></div>
-        <div class="glass board-col"><h3>Bearish <span class="tag bear">TOP 10</span></h3><div id="board-bear"></div></div>
-      </div>
-    </section>
+    </header>
 
-    <!-- ORDER BLOCK CHART -->
-    <section class="view" id="view-chart">
-      <div class="chart-head">
-        <div class="chart-title"><span class="s" id="c-sym">—</span><span class="m" id="c-meta"></span></div>
-        <form class="search" id="c-form" autocomplete="off">
-          <input list="sym-list" id="c-input" placeholder="Search stock" aria-label="Search stock">
-          <datalist id="sym-list"></datalist>
-          <button class="btn btn-outline-gold" style="padding:11px 18px">Go</button>
-        </form>
-      </div>
-      <div class="glass chart-wrap">
-        <canvas id="ob-canvas"></canvas>
-        <div class="legend"><span class="lg-bull">Bullish OB</span><span class="lg-bear">Bearish OB</span><span class="lg-sr">Support / Resistance</span><span class="lg-liq">Liquidity pool</span></div>
-      </div>
-      <div class="levels">
-        <div class="glass stat"><div class="k">Support</div><div class="v" id="c-sup">—</div></div>
-        <div class="glass stat"><div class="k">Resistance</div><div class="v" id="c-res">—</div></div>
-        <div class="glass stat"><div class="k">Score</div><div class="v" id="c-score">—</div></div>
-        <div class="glass stat"><div class="k">OI change</div><div class="v" id="c-oi">—</div></div>
-      </div>
-      <div class="glass ob-list"><h4>Order blocks &amp; liquidity</h4><div id="c-obs"></div></div>
-    </section>
-
-    <!-- MARKET X-RAY -->
-    <section class="view" id="view-xray">
-      <div class="xray-grid">
-        <div class="glass chart-wrap">
-          <canvas id="xray-canvas"></canvas>
-          <div class="xr-tip" id="xr-tip"></div>
-          <div class="legend"><span>Each dot = one F&amp;O stock · left/right = % change · up = setup score · tap a dot to open its chart</span></div>
-        </div>
-        <div class="glass board-col">
-          <h3>Sectors <span class="tag bull" id="x-lead">—</span></h3>
-          <div id="x-sectors"></div>
+    <div class="stage" id="stage">
+      <div class="flow" id="flow">
+        <canvas id="flowc"></canvas>
+        <div class="counter" id="ctr">
+          <div class="row2"><div><div class="k">▲ BULLISH</div><div class="v up" id="c-bull">—</div></div>
+          <div><div class="k">▼ BEARISH</div><div class="v dn" id="c-bear">—</div></div></div>
         </div>
       </div>
-    </section>
-
-    <!-- PLAN -->
-    <section class="glass plan">
-      <div>
-        <span class="eyebrow">Membership</span>
-        <h3 style="margin-top:10px">Order Block Pro</h3>
-        <ul>
-          <li>Order block, S/R &amp; liquidity charts for all F&amp;O stocks</li>
-          <li>Liquidity Board — top 20 setups, refreshed through the day</li>
-          <li>Market X-Ray with sector strength</li>
-          <li>Live classes &amp; community access</li>
-        </ul>
+      <div class="cards">
+        <div class="half" id="bull"></div>
+        <div class="half" id="bear"></div>
       </div>
-      <div>
-        <div class="price" id="plan-price">₹—<small> / year</small></div>
-        <button class="btn btn-gold" id="plan-btn" disabled style="margin-top:14px">Payments coming soon</button>
-        <p class="note">No auto-renewal. Analytics software only — no tips, calls or recommendations.</p>
-      </div>
-    </section>
-  </div>
-</main>
-
-<footer>
-  <div class="container">
-    <div class="disclaimer-box">
-      <p><b style="color:var(--muted);">Disclaimer:</b> The Order Block Terminal is a market analytics tool. Levels, zones, scores and rankings are generated mechanically by software from price, volume and open-interest data and are the same for every user. Nothing here is investment advice or a recommendation to buy or sell any security. Dropout Traders and Dinankar Dev Parmar are not registered with SEBI as an Investment Adviser or Research Analyst.</p>
-      <p>Trading in equity derivatives carries a high risk of loss. SEBI's study (January 2023) found that about 9 out of 10 individual F&amp;O traders made net losses. Data may be delayed or contain errors. When the page shows a SAMPLE DATA badge, every number on it is synthetic and only demonstrates the layout.</p>
+      <canvas id="links"></canvas>
+      <div id="tip"></div>
     </div>
-    <div class="footer-bottom"><p>&copy; <span id="year"></span> Dropout Traders. All rights reserved.</p><p>Order Block Terminal</p></div>
+
+    <div class="foot"><b>Analytics, not advice.</b> Zones, ranks and gates are generated mechanically from price, volume and OI and are the same for every user. Dropout Traders is not a SEBI-registered Investment Adviser or Research Analyst. F&amp;O trading carries a high risk of loss — SEBI's 2023 study found ~9 in 10 individual F&amp;O traders lost money. A SAMPLE DATA badge means every number is synthetic.</div>
   </div>
-</footer>
+</div>
+
+<div id="modal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <div class="mhead"><div class="s" id="m-sym">—</div><button id="m-x" aria-label="Close">×</button></div>
+    <canvas id="obc"></canvas>
+    <div class="legend"><span class="lg1">Bullish OB</span><span class="lg2">Bearish OB</span><span class="lg3">Support / Resistance</span><span class="lg4">Liquidity pool</span></div>
+    <div class="mgrid">
+      <div><span>SUPPORT</span><b id="m-s">—</b></div>
+      <div><span>RESISTANCE</span><b id="m-r">—</b></div>
+      <div><span>VWAP</span><b id="m-v">—</b></div>
+      <div><span>SCORE · GATE</span><b id="m-g">—</b></div>
+    </div>
+    <div class="mlist" id="m-list"></div>
+  </div>
+</div>
+
+<div id="lock"><div class="lockbox">
+  <h3>LOGIN TO OPEN THE TERMINAL</h3>
+  <p>The Order Block Terminal is for Dropout Traders members. Log in or create a free account to continue.</p>
+  <a class="btn" id="lock-a" href="auth.html">Login / Sign up</a>
+</div></div>
 
 <script>
 (function(){
 'use strict';
-// ------------------------------------------------------------- config
-var CONFIG = {
-  requireLogin: true,          // set false to make the page public
-  priceText: '₹—',             // fill in when the plan price is decided
-  checkoutUrl: null            // set when payments are wired up
-};
-var DATA_URL = 'data/orderblock.json';
-var REFRESH_MS = 60 * 1000;
+var CONFIG = { requireLogin: true };
+var DATA_URL = 'data/orderblock.json', REFRESH_MS = 60000, SESSION_BARS = 25;
 
-document.getElementById('year').textContent = new Date().getFullYear();
-document.getElementById('plan-price').innerHTML = CONFIG.priceText + '<small> / year</small>';
-if (CONFIG.checkoutUrl) {
-  var pb = document.getElementById('plan-btn');
-  pb.disabled = false; pb.textContent = 'Get Pro';
-  pb.onclick = function(){ location.href = CONFIG.checkoutUrl; };
-}
-
-// ------------------------------------------------------------- auth gate
-var loggedIn = false;
-try { loggedIn = !!localStorage.getItem('dt_auth_token'); } catch(e) {}
-['nav-auth','mnav-auth'].forEach(function(id){
-  var a = document.getElementById(id);
-  if (loggedIn) { a.textContent = 'Dashboard'; a.href = 'dashboard.html'; }
-});
-document.getElementById('lock-login').href = 'auth.html?redirect=' + encodeURIComponent('orderblock.html');
-if (CONFIG.requireLogin && !loggedIn) document.getElementById('app').classList.add('locked');
-
-// ------------------------------------------------------------- helpers
-var DATA = null, CUR = null;
-function $(id){ return document.getElementById(id); }
-function fmt(n){ return n == null ? '—' : Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2, minimumFractionDigits: 2}); }
-function pct(n){ return n == null ? '—' : (n > 0 ? '+' : '') + n.toFixed(2) + '%'; }
-function cls(n){ return n > 0 ? 'up' : n < 0 ? 'down' : ''; }
+var G = '#39ff7a', R = '#ff3b5c', B = '#3b82f6';
+var D = null, HL = null, FUNNEL = {}, ORDER = [], GEO = null, CUR = null;
+function $(i){ return document.getElementById(i); }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function f2(n){ return n == null ? '—' : Number(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function f0(n){ return n == null ? '—' : Number(n).toLocaleString('en-IN', {maximumFractionDigits: 0}); }
+function pc(n){ return n == null ? '—' : (n > 0 ? '+' : '') + Number(n).toFixed(2) + '%'; }
+function two(n){ return (n < 10 ? '0' : '') + n; }
+function fit(c){ var r = c.getBoundingClientRect(), k = window.devicePixelRatio || 1; c.width = Math.round(r.width * k); c.height = Math.round(r.height * k); var x = c.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); return {x: x, w: r.width, h: r.height}; }
+function mobile(){ return window.innerWidth <= 1000; }
+function istOpen(){ var n = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000), d = n.getDay(), m = n.getHours() * 60 + n.getMinutes(); return d >= 1 && d <= 5 && m >= 555 && m <= 930; }
 
-function marketStatus(){
-  var now = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000); // IST
-  var d = now.getDay(), m = now.getHours() * 60 + now.getMinutes();
-  var open = d >= 1 && d <= 5 && m >= 555 && m <= 930;
-  return open;
-}
+// ---------------------------------------------------------------- auth gate
+var logged = false; try { logged = !!localStorage.getItem('dt_auth_token'); } catch(e) {}
+$('lock-a').href = 'auth.html?redirect=' + encodeURIComponent('orderblock.html');
+if (logged) { $('side-user').href = 'dashboard.html'; $('side-user').title = 'Dashboard'; }
+if (CONFIG.requireLogin && !logged) document.body.classList.add('locked');
 
-function setupCanvas(c){
-  var dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
-  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
-  var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return {ctx: ctx, w: r.width, h: r.height};
-}
-
-// ------------------------------------------------------------- tabs
-var tabs = document.querySelectorAll('.tab');
-function show(view){
-  tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.view === view); });
-  document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('active', v.id === 'view-' + view); });
-  if (view === 'chart') drawChart();
-  if (view === 'xray') drawXray();
-}
-tabs.forEach(function(t){ t.onclick = function(){ show(t.dataset.view); }; });
-
-// ------------------------------------------------------------- board
-function renderBoard(){
-  var d = DATA, n = Object.keys(d.stocks).length;
-  $('s-total').textContent = n; $('s-bull').textContent = d.bull_count;
-  $('s-bear').textContent = d.bear_count; $('s-chop').textContent = d.choppy_count;
-  function col(list, el, color){
-    if (!list.length) { el.innerHTML = '<div class="empty">No qualifying setups right now.</div>'; return; }
-    el.innerHTML = list.map(function(sym, i){
-      var s = d.stocks[sym];
-      return '<div class="row" data-sym="' + esc(sym) + '">' +
-        '<span class="rk">' + (i + 1) + '</span>' +
-        '<div><div class="sym">' + esc(sym) + '</div><div class="sec">' + esc(s.sector) +
-          (s.oi_change_pct != null ? ' · OI ' + pct(s.oi_change_pct) : '') + '</div></div>' +
-        '<div class="right"><div class="px">' + fmt(s.price) + '</div><div class="chg ' + cls(s.pChange) + '">' + pct(s.pChange) + '</div></div>' +
-        '<div class="bar"><i style="width:' + Math.min(s.score, 100) + '%;background:' + color + '"></i></div>' +
-      '</div>';
-    }).join('');
+// ---------------------------------------------------------------- cards
+// columns left -> right: ranks 13-20 (small), 8-12, 4-7, 1-3 (biggest)
+var COLS = [[13,14,15,16,17,18,19,20],[8,9,10,11,12],[4,5,6,7],[1,2,3]];
+function sizeOf(rank){ return rank <= 3 ? 'xl' : rank <= 7 ? 'l' : rank <= 12 ? 'm' : 's'; }
+function strength(sc){ var n = Math.max(1, Math.min(5, Math.round(sc / 20))); return '●●●●●'.slice(0, n) + '<span style="color:var(--md)">' + '●●●●●'.slice(0, 5 - n) + '</span>'; }
+function zone(s){ var live = (s.order_blocks || []).filter(function(o){ return !o.mitigated && o.type === (s.direction > 0 ? 'bull' : 'bear'); }); var o = live[live.length - 1]; return o ? f0(o.bottom) + '–' + f0(o.top) : '—'; }
+function cardHTML(sym, s, side){
+  var sz = sizeOf(s.rank), h = '<div class="card ' + side + ' ' + sz + '" data-sym="' + esc(sym) + '">';
+  h += '<div class="hd"><span class="sym">' + esc(sym) + '</span><span class="rk">' + two(s.rank) + '</span></div>';
+  if (sz === 'xl') {
+    h += '<div style="position:relative;z-index:2"><span class="tag">' + (side === 'bull' ? 'BULLISH' : 'BEARISH') + '</span><span class="bu">' + esc(s.buildup || '') + ' <i>' + strength(s.score) + '</i></span></div>';
+    h += '<div class="pc">' + pc(s.pChange) + '</div>';
+    h += '<div class="lv"><div>SUPPORT<b>' + f2(s.support) + '</b></div><div>OB ZONE<b>' + zone(s) + '</b></div><div>RESIST.<b>' + f2(s.resistance) + '</b></div><div>R:R<b>' + (s.rr == null ? '—' : '1:' + s.rr.toFixed(1)) + '</b></div></div>';
+  } else {
+    h += '<div class="pc">' + pc(s.pChange) + '</div>';
+    if (sz !== 's') h += '<div class="bu">' + esc(s.buildup || '') + (sz === 'l' ? ' <i>' + strength(s.score) + '</i>' : '') + '</div>';
+    if (sz !== 's') h += '<span class="px">' + f2(s.price) + '</span>';
   }
-  col(d.board.bullish, $('board-bull'), css('--green-bright'));
-  col(d.board.bearish, $('board-bear'), css('--red-bright'));
-  document.querySelectorAll('.row').forEach(function(r){ r.onclick = function(){ openChart(r.dataset.sym); }; });
+  return h + '<canvas></canvas></div>';
+}
+function renderCards(){
+  ['bull','bear'].forEach(function(side){
+    var list = D.board[side === 'bull' ? 'bullish' : 'bearish'], html = '';
+    if (mobile()) {
+      list.forEach(function(sym){ html += cardHTML(sym, D.stocks[sym], side); });
+    } else {
+      COLS.forEach(function(ranks){
+        html += '<div class="col">';
+        ranks.forEach(function(r){ var sym = list[r - 1]; if (sym) html += cardHTML(sym, D.stocks[sym], side); });
+        html += '</div>';
+      });
+    }
+    $(side).innerHTML = html;
+  });
+  document.querySelectorAll('.card').forEach(function(c){
+    drawMini(c.querySelector('canvas'), D.stocks[c.dataset.sym], c.classList.contains('bull'), c.classList.contains('xl'));
+    c.onclick = function(){ openDetail(c.dataset.sym); };
+    c.onmouseenter = function(){ setHL(c.dataset.sym); };
+    c.onmouseleave = function(){ setHL(null); };
+  });
+}
+function drawMini(cv, s, bull, xl){
+  var g = fit(cv), x = g.x, w = g.w, h = g.h, p = s.path.length ? s.path : [s.pChange];
+  var col = bull ? G : R, lo = Math.min.apply(null, p.concat([0])), hi = Math.max.apply(null, p.concat([0]));
+  if (hi === lo) hi = lo + 1;
+  function Y(v){ return h - 3 - (v - lo) / (hi - lo) * (h - 8); }
+  if (xl) {
+    x.beginPath(); p.forEach(function(v, i){ var X = i / (SESSION_BARS - 1) * w; i ? x.lineTo(X, Y(v)) : x.moveTo(X, Y(v)); });
+    x.strokeStyle = col; x.lineWidth = 1.6; x.shadowColor = col; x.shadowBlur = 8; x.stroke(); x.shadowBlur = 0;
+    x.lineTo((p.length - 1) / (SESSION_BARS - 1) * w, h); x.lineTo(0, h); x.closePath();
+    var gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, bull ? 'rgba(57,255,122,.28)' : 'rgba(255,59,92,.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = gr; x.fill();
+    return;
+  }
+  var n = SESSION_BARS, bw = w / n;   // histogram of the day's path
+  p.forEach(function(v, i){
+    var bh = Math.max(2, Math.abs(v - (bull ? lo : hi)) / (hi - lo) * (h - 4));
+    x.fillStyle = (bull ? 'rgba(57,255,122,' : 'rgba(255,59,92,') + (0.25 + 0.6 * i / n) + ')';
+    x.fillRect(i * bw + 1, h - bh, Math.max(1, bw - 2), bh);
+  });
 }
 
-// ------------------------------------------------------------- chart
-function openChart(sym){
-  if (!DATA.stocks[sym]) return;
-  CUR = sym; $('c-input').value = ''; show('chart');
-  try { history.replaceState(null, '', '#' + sym); } catch(e) {}
+// ---------------------------------------------------------------- flow canvas
+function drawFlow(){
+  if (!D) return;
+  var g = fit($('flowc')), x = g.x, W = g.w, H = g.h, mob = mobile();
+  var LAB = mob ? 8 : 104, FW = mob ? 34 : 58, top = 66, bot = H - 24;
+  var cx0 = LAB, cx1 = W - FW - 6, fx0 = cx1 + 4, fx1 = W - 2;
+  var syms = Object.keys(D.stocks), all = [];
+  syms.forEach(function(k){ D.stocks[k].path.forEach(function(v){ all.push(v); }); });
+  var lo = Math.min.apply(null, all.concat([-0.5])), hi = Math.max.apply(null, all.concat([0.5]));
+  var pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
+  function Y(v){ return top + (hi - v) / (hi - lo) * (bot - top); }
+  function X(i){ return cx0 + i / (SESSION_BARS - 1) * (cx1 - cx0); }
+  var y0 = Y(0);
+  x.clearRect(0, 0, W, H);
+
+  var gu = x.createLinearGradient(0, top, 0, y0); gu.addColorStop(0, 'rgba(57,255,122,0)'); gu.addColorStop(1, 'rgba(57,255,122,.07)');
+  x.fillStyle = gu; x.fillRect(cx0, top, cx1 - cx0, y0 - top);
+  var gd = x.createLinearGradient(0, y0, 0, bot); gd.addColorStop(0, 'rgba(255,59,92,.08)'); gd.addColorStop(1, 'rgba(255,59,92,0)');
+  x.fillStyle = gd; x.fillRect(cx0, y0, cx1 - cx0, bot - y0);
+  if (!mob) { x.fillStyle = G; x.fillRect(4, top, 3, y0 - top); x.fillStyle = R; x.fillRect(4, y0, 3, bot - y0); }
+
+  // top strip: average F&O path as bars
+  var mp = D.market_path || [], sy = 36, sh = 18, sx1 = cx1 - 170, mmax = Math.max.apply(null, mp.map(Math.abs).concat([0.2]));
+  mp.forEach(function(v, i){
+    var bx = cx0 + i / SESSION_BARS * (sx1 - cx0), bw = (sx1 - cx0) / SESSION_BARS - 1, bh = Math.abs(v) / mmax * sh;
+    x.fillStyle = v >= 0 ? 'rgba(57,255,122,.8)' : 'rgba(255,59,92,.8)';
+    x.fillRect(bx, v >= 0 ? sy - bh : sy, bw, bh);
+  });
+  x.strokeStyle = 'rgba(255,255,255,.15)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx0, sy); x.lineTo(sx1, sy); x.stroke();
+  var mlast = mp.length ? mp[mp.length - 1] : 0;
+  x.font = '700 10.5px JetBrains Mono, monospace'; x.fillStyle = mlast >= 0 ? G : R;
+  x.fillText('F&O AVG ' + pc(mlast), cx0 + 4, 12);
+
+  // sector levels (blue lines) + labels
+  var smax = Math.max.apply(null, D.sectors.map(function(s){ return s.count; })), used = [];
+  D.sectors.forEach(function(s){
+    var yy = Y(s.avg); if (yy < top || yy > bot) return;
+    var len = (cx1 - cx0) * (0.25 + 0.6 * s.count / smax);
+    x.strokeStyle = 'rgba(59,130,246,.6)'; x.lineWidth = 1.2;
+    x.beginPath(); x.moveTo(cx0, yy); x.lineTo(cx0 + len, yy); x.stroke();
+    if (!mob && !used.some(function(u){ return Math.abs(u - yy) < 11; })) {
+      used.push(yy);
+      x.font = '600 9.5px JetBrains Mono, monospace'; x.fillStyle = s.avg >= 0 ? G : R;
+      x.fillText(s.name.split(/[ &]/)[0].toUpperCase().slice(0, 8), 12, yy + 3);
+      x.fillStyle = '#8a948f'; x.fillText(pc(s.avg), 66, yy + 3);
+    }
+  });
+
+  // every stock's intraday path
+  x.globalCompositeOperation = 'lighter'; x.lineWidth = 1;
+  syms.forEach(function(k){
+    var p = D.stocks[k].path; if (!p.length || k === HL) return;
+    x.strokeStyle = D.stocks[k].pChange >= 0 ? 'rgba(57,255,122,.22)' : 'rgba(255,59,92,.20)';
+    x.beginPath(); p.forEach(function(v, i){ i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v)); }); x.stroke();
+  });
+  x.globalCompositeOperation = 'source-over';
+
+  // zero line + total
+  x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1.2;
+  x.beginPath(); x.moveTo(cx0, y0); x.lineTo(fx1, y0); x.stroke();
+  x.font = '700 10px JetBrains Mono, monospace'; x.fillStyle = '#fff'; x.fillText(String(syms.length), cx1 - 26, y0 - 5);
+
+  // funnel: all stocks sorted by % change (bulls above zero, bears below)
+  ORDER = syms.slice().sort(function(a, b){ return D.stocks[b].pChange - D.stocks[a].pChange; });
+  var ups = ORDER.filter(function(k){ return D.stocks[k].pChange >= 0; }), dns = ORDER.filter(function(k){ return D.stocks[k].pChange < 0; });
+  var pmax = Math.max.apply(null, ORDER.map(function(k){ return Math.abs(D.stocks[k].pChange); }).concat([0.5]));
+  FUNNEL = {};
+  function lane(list, ya, yb, col){
+    var step = (yb - ya) / Math.max(list.length, 1);
+    list.forEach(function(k, i){
+      var yy = ya + step * (i + 0.5), len = Math.abs(D.stocks[k].pChange) / pmax * (fx1 - fx0 - 4);
+      FUNNEL[k] = yy;
+      x.fillStyle = k === HL ? '#fff' : col;
+      x.fillRect(fx0 + 2, yy - Math.max(0.6, step * 0.32), Math.max(1.5, len), Math.max(1.2, step * 0.64));
+    });
+  }
+  x.fillStyle = 'rgba(57,255,122,.10)'; x.fillRect(fx0, top, fx1 - fx0, y0 - top);
+  x.fillStyle = 'rgba(255,59,92,.10)'; x.fillRect(fx0, y0, fx1 - fx0, bot - y0);
+  lane(ups, top + 2, y0 - 2, 'rgba(57,255,122,.85)');
+  lane(dns, y0 + 2, bot - 2, 'rgba(255,59,92,.8)');
+  x.lineWidth = 1;
+  x.strokeStyle = 'rgba(57,255,122,.8)'; x.strokeRect(fx0 + .5, top + .5, fx1 - fx0 - 1, y0 - top - 1);
+  x.strokeStyle = 'rgba(255,59,92,.8)'; x.strokeRect(fx0 + .5, y0 + .5, fx1 - fx0 - 1, bot - y0 - 1);
+  x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(fx0, top); x.lineTo(fx0, bot); x.stroke();
+
+  // highlighted path
+  if (HL && D.stocks[HL]) {
+    var s = D.stocks[HL];
+    x.strokeStyle = '#fff'; x.lineWidth = 2.4; x.shadowColor = s.pChange >= 0 ? G : R; x.shadowBlur = 12;
+    x.beginPath(); s.path.forEach(function(v, i){ i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v)); }); x.stroke();
+    x.shadowBlur = 0;
+    if (FUNNEL[HL] != null && s.path.length) { x.lineWidth = 1; x.beginPath(); x.moveTo(X(s.path.length - 1), Y(s.path[s.path.length - 1])); x.lineTo(fx1, FUNNEL[HL]); x.stroke(); }
+  }
+
+  x.font = '9.5px JetBrains Mono, monospace'; x.fillStyle = '#4d5551';
+  [['09:15', 0], ['11:15', 8], ['13:15', 16], ['15:15', 24]].forEach(function(t){ x.fillText(t[0], Math.min(X(t[1]), cx1 - 34), H - 8); });
+
+  $('c-bull').textContent = ups.length; $('c-bear').textContent = dns.length;
+  $('ctr').style.right = (W - fx0 + 10) + 'px';
+  GEO = {Y: Y, cx0: cx0, cx1: cx1, fx1: fx1};
 }
-$('c-form').onsubmit = function(e){
-  e.preventDefault();
-  var v = $('c-input').value.trim().toUpperCase();
-  if (DATA && DATA.stocks[v]) openChart(v);
-};
 
-function drawChart(){
-  if (!DATA) return;
-  if (!CUR || !DATA.stocks[CUR]) CUR = DATA.board.bullish[0] || Object.keys(DATA.stocks)[0];
-  var s = DATA.stocks[CUR], cs = s.candles;
-  $('c-sym').textContent = CUR;
-  $('c-meta').innerHTML = fmt(s.price) + ' <span class="' + cls(s.pChange) + '">' + pct(s.pChange) + '</span> · ' + esc(s.sector) + ' · 15m';
-  $('c-sup').textContent = fmt(s.support); $('c-res').textContent = fmt(s.resistance);
-  $('c-score').innerHTML = s.choppy ? '<span style="color:var(--muted)">0 · choppy</span>' : '<span class="' + (s.direction > 0 ? 'up' : 'down') + '">' + s.score.toFixed(0) + '</span>';
-  $('c-oi').innerHTML = s.oi_change_pct == null ? '—' : '<span class="' + cls(s.oi_change_pct) + '">' + pct(s.oi_change_pct) + '</span>';
+// ---------------------------------------------------------------- connectors
+function drawLinks(){
+  if (!D || mobile()) return;
+  var g = fit($('links')), x = g.x, st = $('stage').getBoundingClientRect(), fl = $('flow').getBoundingClientRect();
+  x.clearRect(0, 0, g.w, g.h);
+  document.querySelectorAll('.card').forEach(function(c){
+    var sym = c.dataset.sym, fy = FUNNEL[sym]; if (fy == null) return;
+    var r = c.getBoundingClientRect(), bull = c.classList.contains('bull'), on = sym === HL;
+    var x0 = fl.right - st.left - 2, y0 = fy + (fl.top - st.top), x1 = r.left - st.left, y1 = r.top - st.top + r.height / 2, mid = (x0 + x1) / 2;
+    x.strokeStyle = on ? '#fff' : bull ? 'rgba(57,255,122,.45)' : 'rgba(255,59,92,.42)';
+    x.lineWidth = on ? 2 : 1;
+    if (on) { x.shadowColor = bull ? G : R; x.shadowBlur = 10; }
+    x.beginPath(); x.moveTo(x0, y0); x.bezierCurveTo(mid, y0, mid, y1, x1, y1); x.stroke(); x.shadowBlur = 0;
+    x.fillStyle = on ? '#fff' : bull ? G : R;
+    x.beginPath(); x.arc(x1, y1, on ? 3 : 2, 0, Math.PI * 2); x.fill();
+  });
+}
+function setHL(k){
+  if (k === HL) return;
+  HL = k; drawFlow(); drawLinks();
+  document.querySelectorAll('.card').forEach(function(c){ c.classList.toggle('hl', c.dataset.sym === HL); });
+}
 
-  var items = s.order_blocks.map(function(o){
-    return '<div class="ob-item"><span>' + (o.type === 'bull' ? 'Bullish' : 'Bearish') + ' OB' + (o.mitigated ? ' (mitigated)' : '') + '</span><b>' + fmt(o.bottom) + ' – ' + fmt(o.top) + '</b></div>';
-  }).concat(s.liquidity.map(function(l){
-    return '<div class="ob-item"><span>' + (l.type === 'buy_side' ? 'Buy-side liquidity (equal highs)' : 'Sell-side liquidity (equal lows)') + '</span><b>' + fmt(l.price) + '</b></div>';
-  }));
-  $('c-obs').innerHTML = items.join('') || '<div class="empty">No order blocks in range.</div>';
+// ---------------------------------------------------------------- tooltip
+function tipHTML(k){
+  var s = D.stocks[k], up = s.pChange >= 0, pos = ORDER.indexOf(k) + 1;
+  return '<div class="t1"><span class="ic" style="background:' + (up ? G : R) + '">' + esc(k[0]) + '</span>' + esc(k) + '</div>' +
+    '<div class="t2">' + esc(s.sector).toUpperCase() + '</div>' +
+    '<div class="r"><span>₹' + f2(s.price) + '</span><span class="' + (up ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span></div>' +
+    '<div class="r"><span>RANK</span><span>#' + pos + '/' + ORDER.length + (s.rank ? ' · board ' + two(s.rank) : '') + '</span></div>' +
+    '<div class="r"><span>OI</span><span>' + (s.oi_change_pct == null ? '—' : pc(s.oi_change_pct)) + ' · ' + esc((s.buildup || '—').toUpperCase()) + '</span></div>' +
+    '<div class="r"><span>VWAP</span><span class="' + (s.vs_vwap_pct >= 0 ? 'up' : 'dn') + '">' + (s.vs_vwap_pct >= 0 ? '▲ above ' : '▼ below ') + f2(s.vwap) + '</span></div>' +
+    '<div class="r"><span>GATE</span><span style="color:' + (s.gate === 'signal' ? G : '#8a948f') + '">' + esc(s.gate) + '</span></div>';
+}
+function showTip(k, px, py){
+  var t = $('tip'), st = $('stage').getBoundingClientRect();
+  t.innerHTML = tipHTML(k); t.style.display = 'block';
+  var w = t.offsetWidth, h = t.offsetHeight, l = px + 18, tp = py + 12;
+  if (l + w > st.width - 6) l = px - w - 18;
+  if (tp + h > st.height - 6) tp = st.height - h - 6;
+  t.style.left = Math.max(6, l) + 'px'; t.style.top = Math.max(6, tp) + 'px';
+}
+function pick(mx, my){
+  if (!GEO) return null;
+  var best = null;
+  if (mx > GEO.cx1 && mx <= GEO.fx1) {
+    Object.keys(FUNNEL).forEach(function(k){ var d = Math.abs(FUNNEL[k] - my); if (!best || d < best.d) best = {k: k, d: d}; });
+  } else if (mx >= GEO.cx0 && mx <= GEO.cx1) {
+    var i = Math.round((mx - GEO.cx0) / (GEO.cx1 - GEO.cx0) * (SESSION_BARS - 1));
+    Object.keys(D.stocks).forEach(function(k){ var p = D.stocks[k].path; if (p.length <= i) return; var d = Math.abs(GEO.Y(p[i]) - my); if (!best || d < best.d) best = {k: k, d: d}; });
+    if (best && best.d > 14) best = null;
+  }
+  return best && best.k;
+}
+$('flowc').addEventListener('mousemove', function(e){
+  if (!D) return;
+  var r = this.getBoundingClientRect(), k = pick(e.clientX - r.left, e.clientY - r.top);
+  setHL(k);
+  if (k) { var st = $('stage').getBoundingClientRect(); showTip(k, e.clientX - st.left, e.clientY - st.top); } else $('tip').style.display = 'none';
+});
+$('flowc').addEventListener('mouseleave', function(){ $('tip').style.display = 'none'; setHL(null); });
+$('flowc').addEventListener('click', function(e){
+  var r = this.getBoundingClientRect(), k = HL || pick(e.clientX - r.left, e.clientY - r.top);
+  if (k) openDetail(k);
+});
 
-  var g = setupCanvas($('ob-canvas')), ctx = g.ctx, W = g.w, H = g.h;
-  var padR = 64, padT = 12, padB = 22, cw = W - padR, ch = H - padT - padB;
+// ---------------------------------------------------------------- search
+var SEL = -1;
+function suggest(){
+  var q = $('q').value.trim().toUpperCase(), box = $('sugg');
+  if (!q || !D) { box.style.display = 'none'; return; }
+  var hits = Object.keys(D.stocks).filter(function(k){ return k.indexOf(q) > -1; }).sort(function(a, b){ return a.indexOf(q) - b.indexOf(q) || a.localeCompare(b); }).slice(0, 12);
+  SEL = hits.length ? 0 : -1;
+  box.innerHTML = hits.map(function(k, i){ var s = D.stocks[k]; return '<div data-k="' + esc(k) + '"' + (i === 0 ? ' class="sel"' : '') + '><span>' + esc(k) + '</span><span class="' + (s.pChange >= 0 ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span></div>'; }).join('');
+  box.style.display = hits.length ? 'block' : 'none';
+  box.querySelectorAll('div').forEach(function(d){ d.onmousedown = function(){ openDetail(d.dataset.k); }; });
+}
+$('q').addEventListener('input', suggest);
+$('q').addEventListener('blur', function(){ setTimeout(function(){ $('sugg').style.display = 'none'; }, 150); });
+$('q').addEventListener('keydown', function(e){
+  var items = $('sugg').querySelectorAll('div'); if (!items.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); SEL = (SEL + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items.forEach(function(d, i){ d.classList.toggle('sel', i === SEL); }); }
+  if (e.key === 'Enter' && SEL > -1) openDetail(items[SEL].dataset.k);
+});
+document.addEventListener('keydown', function(e){
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('q').focus(); }
+  if (e.key === 'Escape') closeDetail();
+});
+
+// ---------------------------------------------------------------- detail: order block chart
+function openDetail(k){
+  if (!D || !D.stocks[k]) return;
+  CUR = k; $('q').value = ''; $('sugg').style.display = 'none'; $('tip').style.display = 'none';
+  $('modal').classList.add('on'); drawDetail();
+}
+function closeDetail(){ $('modal').classList.remove('on'); CUR = null; }
+$('m-x').onclick = closeDetail;
+$('modal').addEventListener('click', function(e){ if (e.target === this) closeDetail(); });
+function drawDetail(){
+  var s = D.stocks[CUR], cs = s.candles;
+  $('m-sym').innerHTML = esc(CUR) + '<small>' + f2(s.price) + ' <span class="' + (s.pChange >= 0 ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span> · ' + esc(s.sector) + ' · 15m</small>';
+  $('m-s').textContent = f2(s.support); $('m-r').textContent = f2(s.resistance); $('m-v').textContent = f2(s.vwap);
+  $('m-g').innerHTML = (s.choppy ? '0' : s.score.toFixed(0)) + ' · <span style="color:' + (s.gate === 'signal' ? G : '#8a948f') + ';font-size:11px">' + esc(s.gate) + '</span>';
+  $('m-list').innerHTML = s.order_blocks.map(function(o){ return '<div><span>' + (o.type === 'bull' ? 'Bullish' : 'Bearish') + ' OB' + (o.mitigated ? ' (mitigated)' : '') + '</span><b>' + f2(o.bottom) + ' – ' + f2(o.top) + '</b></div>'; })
+    .concat(s.liquidity.map(function(l){ return '<div><span>' + (l.type === 'buy_side' ? 'Buy-side liquidity (equal highs)' : 'Sell-side liquidity (equal lows)') + '</span><b>' + f2(l.price) + '</b></div>'; }))
+    .concat(['<div><span>OI change · build-up</span><b>' + (s.oi_change_pct == null ? '—' : pc(s.oi_change_pct)) + ' · ' + esc(s.buildup || '—') + '</b></div>']).join('');
+
+  var g = fit($('obc')), x = g.x, W = g.w, H = g.h, padR = 62, padT = 12, padB = 22, cw = W - padR, ch = H - padT - padB;
   var lo = Infinity, hi = -Infinity;
   cs.forEach(function(c){ lo = Math.min(lo, c[3]); hi = Math.max(hi, c[2]); });
   [s.support, s.resistance].forEach(function(v){ if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
   s.order_blocks.forEach(function(o){ if (!o.mitigated) { lo = Math.min(lo, o.bottom); hi = Math.max(hi, o.top); } });
-  var pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
-  function y(p){ return padT + (hi - p) / (hi - lo) * ch; }
-  var step = cw / cs.length, bw = Math.max(2, step * 0.62);
-  var t0 = cs[0][0];
-  function xOfTime(t){
-    for (var i = 0; i < cs.length; i++) if (cs[i][0] >= t) return i * step;
-    return 0;
-  }
-  ctx.clearRect(0, 0, W, H);
-  // grid
-  ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1; ctx.fillStyle = css('--muted-dim'); ctx.font = '10.5px Space Mono, monospace';
-  for (var k = 0; k <= 4; k++) {
-    var p = lo + (hi - lo) * k / 4, yy = y(p);
-    ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(cw, yy); ctx.stroke();
-    ctx.fillText(p.toFixed(p > 1000 ? 0 : 1), cw + 6, yy + 3);
-  }
-  // order blocks
+  var pd = (hi - lo) * 0.06; lo -= pd; hi += pd;
+  function Y(p){ return padT + (hi - p) / (hi - lo) * ch; }
+  var step = cw / cs.length, bw = Math.max(2, step * 0.62), t0 = cs[0][0];
+  function xt(t){ for (var i = 0; i < cs.length; i++) if (cs[i][0] >= t) return i * step; return 0; }
+  x.clearRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(255,255,255,.05)'; x.fillStyle = '#4d5551'; x.font = '10px JetBrains Mono, monospace';
+  for (var k = 0; k <= 4; k++) { var p = lo + (hi - lo) * k / 4; x.beginPath(); x.moveTo(0, Y(p)); x.lineTo(cw, Y(p)); x.stroke(); x.fillText(p.toFixed(p > 1000 ? 0 : 1), cw + 6, Y(p) + 3); }
   s.order_blocks.forEach(function(o){
-    var bull = o.type === 'bull', x0 = o.time < t0 ? 0 : xOfTime(o.time);
-    ctx.fillStyle = bull ? 'rgba(95,191,147,0.16)' : 'rgba(217,112,94,0.16)';
-    ctx.strokeStyle = bull ? css('--green-bright') : css('--red-bright');
-    ctx.setLineDash(o.mitigated ? [3, 4] : []);
-    ctx.globalAlpha = o.mitigated ? 0.5 : 1;
-    ctx.fillRect(x0, y(o.top), cw - x0, y(o.bottom) - y(o.top));
-    ctx.strokeRect(x0, y(o.top), cw - x0, y(o.bottom) - y(o.top));
-    ctx.globalAlpha = 1; ctx.setLineDash([]);
+    var bull = o.type === 'bull', x0 = o.time < t0 ? 0 : xt(o.time);
+    x.globalAlpha = o.mitigated ? .45 : 1; x.setLineDash(o.mitigated ? [3, 4] : []);
+    x.fillStyle = bull ? 'rgba(57,255,122,.13)' : 'rgba(255,59,92,.13)'; x.strokeStyle = bull ? G : R;
+    x.fillRect(x0, Y(o.top), cw - x0, Y(o.bottom) - Y(o.top)); x.strokeRect(x0, Y(o.top), cw - x0, Y(o.bottom) - Y(o.top));
+    x.globalAlpha = 1; x.setLineDash([]);
   });
-  // liquidity
-  ctx.strokeStyle = '#7ea7d8'; ctx.setLineDash([6, 5]);
-  s.liquidity.forEach(function(l){ if (l.price > lo && l.price < hi) { ctx.beginPath(); ctx.moveTo(0, y(l.price)); ctx.lineTo(cw, y(l.price)); ctx.stroke(); } });
-  ctx.setLineDash([]);
-  // S/R
-  ctx.strokeStyle = css('--gold'); ctx.lineWidth = 1.4;
-  [['S', s.support], ['R', s.resistance]].forEach(function(a){
-    if (a[1] == null) return;
-    ctx.beginPath(); ctx.moveTo(0, y(a[1])); ctx.lineTo(cw, y(a[1])); ctx.stroke();
-    ctx.fillStyle = css('--gold'); ctx.fillText(a[0] + ' ' + fmt(a[1]), 6, y(a[1]) - 4);
-  });
-  // candles
-  ctx.lineWidth = 1;
+  x.strokeStyle = B; x.setLineDash([6, 5]);
+  s.liquidity.forEach(function(l){ if (l.price > lo && l.price < hi) { x.beginPath(); x.moveTo(0, Y(l.price)); x.lineTo(cw, Y(l.price)); x.stroke(); } });
+  x.setLineDash([]);
+  x.strokeStyle = '#d4af37'; x.lineWidth = 1.3;
+  [['S', s.support], ['R', s.resistance]].forEach(function(a){ if (a[1] == null) return; x.beginPath(); x.moveTo(0, Y(a[1])); x.lineTo(cw, Y(a[1])); x.stroke(); x.fillStyle = '#d4af37'; x.fillText(a[0] + ' ' + f2(a[1]), 6, Y(a[1]) - 4); });
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; x.setLineDash([2, 3]); x.beginPath(); x.moveTo(0, Y(s.vwap)); x.lineTo(cw, Y(s.vwap)); x.stroke(); x.setLineDash([]);
   cs.forEach(function(c, i){
-    var up = c[4] >= c[1], x = i * step + step / 2;
-    ctx.strokeStyle = ctx.fillStyle = up ? css('--green-bright') : css('--red-bright');
-    ctx.beginPath(); ctx.moveTo(x, y(c[2])); ctx.lineTo(x, y(c[3])); ctx.stroke();
-    var top = y(Math.max(c[1], c[4])), bh = Math.max(1, Math.abs(y(c[1]) - y(c[4])));
-    ctx.fillRect(x - bw / 2, top, bw, bh);
+    var up = c[4] >= c[1], xx = i * step + step / 2;
+    x.strokeStyle = x.fillStyle = up ? G : R;
+    x.beginPath(); x.moveTo(xx, Y(c[2])); x.lineTo(xx, Y(c[3])); x.stroke();
+    x.fillRect(xx - bw / 2, Y(Math.max(c[1], c[4])), bw, Math.max(1, Math.abs(Y(c[1]) - Y(c[4]))));
   });
-  // last price tag
-  var last = cs[cs.length - 1][4], ly = y(last);
-  ctx.fillStyle = css('--gold-bright'); ctx.fillRect(cw + 2, ly - 9, padR - 4, 18);
-  ctx.fillStyle = '#1a1305'; ctx.font = 'bold 10.5px Space Mono, monospace'; ctx.fillText(fmt(last), cw + 6, ly + 4);
-  // time labels
-  ctx.fillStyle = css('--muted-dim'); ctx.font = '10px Space Mono, monospace';
-  var nLbl = Math.max(2, Math.floor(cw / 120));
-  for (var j = 0; j < cs.length; j += Math.ceil(cs.length / nLbl)) {
-    var dt = new Date(cs[j][0] * 1000);
-    var lbl = dt.toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false});
-    ctx.fillText(lbl, j * step, H - 6);
-  }
+  var last = cs[cs.length - 1][4];
+  x.fillStyle = '#f3d576'; x.fillRect(cw + 2, Y(last) - 9, padR - 4, 18);
+  x.fillStyle = '#1a1305'; x.font = '700 10px JetBrains Mono, monospace'; x.fillText(f2(last), cw + 5, Y(last) + 4);
+  x.fillStyle = '#4d5551'; x.font = '9.5px JetBrains Mono, monospace';
+  var nl = Math.max(2, Math.floor(cw / 120));
+  for (var j = 0; j < cs.length; j += Math.ceil(cs.length / nl)) x.fillText(new Date(cs[j][0] * 1000).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false}), j * step, H - 6);
 }
 
-// ------------------------------------------------------------- x-ray
-var DOTS = [];
-function drawXray(){
-  if (!DATA) return;
-  var g = setupCanvas($('xray-canvas')), ctx = g.ctx, W = g.w, H = g.h, pad = 30;
-  var list = Object.keys(DATA.stocks).map(function(k){ return [k, DATA.stocks[k]]; });
-  var mx = Math.max(2, Math.max.apply(null, list.map(function(x){ return Math.abs(x[1].pChange); })));
-  ctx.clearRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-  ctx.beginPath(); ctx.moveTo(W / 2, 8); ctx.lineTo(W / 2, H - pad); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(pad, H - pad); ctx.lineTo(W - 8, H - pad); ctx.stroke();
-  ctx.fillStyle = css('--muted-dim'); ctx.font = '10.5px Space Mono, monospace';
-  ctx.fillText('-' + mx.toFixed(1) + '%', pad, H - 10); ctx.fillText('0%', W / 2 - 8, H - 10);
-  ctx.fillText('+' + mx.toFixed(1) + '%', W - 52, H - 10);
-  ctx.save(); ctx.translate(12, H / 2 + 20); ctx.rotate(-Math.PI / 2); ctx.fillText('SCORE →', 0, 0); ctx.restore();
-  DOTS = [];
-  list.forEach(function(x){
-    var s = x[1];
-    var px = W / 2 + (s.pChange / mx) * (W / 2 - pad - 4);
-    var py = (H - pad - 8) - (s.score / 100) * (H - pad - 24);
-    var col = s.choppy ? 'rgba(168,164,155,0.45)' : s.pChange >= 0 ? css('--green-bright') : css('--red-bright');
-    var r = s.choppy ? 3 : 4 + s.score / 25;
-    ctx.globalAlpha = s.choppy ? 1 : 0.85; ctx.fillStyle = col;
-    ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
-    DOTS.push({x: px, y: py, r: r + 4, sym: x[0], s: s});
-  });
-  ctx.globalAlpha = 1;
-  var b = DATA.board.bullish.slice(0, 3).concat(DATA.board.bearish.slice(0, 3));
-  ctx.font = '10.5px Inter, sans-serif'; ctx.fillStyle = css('--white');
-  DOTS.forEach(function(d){ if (b.indexOf(d.sym) > -1 && d.s.score > 0) ctx.fillText(d.sym, d.x + d.r - 2, d.y - 4); });
-
-  var secs = DATA.sectors, smax = Math.max.apply(null, secs.map(function(s){ return Math.abs(s.avg); })) || 1;
-  $('x-lead').textContent = secs.length ? 'LEAD: ' + secs[0].name.toUpperCase() : '—';
-  $('x-sectors').innerHTML = secs.map(function(s){
-    var w = Math.abs(s.avg) / smax * 50, left = s.avg >= 0 ? 50 : 50 - w;
-    return '<div class="sector"><div class="top"><span>' + esc(s.name) + ' <span style="color:var(--muted-dim)">(' + s.count + ')</span></span><span class="' + cls(s.avg) + '">' + pct(s.avg) + '</span></div>' +
-      '<div class="sbar"><i style="left:' + left + '%;width:' + w + '%;background:' + (s.avg >= 0 ? css('--green-bright') : css('--red-bright')) + '"></i></div></div>';
-  }).join('');
-}
-function hit(e){
-  var r = $('xray-canvas').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = null;
-  DOTS.forEach(function(d){ var dd = Math.hypot(d.x - x, d.y - y); if (dd < d.r && (!best || dd < best.dd)) best = {d: d, dd: dd}; });
-  return best && best.d;
-}
-$('xray-canvas').addEventListener('mousemove', function(e){
-  var d = hit(e), tip = $('xr-tip');
-  if (!d) { tip.style.display = 'none'; return; }
-  tip.style.display = 'block'; tip.style.left = (d.x + 16) + 'px'; tip.style.top = (d.y + 4) + 'px';
-  tip.innerHTML = '<b>' + esc(d.sym) + '</b> ' + fmt(d.s.price) + ' <span class="' + cls(d.s.pChange) + '">' + pct(d.s.pChange) + '</span> · score ' + (d.s.choppy ? '0' : d.s.score.toFixed(0));
-});
-$('xray-canvas').addEventListener('mouseleave', function(){ $('xr-tip').style.display = 'none'; });
-$('xray-canvas').addEventListener('click', function(e){ var d = hit(e); if (d) openChart(d.sym); });
-
-// ------------------------------------------------------------- load
+// ---------------------------------------------------------------- load
+function renderAll(){ renderCards(); drawFlow(); drawLinks(); if (CUR) drawDetail(); }
 function load(){
-  fetch(DATA_URL + '?t=' + Date.now()).then(function(r){ if (!r.ok) throw 0; return r.json(); })
-  .then(function(d){
-    DATA = d;
-    var open = marketStatus();
-    $('mkt-pill').className = 'pill ' + (open ? 'live' : 'closed');
-    $('mkt-text').textContent = open ? 'Market open' : 'Market closed · last session';
-    $('upd-pill').textContent = 'Updated ' + new Date(d.updated).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'});
-    $('sample-pill').style.display = d.is_sample ? '' : 'none';
-    $('sym-list').innerHTML = Object.keys(d.stocks).sort().map(function(s){ return '<option value="' + esc(s) + '">'; }).join('');
-    renderBoard();
+  fetch(DATA_URL + '?t=' + Date.now()).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){
+    D = d;
+    var open = istOpen();
+    $('mkt').className = 'chip' + (open ? ' live' : ''); $('mkt-t').textContent = open ? 'LIVE' : 'MARKET CLOSED · LAST SESSION';
+    $('upd').textContent = 'UPDATED ' + new Date(d.updated).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'}).toUpperCase();
+    $('smp').style.display = d.is_sample ? '' : 'none';
+    $('q').placeholder = 'Search ' + Object.keys(d.stocks).length + ' stocks';
+    renderAll();
     var h = decodeURIComponent((location.hash || '').slice(1)).toUpperCase();
-    if (h && d.stocks[h] && !CUR) { CUR = h; show('chart'); }
-    var active = document.querySelector('.tab.active').dataset.view;
-    if (active === 'chart') drawChart(); if (active === 'xray') drawXray();
-  })
-  .catch(function(){ $('mkt-text').textContent = 'Data not available yet'; });
+    if (h && d.stocks[h] && !CUR) openDetail(h);
+  }).catch(function(){ $('mkt-t').textContent = 'DATA NOT AVAILABLE YET'; });
 }
 load();
-setInterval(function(){ if (marketStatus() && !document.hidden) load(); }, REFRESH_MS);
-var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){
-  var v = document.querySelector('.tab.active').dataset.view; if (v === 'chart') drawChart(); if (v === 'xray') drawXray();
-}, 150); });
+setInterval(function(){ if (istOpen() && !document.hidden) load(); }, REFRESH_MS);
+var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ if (D) renderAll(); }, 150); });
 })();
 </script>
 </body>

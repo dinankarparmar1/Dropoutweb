@@ -48,7 +48,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 # ---------------------------------------------------------------- tunables
 INTERVAL = "15minute"     # candle size used for detection
 LOOKBACK_DAYS = 10        # history pulled per stock
-CANDLES_OUT = 60          # candles shipped to the page per stock
+CANDLES_OUT = 50          # candles shipped to the page per stock
 ATR_LEN = 14
 IMPULSE_BARS = 3          # bars after the OB candle that must show displacement
 IMPULSE_ATR = 1.5         # displacement must exceed this many ATRs
@@ -56,23 +56,25 @@ PIVOT_LEN = 3             # bars each side for a swing high/low
 EQUAL_TOL = 0.0015        # 0.15% = "equal" highs/lows for liquidity pools
 CHOP_LEN = 20
 CHOP_ER = 0.20            # efficiency ratio below this = choppy -> score 0
-BOARD_SIZE = 10           # per side (10 bull + 10 bear = top 20)
+SIGNAL_CUT = 55           # score needed (plus right side of VWAP) for a 'signal' gate
+BOARD_SIZE = 20           # per side (20 bull + 20 bear on the board)
 
 # Sector map for common F&O names; anything missing shows as "Others".
 SECTORS = {
     "Banks": "HDFCBANK ICICIBANK SBIN KOTAKBANK AXISBANK INDUSINDBK BANKBARODA PNB CANBK FEDERALBNK IDFCFIRSTB AUBANK BANDHANBNK RBLBANK UNIONBANK INDIANB YESBANK",
-    "Financials": "BAJFINANCE BAJAJFINSV SHRIRAMFIN CHOLAFIN MUTHOOTFIN MANAPPURAM LICHSGFIN PFC RECLTD HDFCLIFE SBILIFE ICICIPRULI ICICIGI HDFCAMC SBICARD PEL LTF JIOFIN BSE CDSL MCX ANGELONE",
-    "IT": "TCS INFY HCLTECH WIPRO TECHM LTIM MPHASIS PERSISTENT COFORGE OFSS KPITTECH TATAELXSI",
-    "Auto": "MARUTI TATAMOTORS M&M BAJAJ-AUTO EICHERMOT HEROMOTOCO TVSMOTOR ASHOKLEY BHARATFORG MOTHERSON BOSCHLTD EXIDEIND TIINDIA SONACOMS",
-    "Pharma": "SUNPHARMA DRREDDY CIPLA DIVISLAB LUPIN AUROPHARMA ZYDUSLIFE ALKEM TORNTPHARM BIOCON GLENMARK APOLLOHOSP MAXHEALTH LAURUSLABS",
-    "FMCG": "HINDUNILVR ITC NESTLEIND BRITANNIA DABUR MARICO GODREJCP COLPAL TATACONSUM UNITDSPR VBL",
+    "Financials": "POLICYBZR NUVAMA KFINTECH CAMS IIFL HUDCO IRFC ABCAPITAL POONAWALLA BAJFINANCE BAJAJFINSV SHRIRAMFIN CHOLAFIN MUTHOOTFIN MANAPPURAM LICHSGFIN PFC RECLTD HDFCLIFE SBILIFE ICICIPRULI ICICIGI HDFCAMC SBICARD PEL LTF JIOFIN BSE CDSL MCX ANGELONE",
+    "IT": "TATATECH CYIENT BSOFT NAUKRI TCS INFY HCLTECH WIPRO TECHM LTIM MPHASIS PERSISTENT COFORGE OFSS KPITTECH TATAELXSI",
+    "Auto": "UNOMINDA APOLLOTYRE MRF BALKRISIND MARUTI TATAMOTORS M&M BAJAJ-AUTO EICHERMOT HEROMOTOCO TVSMOTOR ASHOKLEY BHARATFORG MOTHERSON BOSCHLTD EXIDEIND TIINDIA SONACOMS",
+    "Pharma": "MANKIND FORTIS GRANULES IPCALAB SYNGENE PPLPHARMA SUNPHARMA DRREDDY CIPLA DIVISLAB LUPIN AUROPHARMA ZYDUSLIFE ALKEM TORNTPHARM BIOCON GLENMARK APOLLOHOSP MAXHEALTH LAURUSLABS",
+    "FMCG": "PATANJALI RADICO HINDUNILVR ITC NESTLEIND BRITANNIA DABUR MARICO GODREJCP COLPAL TATACONSUM UNITDSPR VBL",
     "Metals": "TATASTEEL JSWSTEEL HINDALCO VEDL SAIL NMDC JINDALSTEL NATIONALUM HINDZINC COALINDIA",
-    "Energy": "RELIANCE ONGC BPCL IOC HINDPETRO GAIL PETRONET OIL NTPC POWERGRID TATAPOWER ADANIGREEN ADANIENSOL NHPC JSWENERGY IREDA",
-    "Infra & Capital Goods": "LT ADANIENT ADANIPORTS SIEMENS ABB BHEL BEL HAL CGPOWER CUMMINSIND POLYCAB KEI GMRAIRPORT IRCTC RVNL",
+    "Energy": "SUZLON INOXWIND TORNTPOWER ADANIPOWER RELIANCE ONGC BPCL IOC HINDPETRO GAIL PETRONET OIL NTPC POWERGRID TATAPOWER ADANIGREEN ADANIENSOL NHPC JSWENERGY IREDA",
+    "Infra & Capital Goods": "BLUESTARCO PGEL KAYNES CONCOR NCC NBCC MAZDOCK BDL SOLARINDS APLAPOLLO ASTRAL SUPREMEIND LT ADANIENT ADANIPORTS SIEMENS ABB BHEL BEL HAL CGPOWER CUMMINSIND POLYCAB KEI GMRAIRPORT IRCTC RVNL",
+    "Chemicals": "PIIND UPL SRF DEEPAKNTR TATACHEM COROMANDEL",
     "Cement": "ULTRACEMCO GRASIM SHREECEM AMBUJACEM ACC DALBHARAT",
-    "Telecom & Media": "BHARTIARTL IDEA INDUSTOWER",
-    "Consumer": "TITAN ASIANPAINT PIDILITIND TRENT DMART HAVELLS VOLTAS DIXON KALYANKJIL ZOMATO ETERNAL NYKAA PAYTM",
-    "Realty": "DLF GODREJPROP OBEROIRLTY PRESTIGE LODHA",
+    "Telecom & Media": "TATACOMM PVRINOX BHARTIARTL IDEA INDUSTOWER",
+    "Consumer": "JUBLFOOD SWIGGY PAGEIND CROMPTON AMBER INDHOTEL TITAN ASIANPAINT PIDILITIND TRENT DMART HAVELLS VOLTAS DIXON KALYANKJIL ZOMATO ETERNAL NYKAA PAYTM",
+    "Realty": "PHOENIXLTD DLF GODREJPROP OBEROIRLTY PRESTIGE LODHA",
 }
 SECTOR_OF = {s: sec for sec, names in SECTORS.items() for s in names.split()}
 
@@ -227,8 +229,46 @@ def score_stock(candles, prev_close, oi_change_pct=None):
                 ob_pts = 15
         score = round((mom + trend + oi_pts + vol_pts + ob_pts) * min(er / 0.5, 1.0), 1)
 
+    # today's session: % path from previous close, VWAP, OI build-up, R:R, gate
+    day = _day_key(candles[-1][0])
+    today = [c for c in candles if _day_key(c[0]) == day] or candles[-1:]
+    path = [round((c[4] - prev_close) / prev_close * 100, 3) if prev_close else 0 for c in today]
+    pv = sum((c[2] + c[3] + c[4]) / 3 * c[5] for c in today)
+    vv = sum(c[5] for c in today)
+    vwap = pv / vv if vv else price
+    if oi_change_pct is None:
+        buildup = None
+    elif pchg >= 0:
+        buildup = "Long build-up" if oi_change_pct >= 0 else "Short covering"
+    else:
+        buildup = "Short build-up" if oi_change_pct >= 0 else "Long unwinding"
+    # R:R = distance to target / distance to stop. Stop = nearest S (long) or R (short);
+    # target = the opposite level, or 2 ATR when price is already beyond every swing.
+    a2 = 2 * (atrs[-1] or 0)
+    rr = None
+    if direction > 0 and sup is not None and price > sup:
+        tgt = res if res is not None else price + a2
+        rr = (tgt - price) / (price - sup)
+    elif direction < 0 and res is not None and res > price:
+        tgt = sup if sup is not None else price - a2
+        rr = (price - tgt) / (res - price)
+    side_ok = (direction > 0 and price >= vwap) or (direction < 0 and price <= vwap)
+    if choppy:
+        gate = "choppy · no signal"
+    elif score >= SIGNAL_CUT and side_ok:
+        gate = "signal"
+    else:
+        gate = ("above" if price >= vwap else "below") + " cut · no signal"
+
     return {
         "price": round(price, 2),
+        "path": path,
+        "path_t": [_ts(c[0]) for c in today],
+        "vwap": round(vwap, 2),
+        "vs_vwap_pct": round((price - vwap) / vwap * 100, 2) if vwap else 0,
+        "buildup": buildup,
+        "rr": None if rr is None else round(rr, 2),
+        "gate": gate,
         "pChange": round(pchg, 2),
         "score": score,
         "direction": direction,
@@ -371,6 +411,12 @@ def load_sample(debug):
 
 
 # ============================================================ main
+def _day_key(t):
+    if isinstance(t, (int, float)):
+        return datetime.fromtimestamp(t, IST).date()
+    return datetime.fromisoformat(str(t).replace("Z", "+00:00")).astimezone(IST).date()
+
+
 def _ts(t):
     if isinstance(t, (int, float)):
         return int(t)
@@ -393,6 +439,25 @@ def build(rows):
     bull = [s for s, r in ranked if r["direction"] > 0 and r["score"] > 0][:BOARD_SIZE]
     bear = [s for s, r in ranked if r["direction"] < 0 and r["score"] > 0][:BOARD_SIZE]
 
+    for i, s in enumerate(bull):
+        stocks[s]["rank"] = i + 1
+    for i, s in enumerate(bear):
+        stocks[s]["rank"] = i + 1
+
+    session_t = []
+    for r in stocks.values():
+        if len(r["path_t"]) > len(session_t):
+            session_t = r["path_t"]
+    for r in stocks.values():
+        del r["path_t"]
+
+    # market line: average % path across all stocks, aligned on the longest session
+    L = max((len(r["path"]) for r in stocks.values()), default=0)
+    mkt = []
+    for k in range(L):
+        vals = [r["path"][k] for r in stocks.values() if len(r["path"]) > k]
+        mkt.append(round(sum(vals) / len(vals), 3) if vals else 0)
+
     sectors = {}
     for s, r in stocks.items():
         sectors.setdefault(r["sector"], []).append(r["pChange"])
@@ -406,6 +471,8 @@ def build(rows):
         "choppy_count": sum(1 for r in stocks.values() if r["choppy"]),
         "board": {"bullish": bull, "bearish": bear},
         "sectors": sector_rows,
+        "market_path": mkt,
+        "session_t": session_t,
         "stocks": stocks,
     }
 

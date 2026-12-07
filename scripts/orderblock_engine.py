@@ -61,20 +61,31 @@ BOARD_SIZE = 20           # per side (20 bull + 20 bear on the board)
 
 # Sector map for common F&O names; anything missing shows as "Others".
 SECTORS = {
-    "Banks": "HDFCBANK ICICIBANK SBIN KOTAKBANK AXISBANK INDUSINDBK BANKBARODA PNB CANBK FEDERALBNK IDFCFIRSTB AUBANK BANDHANBNK RBLBANK UNIONBANK INDIANB YESBANK",
-    "Financials": "POLICYBZR NUVAMA KFINTECH CAMS IIFL HUDCO IRFC ABCAPITAL POONAWALLA BAJFINANCE BAJAJFINSV SHRIRAMFIN CHOLAFIN MUTHOOTFIN MANAPPURAM LICHSGFIN PFC RECLTD HDFCLIFE SBILIFE ICICIPRULI ICICIGI HDFCAMC SBICARD PEL LTF JIOFIN BSE CDSL MCX ANGELONE",
-    "IT": "TATATECH CYIENT BSOFT NAUKRI TCS INFY HCLTECH WIPRO TECHM LTIM MPHASIS PERSISTENT COFORGE OFSS KPITTECH TATAELXSI",
-    "Auto": "UNOMINDA APOLLOTYRE MRF BALKRISIND MARUTI TATAMOTORS M&M BAJAJ-AUTO EICHERMOT HEROMOTOCO TVSMOTOR ASHOKLEY BHARATFORG MOTHERSON BOSCHLTD EXIDEIND TIINDIA SONACOMS",
-    "Pharma": "MANKIND FORTIS GRANULES IPCALAB SYNGENE PPLPHARMA SUNPHARMA DRREDDY CIPLA DIVISLAB LUPIN AUROPHARMA ZYDUSLIFE ALKEM TORNTPHARM BIOCON GLENMARK APOLLOHOSP MAXHEALTH LAURUSLABS",
-    "FMCG": "PATANJALI RADICO HINDUNILVR ITC NESTLEIND BRITANNIA DABUR MARICO GODREJCP COLPAL TATACONSUM UNITDSPR VBL",
-    "Metals": "TATASTEEL JSWSTEEL HINDALCO VEDL SAIL NMDC JINDALSTEL NATIONALUM HINDZINC COALINDIA",
-    "Energy": "SUZLON INOXWIND TORNTPOWER ADANIPOWER RELIANCE ONGC BPCL IOC HINDPETRO GAIL PETRONET OIL NTPC POWERGRID TATAPOWER ADANIGREEN ADANIENSOL NHPC JSWENERGY IREDA",
-    "Infra & Capital Goods": "BLUESTARCO PGEL KAYNES CONCOR NCC NBCC MAZDOCK BDL SOLARINDS APLAPOLLO ASTRAL SUPREMEIND LT ADANIENT ADANIPORTS SIEMENS ABB BHEL BEL HAL CGPOWER CUMMINSIND POLYCAB KEI GMRAIRPORT IRCTC RVNL",
-    "Chemicals": "PIIND UPL SRF DEEPAKNTR TATACHEM COROMANDEL",
-    "Cement": "ULTRACEMCO GRASIM SHREECEM AMBUJACEM ACC DALBHARAT",
-    "Telecom & Media": "TATACOMM PVRINOX BHARTIARTL IDEA INDUSTOWER",
-    "Consumer": "JUBLFOOD SWIGGY PAGEIND CROMPTON AMBER INDHOTEL TITAN ASIANPAINT PIDILITIND TRENT DMART HAVELLS VOLTAS DIXON KALYANKJIL ZOMATO ETERNAL NYKAA PAYTM",
-    "Realty": "PHOENIXLTD DLF GODREJPROP OBEROIRLTY PRESTIGE LODHA",
+    "PSU Banks": "SBIN BANKBARODA PNB CANBK UNIONBANK INDIANB BANKINDIA",
+    "Private Banks": "HDFCBANK ICICIBANK KOTAKBANK AXISBANK INDUSINDBK FEDERALBNK IDFCFIRSTB AUBANK BANDHANBNK RBLBANK YESBANK",
+    "NBFC & Lending": "BAJFINANCE BAJAJFINSV SHRIRAMFIN CHOLAFIN MUTHOOTFIN MANAPPURAM LICHSGFIN PFC RECLTD SBICARD LTF JIOFIN ABCAPITAL POONAWALLA IIFL HUDCO IRFC PNBHOUSING",
+    "Insurance": "HDFCLIFE SBILIFE ICICIPRULI ICICIGI LICI POLICYBZR",
+    "Capital Markets": "HDFCAMC BSE CDSL MCX ANGELONE NUVAMA KFINTECH CAMS 360ONE",
+    "IT": "TCS INFY HCLTECH WIPRO TECHM LTIM MPHASIS PERSISTENT COFORGE OFSS KPITTECH TATAELXSI TATATECH CYIENT BSOFT NAUKRI",
+    "Auto": "MARUTI TATAMOTORS M&M BAJAJ-AUTO EICHERMOT HEROMOTOCO TVSMOTOR ASHOKLEY",
+    "Auto Ancillaries": "BHARATFORG MOTHERSON BOSCHLTD EXIDEIND TIINDIA SONACOMS UNOMINDA APOLLOTYRE MRF BALKRISIND",
+    "Pharma": "SUNPHARMA DRREDDY CIPLA DIVISLAB LUPIN AUROPHARMA ZYDUSLIFE ALKEM TORNTPHARM BIOCON GLENMARK LAURUSLABS MANKIND GRANULES IPCALAB PPLPHARMA",
+    "Healthcare": "APOLLOHOSP MAXHEALTH FORTIS SYNGENE",
+    "FMCG": "HINDUNILVR ITC NESTLEIND BRITANNIA DABUR MARICO GODREJCP COLPAL TATACONSUM UNITDSPR VBL PATANJALI RADICO",
+    "Metals & Mining": "TATASTEEL JSWSTEEL HINDALCO VEDL SAIL NMDC JINDALSTEL NATIONALUM HINDZINC COALINDIA APLAPOLLO",
+    "Oil & Gas": "RELIANCE ONGC BPCL IOC HINDPETRO GAIL PETRONET OIL",
+    "Power": "NTPC POWERGRID TATAPOWER ADANIGREEN ADANIENSOL NHPC JSWENERGY IREDA TORNTPOWER ADANIPOWER SUZLON INOXWIND",
+    "Capital Goods": "SIEMENS ABB BHEL CGPOWER CUMMINSIND POLYCAB KEI SOLARINDS BLUESTARCO KAYNES PGEL",
+    "Defence": "HAL BEL BDL MAZDOCK",
+    "Infra & Construction": "LT NCC NBCC RVNL GMRAIRPORT ADANIENT",
+    "Logistics": "ADANIPORTS CONCOR IRCTC DELHIVERY",
+    "Cement & Building": "ULTRACEMCO GRASIM SHREECEM AMBUJACEM ACC DALBHARAT ASTRAL SUPREMEIND",
+    "Chemicals": "PIIND UPL SRF DEEPAKNTR TATACHEM COROMANDEL PIDILITIND",
+    "Consumer Durables": "TITAN HAVELLS VOLTAS DIXON KALYANKJIL CROMPTON AMBER ASIANPAINT PAGEIND",
+    "Retail & Internet": "TRENT DMART ETERNAL NYKAA PAYTM SWIGGY JUBLFOOD INDHOTEL",
+    "Telecom": "BHARTIARTL IDEA INDUSTOWER TATACOMM",
+    "Media": "PVRINOX SUNTV",
+    "Realty": "DLF GODREJPROP OBEROIRLTY PRESTIGE LODHA PHOENIXLTD",
 }
 SECTOR_OF = {s: sec for sec, names in SECTORS.items() for s in names.split()}
 
@@ -294,9 +305,12 @@ def sample_universe():
 
 def sample_candles(symbol, n=LOOKBACK_DAYS * 25):
     rnd = random.Random(symbol)
+    sec = random.Random("sector:" + SECTOR_OF.get(symbol, "Others"))
+    sec_drift = sec.uniform(-0.0009, 0.0009)
+    sec_shock = [sec.gauss(0, 1) for _ in range(n)]   # shared moves inside a sector
     price = rnd.uniform(150, 4500)
-    drift = rnd.uniform(-0.0012, 0.0012)
-    vol = rnd.uniform(0.002, 0.007)
+    drift = sec_drift + rnd.uniform(-0.0007, 0.0007)
+    vol = rnd.uniform(0.002, 0.006)
     start = datetime.now(IST).replace(hour=9, minute=15, second=0, microsecond=0) - timedelta(days=LOOKBACK_DAYS)
     out = []
     t = start
@@ -304,7 +318,7 @@ def sample_candles(symbol, n=LOOKBACK_DAYS * 25):
         t += timedelta(days=1)
     for i in range(n):
         o = price
-        c = o * (1 + drift + rnd.gauss(0, vol))
+        c = o * (1 + drift + vol * (0.65 * sec_shock[i] + 0.75 * rnd.gauss(0, 1)))
         h = max(o, c) * (1 + abs(rnd.gauss(0, vol / 2)))
         l = min(o, c) * (1 - abs(rnd.gauss(0, vol / 2)))
         v = int(rnd.uniform(5e4, 3e5) * (1 + abs(c - o) / o * 80))
@@ -458,12 +472,27 @@ def build(rows):
         vals = [r["path"][k] for r in stocks.values() if len(r["path"]) > k]
         mkt.append(round(sum(vals) / len(vals), 3) if vals else 0)
 
-    sectors = {}
+    groups = {}
     for s, r in stocks.items():
-        sectors.setdefault(r["sector"], []).append(r["pChange"])
-    sector_rows = sorted(
-        ({"name": k, "avg": round(sum(v) / len(v), 2), "count": len(v)} for k, v in sectors.items()),
-        key=lambda x: x["avg"], reverse=True)
+        groups.setdefault(r["sector"], []).append(s)
+    sector_rows = []
+    for name, members in groups.items():
+        members.sort(key=lambda m: stocks[m]["pChange"], reverse=True)
+        chg = [stocks[m]["pChange"] for m in members]
+        path = []
+        for k in range(L):
+            vals = [stocks[m]["path"][k] for m in members if len(stocks[m]["path"]) > k]
+            path.append(round(sum(vals) / len(vals), 3) if vals else 0)
+        sector_rows.append({
+            "name": name,
+            "avg": round(sum(chg) / len(chg), 2),
+            "count": len(members),
+            "adv": sum(1 for c in chg if c > 0),
+            "dec": sum(1 for c in chg if c < 0),
+            "path": path,
+            "stocks": members,          # sorted best -> worst
+        })
+    sector_rows.sort(key=lambda x: x["avg"], reverse=True)
 
     return {
         "bull_count": sum(1 for r in stocks.values() if r["pChange"] > 0),

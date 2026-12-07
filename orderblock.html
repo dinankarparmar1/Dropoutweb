@@ -669,8 +669,14 @@ function openDetail(k){
   if (!D || !D.stocks[k]) return;
   CUR = k; $('q').value = ''; $('sugg').style.display = 'none'; hideTip();
   $('modal').classList.add('on'); drawDetail();
+  if (location.hash !== '#' + k) { try { history.replaceState(null, '', '#' + encodeURIComponent(k)); } catch(e) {} }
 }
-function closeDetail(){ $('modal').classList.remove('on'); CUR = null; }
+function closeDetail(){
+  if (!CUR) return;
+  $('modal').classList.remove('on'); CUR = null;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
+}
+window.addEventListener('hashchange', function(){ var h = decodeURIComponent(location.hash.slice(1)).toUpperCase(); if (D && D.stocks[h]) openDetail(h); });
 $('m-x').onclick = closeDetail;
 $('modal').addEventListener('click', function(e){ if (e.target === this) closeDetail(); });
 function drawDetail(){

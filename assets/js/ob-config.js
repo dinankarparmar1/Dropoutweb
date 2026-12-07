@@ -10,7 +10,7 @@ window.OB_CONFIG = {
     appId: '1:739218204612:web:1bbecd732fae6bfba7e691'
   },
   // Google e-mails that can approve members and do the daily Kite login
-  adminEmails: [],
+  adminEmails: ['dinankarparmar12345@gmail.com'],
   // Kite Connect app api_key (public). Redirect URL in the Kite app must be
   // https://dropouttraders.in/kite-login.html
   kiteApiKey: ''

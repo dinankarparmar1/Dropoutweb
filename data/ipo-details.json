@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-07T15:03:53.382108Z",
+  "updated": "2026-12-07T23:48:26.755150Z",
   "sources": {
     "NSE": {
       "ok": true,
-      "ipos": 13
+      "ipos": 12
     },
     "BSE": {
       "ok": true,
-      "ipos": 12
+      "ipos": 10
     },
     "SEBI": {
       "ok": true,
@@ -18,142 +18,6 @@
     "2026-12-25"
   ],
   "ipos": [
-    {
-      "key": "ENCUBE-ETHICALS",
-      "symbol": "ENCUBE",
-      "bseCode": "ENCUBE ETHICALS LIMITED",
-      "name": "Encube Ethicals Limited",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": 625,
-      "priceHigh": 657,
-      "lotSize": 22,
-      "issueSizeCr": 2830.0,
-      "open": "2026-12-03",
-      "close": "2026-12-07",
-      "listing": "2026-12-10",
-      "subscriptionTimes": 81.84,
-      "exchanges": [
-        "NSE",
-        "BSE"
-      ],
-      "sources": [
-        "NSE",
-        "BSE"
-      ],
-      "rhpDate": "2026-11-28",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/encube-ethicals-limited-rhp_103861.html",
-      "subscription": {
-        "asOf": "2026-12-07T19:00:00+05:30",
-        "total": {
-          "times": 81.84,
-          "offered": 31747742,
-          "bid": 2598186558
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": 226.36,
-            "offered": 9030401,
-            "bid": 2044129868
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": 63.06,
-            "offered": 6772800,
-            "bid": 427059688
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": 73.84,
-            "offered": 4515200,
-            "bid": 333403884
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": 41.48,
-            "offered": 2257600,
-            "bid": 93655804
-          },
-          {
-            "key": "retail",
-            "label": "Retail",
-            "times": 7.98,
-            "offered": 15803200,
-            "bid": 126159748
-          },
-          {
-            "key": "employee",
-            "label": "Employee",
-            "times": 5.92,
-            "offered": 141341,
-            "bid": 837254
-          }
-        ],
-        "history": [
-          {
-            "date": "2026-12-03",
-            "total": 0.73,
-            "qib": 0.22,
-            "nii": 1.78,
-            "bnii": 1.71,
-            "snii": 1.93,
-            "retail": 0.56,
-            "employee": 0.64
-          },
-          {
-            "date": "2026-12-04",
-            "total": 2.23,
-            "qib": 1.4,
-            "nii": 5.4,
-            "bnii": 5.32,
-            "snii": 5.56,
-            "retail": 1.34,
-            "employee": 1.41
-          },
-          {
-            "date": "2026-12-07",
-            "total": 81.84,
-            "qib": 226.36,
-            "nii": 63.06,
-            "bnii": 73.84,
-            "snii": 41.48,
-            "retail": 7.98,
-            "employee": 5.92
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Open"
-    },
-    {
-      "key": "VISHWAS REFOILS & CONSUMER LIMITED",
-      "symbol": null,
-      "bseCode": "VISHWAS REFOILS & CONSUMER LIMITED",
-      "name": "Vishwas Refoils & Consumer Limited",
-      "type": "SME",
-      "series": "SME",
-      "priceLow": 85,
-      "priceHigh": 90,
-      "lotSize": null,
-      "issueSizeCr": null,
-      "open": "2026-12-03",
-      "close": "2026-12-07",
-      "listing": "2026-12-10",
-      "subscriptionTimes": null,
-      "exchanges": [
-        "BSE"
-      ],
-      "sources": [
-        "BSE"
-      ],
-      "listingEstimated": true,
-      "status": "Open"
-    },
     {
       "key": "INTEGRIS-MEDTECH",
       "symbol": "INTEGRIS",
@@ -782,7 +646,7 @@
       "open": "2026-12-08",
       "close": "2026-12-10",
       "listing": "2026-12-15",
-      "subscriptionTimes": null,
+      "subscriptionTimes": 0.0,
       "exchanges": [
         "NSE",
         "BSE"
@@ -793,8 +657,23 @@
       ],
       "rhpDate": "2026-12-01",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/mehta-hitech-industries-limited-rhp_82713.html",
+      "subscription": {
+        "asOf": null,
+        "total": {
+          "times": 0.0,
+          "offered": null,
+          "bid": 0
+        },
+        "categories": [],
+        "history": [
+          {
+            "date": "2026-12-08",
+            "total": 0.0
+          }
+        ]
+      },
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
       "key": "MILEGEARS",
@@ -810,7 +689,7 @@
       "open": "2026-12-08",
       "close": "2026-12-10",
       "listing": "2026-12-15",
-      "subscriptionTimes": null,
+      "subscriptionTimes": 0.0,
       "exchanges": [
         "NSE",
         "BSE"
@@ -819,8 +698,23 @@
         "NSE",
         "BSE"
       ],
+      "subscription": {
+        "asOf": null,
+        "total": {
+          "times": 0.0,
+          "offered": null,
+          "bid": 0
+        },
+        "categories": [],
+        "history": [
+          {
+            "date": "2026-12-08",
+            "total": 0.0
+          }
+        ]
+      },
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
       "key": "MOTHER AGRI FOOD LIMITED",
@@ -844,7 +738,7 @@
         "BSE"
       ],
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
       "key": "ACOL",
@@ -969,219 +863,6 @@
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oravel-stays-limited-rhp_106105.html",
       "rhpOnly": true,
       "status": "Upcoming"
-    },
-    {
-      "key": "AJPACK",
-      "symbol": "AJPACK",
-      "bseCode": null,
-      "name": "A J Packaging Limited",
-      "type": "SME",
-      "series": "SME",
-      "priceLow": 175,
-      "priceHigh": 180,
-      "lotSize": 800,
-      "issueSizeCr": null,
-      "open": "2026-12-01",
-      "close": "2026-12-03",
-      "listing": "2026-12-08",
-      "subscriptionTimes": null,
-      "exchanges": [
-        "NSE"
-      ],
-      "sources": [
-        "NSE"
-      ],
-      "subscriptionOfferedMissing": true,
-      "subscription": {
-        "asOf": "2026-12-03T18:57:00+05:30",
-        "total": {
-          "times": null,
-          "offered": null,
-          "bid": 29517600
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": null,
-            "offered": null,
-            "bid": 11980800
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": null,
-            "offered": null,
-            "bid": 17536800
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": null,
-            "offered": null,
-            "bid": 13536800
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": null,
-            "offered": null,
-            "bid": 4000000
-          }
-        ],
-        "offeredMissing": true,
-        "history": [
-          {
-            "date": "2026-12-01",
-            "total": null,
-            "qib": null,
-            "nii": null,
-            "bnii": null,
-            "snii": null,
-            "bids": {
-              "qib": 6598400,
-              "nii": 862400,
-              "bnii": 655200,
-              "snii": 207200,
-              "total": 7460800
-            }
-          },
-          {
-            "date": "2026-12-02",
-            "total": null,
-            "qib": null,
-            "nii": null,
-            "bnii": null,
-            "snii": null,
-            "bids": {
-              "qib": 6598400,
-              "nii": 2702400,
-              "bnii": 1960000,
-              "snii": 742400,
-              "total": 9300800
-            }
-          },
-          {
-            "date": "2026-12-03",
-            "total": null,
-            "qib": null,
-            "nii": null,
-            "bnii": null,
-            "snii": null,
-            "bids": {
-              "qib": 11980800,
-              "nii": 17536800,
-              "bnii": 13536800,
-              "snii": 4000000,
-              "total": 29517600
-            }
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Closed"
-    },
-    {
-      "key": "MATANGI-RUBBER",
-      "symbol": "MATANGI",
-      "bseCode": "MATANGI RUBBER LIMITED",
-      "name": "Matangi Rubber Limited",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": 163,
-      "priceHigh": 172,
-      "lotSize": 87,
-      "issueSizeCr": null,
-      "open": "2026-12-01",
-      "close": "2026-12-03",
-      "listing": "2026-12-08",
-      "subscriptionTimes": 218.26,
-      "exchanges": [
-        "NSE",
-        "BSE"
-      ],
-      "sources": [
-        "NSE",
-        "BSE"
-      ],
-      "rhpDate": "2026-11-20",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/matangi-rubber-limited-rhp_105931.html",
-      "subscription": {
-        "asOf": "2026-12-03T18:57:00+05:30",
-        "total": {
-          "times": 218.26,
-          "offered": 5093891,
-          "bid": 1111784571
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": 166.19,
-            "offered": 1455395,
-            "bid": 241869396
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": 527.15,
-            "offered": 1091550,
-            "bid": 575413389
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": 597.39,
-            "offered": 727700,
-            "bid": 434717163
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": 386.69,
-            "offered": 363850,
-            "bid": 140696226
-          },
-          {
-            "key": "retail",
-            "label": "Retail",
-            "times": 115.63,
-            "offered": 2546946,
-            "bid": 294501786
-          }
-        ],
-        "history": [
-          {
-            "date": "2026-12-01",
-            "total": 9.62,
-            "qib": 10.52,
-            "nii": 11.39,
-            "bnii": 10.07,
-            "snii": 14.04,
-            "retail": 8.35
-          },
-          {
-            "date": "2026-12-02",
-            "total": 31.21,
-            "qib": 10.61,
-            "nii": 60.32,
-            "bnii": 57.58,
-            "snii": 65.8,
-            "retail": 30.51
-          },
-          {
-            "date": "2026-12-03",
-            "total": 218.26,
-            "qib": 166.19,
-            "nii": 527.15,
-            "bnii": 597.39,
-            "snii": 386.69,
-            "retail": 115.63
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Closed"
     },
     {
       "key": "MONOMARK-ENGINEERING-INDIA",
@@ -1396,6 +1077,355 @@
       },
       "listingEstimated": true,
       "status": "Closed"
+    },
+    {
+      "key": "ENCUBE-ETHICALS",
+      "symbol": "ENCUBE",
+      "bseCode": "ENCUBE ETHICALS LIMITED",
+      "name": "Encube Ethicals Limited",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": 625,
+      "priceHigh": 657,
+      "lotSize": 22,
+      "issueSizeCr": 2830.0,
+      "open": "2026-12-03",
+      "close": "2026-12-07",
+      "listing": "2026-12-10",
+      "subscriptionTimes": 81.84,
+      "exchanges": [
+        "NSE",
+        "BSE"
+      ],
+      "sources": [
+        "NSE",
+        "BSE"
+      ],
+      "rhpDate": "2026-11-28",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/encube-ethicals-limited-rhp_103861.html",
+      "subscription": {
+        "asOf": "2026-12-07T19:00:00+05:30",
+        "total": {
+          "times": 81.84,
+          "offered": 31747742,
+          "bid": 2598186558
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 226.36,
+            "offered": 9030401,
+            "bid": 2044129868
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 63.06,
+            "offered": 6772800,
+            "bid": 427059688
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 73.84,
+            "offered": 4515200,
+            "bid": 333403884
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 41.48,
+            "offered": 2257600,
+            "bid": 93655804
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 7.98,
+            "offered": 15803200,
+            "bid": 126159748
+          },
+          {
+            "key": "employee",
+            "label": "Employee",
+            "times": 5.92,
+            "offered": 141341,
+            "bid": 837254
+          }
+        ],
+        "history": [
+          {
+            "date": "2026-12-03",
+            "total": 0.73,
+            "qib": 0.22,
+            "nii": 1.78,
+            "bnii": 1.71,
+            "snii": 1.93,
+            "retail": 0.56,
+            "employee": 0.64
+          },
+          {
+            "date": "2026-12-04",
+            "total": 2.23,
+            "qib": 1.4,
+            "nii": 5.4,
+            "bnii": 5.32,
+            "snii": 5.56,
+            "retail": 1.34,
+            "employee": 1.41
+          },
+          {
+            "date": "2026-12-07",
+            "total": 81.84,
+            "qib": 226.36,
+            "nii": 63.06,
+            "bnii": 73.84,
+            "snii": 41.48,
+            "retail": 7.98,
+            "employee": 5.92
+          }
+        ]
+      },
+      "listingEstimated": true,
+      "status": "Closed"
+    },
+    {
+      "key": "VISHWAS REFOILS & CONSUMER LIMITED",
+      "symbol": null,
+      "bseCode": "VISHWAS REFOILS & CONSUMER LIMITED",
+      "name": "Vishwas Refoils & Consumer Limited",
+      "type": "SME",
+      "series": "SME",
+      "priceLow": 85,
+      "priceHigh": 90,
+      "lotSize": null,
+      "issueSizeCr": null,
+      "open": "2026-12-03",
+      "close": "2026-12-07",
+      "listing": "2026-12-10",
+      "subscriptionTimes": null,
+      "exchanges": [
+        "BSE"
+      ],
+      "sources": [
+        "BSE"
+      ],
+      "listingEstimated": true,
+      "status": "Closed"
+    },
+    {
+      "key": "AJPACK",
+      "symbol": "AJPACK",
+      "bseCode": null,
+      "name": "A J Packaging Limited",
+      "type": "SME",
+      "series": "SME",
+      "priceLow": 175,
+      "priceHigh": 180,
+      "lotSize": 800,
+      "issueSizeCr": null,
+      "open": "2026-12-01",
+      "close": "2026-12-03",
+      "listing": "2026-12-08",
+      "subscriptionTimes": null,
+      "exchanges": [
+        "NSE"
+      ],
+      "sources": [
+        "NSE"
+      ],
+      "subscriptionOfferedMissing": true,
+      "subscription": {
+        "asOf": "2026-12-03T18:57:00+05:30",
+        "total": {
+          "times": null,
+          "offered": null,
+          "bid": 29517600
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": null,
+            "offered": null,
+            "bid": 11980800
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": null,
+            "offered": null,
+            "bid": 17536800
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": null,
+            "offered": null,
+            "bid": 13536800
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": null,
+            "offered": null,
+            "bid": 4000000
+          }
+        ],
+        "offeredMissing": true,
+        "history": [
+          {
+            "date": "2026-12-01",
+            "total": null,
+            "qib": null,
+            "nii": null,
+            "bnii": null,
+            "snii": null,
+            "bids": {
+              "qib": 6598400,
+              "nii": 862400,
+              "bnii": 655200,
+              "snii": 207200,
+              "total": 7460800
+            }
+          },
+          {
+            "date": "2026-12-02",
+            "total": null,
+            "qib": null,
+            "nii": null,
+            "bnii": null,
+            "snii": null,
+            "bids": {
+              "qib": 6598400,
+              "nii": 2702400,
+              "bnii": 1960000,
+              "snii": 742400,
+              "total": 9300800
+            }
+          },
+          {
+            "date": "2026-12-03",
+            "total": null,
+            "qib": null,
+            "nii": null,
+            "bnii": null,
+            "snii": null,
+            "bids": {
+              "qib": 11980800,
+              "nii": 17536800,
+              "bnii": 13536800,
+              "snii": 4000000,
+              "total": 29517600
+            }
+          }
+        ]
+      },
+      "listingEstimated": true,
+      "status": "Listed"
+    },
+    {
+      "key": "MATANGI-RUBBER",
+      "symbol": "MATANGI",
+      "bseCode": "MATANGI RUBBER LIMITED",
+      "name": "Matangi Rubber Limited",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": 163,
+      "priceHigh": 172,
+      "lotSize": 87,
+      "issueSizeCr": null,
+      "open": "2026-12-01",
+      "close": "2026-12-03",
+      "listing": "2026-12-08",
+      "subscriptionTimes": 218.26,
+      "exchanges": [
+        "NSE",
+        "BSE"
+      ],
+      "sources": [
+        "NSE",
+        "BSE"
+      ],
+      "rhpDate": "2026-11-20",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/matangi-rubber-limited-rhp_105931.html",
+      "subscription": {
+        "asOf": "2026-12-03T18:57:00+05:30",
+        "total": {
+          "times": 218.26,
+          "offered": 5093891,
+          "bid": 1111784571
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 166.19,
+            "offered": 1455395,
+            "bid": 241869396
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 527.15,
+            "offered": 1091550,
+            "bid": 575413389
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 597.39,
+            "offered": 727700,
+            "bid": 434717163
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 386.69,
+            "offered": 363850,
+            "bid": 140696226
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 115.63,
+            "offered": 2546946,
+            "bid": 294501786
+          }
+        ],
+        "history": [
+          {
+            "date": "2026-12-01",
+            "total": 9.62,
+            "qib": 10.52,
+            "nii": 11.39,
+            "bnii": 10.07,
+            "snii": 14.04,
+            "retail": 8.35
+          },
+          {
+            "date": "2026-12-02",
+            "total": 31.21,
+            "qib": 10.61,
+            "nii": 60.32,
+            "bnii": 57.58,
+            "snii": 65.8,
+            "retail": 30.51
+          },
+          {
+            "date": "2026-12-03",
+            "total": 218.26,
+            "qib": 166.19,
+            "nii": 527.15,
+            "bnii": 597.39,
+            "snii": 386.69,
+            "retail": 115.63
+          }
+        ]
+      },
+      "listingEstimated": true,
+      "status": "Listed"
     }
   ],
   "retired": [

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#07070a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<title>Order Block Terminal — F&amp;O Liquidity Board, Order Blocks &amp; Market X-Ray | Dropout Traders</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/icons/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+<meta name="description" content="Order blocks, support/resistance and liquidity levels for every NSE F&amp;O stock, a ranked Liquidity Board and a Market X-Ray — a market analytics tool from Dropout Traders.">
+<link rel="canonical" href="https://dropouttraders.in/orderblock.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Order Block Terminal — Dropout Traders">
+<meta property="og:description" content="Order blocks, liquidity and a ranked F&amp;O board — market analytics, not advice.">
+<meta property="og:url" content="https://dropouttraders.in/orderblock.html">
+<meta property="og:image" content="https://dropouttraders.in/assets/img/og-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --bg:#07070a; --bg-alt:#0c0c11; --bg-raise:#111116;
+  --panel:rgba(255,255,255,0.035); --panel-strong:rgba(255,255,255,0.06);
+  --panel-border:rgba(212,175,55,0.22); --panel-border-strong:rgba(212,175,55,0.45);
+  --gold:#d4af37; --gold-bright:#f3d576; --gold-deep:#8a6d1f;
+  --white:#f6f4ee; --muted:#a8a49b; --muted-dim:#6f6c66;
+  --green:#4a9a76; --green-bright:#5fbf93; --red:#b1594a; --red-bright:#d9705e;
+  --radius:14px; --radius-lg:22px; --ease:cubic-bezier(.16,.84,.44,1); --maxw:1180px;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--white);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+button,input{font-family:inherit;}
+button{cursor:pointer;}
+h1,h2,h3,h4{font-family:'Playfair Display',serif;margin:0;font-weight:600;letter-spacing:-0.01em;}
+p{margin:0;}
+.mono{font-family:'Space Mono',monospace;}
+.container{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 32px;}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:0.28em;text-transform:uppercase;color:var(--gold);}
+.eyebrow::before{content:'';width:22px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));}
+.glass{background:var(--panel);border:1px solid var(--panel-border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:var(--radius);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 28px;font-size:14px;font-weight:600;letter-spacing:0.03em;border-radius:100px;border:1px solid transparent;transition:transform .4s var(--ease);white-space:nowrap;}
+.btn-gold{background:linear-gradient(135deg,var(--gold-bright),var(--gold) 55%,var(--gold-deep));color:#1a1305;box-shadow:0 8px 30px -6px rgba(212,175,55,0.55);}
+.btn-gold:hover{transform:translateY(-3px);}
+.btn-outline-gold{background:transparent;border-color:var(--panel-border-strong);color:var(--gold-bright);}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none;}
+
+/* NAV (same as rest of site) */
+#navbar{position:sticky;top:0;z-index:500;padding:16px 0;background:rgba(7,7,10,0.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--panel-border);}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;position:relative;}
+.logo{display:flex;align-items:center;gap:11px;}
+.logo-mark{width:34px;height:34px;border-radius:50%;border:1px solid var(--panel-border-strong);overflow:hidden;background:#0e0d0c;flex-shrink:0;}
+.logo-mark img{width:100%;height:100%;object-fit:cover;}
+.logo-text{font-family:'Playfair Display',serif;font-size:15.5px;letter-spacing:0.06em;}
+.logo-text b{color:var(--gold);font-weight:700;}
+.nav-links{display:flex;align-items:center;gap:28px;}
+.nav-links a{font-size:13px;letter-spacing:0.03em;color:var(--muted);}
+.nav-links a:hover,.nav-links a.current{color:var(--gold-bright);}
+.mnav{display:none;}
+.mnav summary{list-style:none;cursor:pointer;color:var(--white);font-size:13px;border:1px solid var(--panel-border-strong);border-radius:100px;padding:9px 18px;}
+.mnav summary::-webkit-details-marker{display:none;}
+.mnav-panel{display:flex;flex-direction:column;gap:2px;position:absolute;right:20px;top:60px;background:var(--bg-raise);border:1px solid var(--panel-border-strong);border-radius:var(--radius);padding:12px;z-index:600;min-width:170px;}
+.mnav-panel a{padding:10px 14px;font-size:14px;color:var(--muted);border-radius:8px;}
+.mnav-panel a.current{color:var(--gold-bright);}
+@media (max-width:760px){ .nav-links{display:none;} .mnav{display:block;} .container{padding:0 18px;} }
+
+/* HERO */
+.hero{padding:46px 0 22px;}
+.hero h1{font-size:clamp(30px,4.6vw,50px);line-height:1.08;margin-top:14px;}
+.hero h1 .accent{color:var(--gold);font-style:italic;}
+.hero p{margin-top:14px;color:var(--muted);font-size:15px;line-height:1.7;max-width:620px;}
+.status-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center;}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:100px;font-family:'Space Mono',monospace;font-size:11.5px;letter-spacing:.06em;border:1px solid var(--panel-border);color:var(--muted);background:var(--panel);}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted-dim);}
+.pill.live .dot{background:var(--green-bright);box-shadow:0 0 0 4px rgba(95,191,147,.18);}
+.pill.closed .dot{background:var(--gold);}
+.pill.sample{border-color:rgba(217,112,94,.5);color:var(--red-bright);}
+
+/* TABS */
+.tabs{display:flex;gap:6px;padding:5px;border-radius:100px;width:max-content;max-width:100%;overflow-x:auto;margin:10px 0 22px;background:var(--panel);border:1px solid var(--panel-border);}
+.tab{background:transparent;border:0;color:var(--muted);padding:10px 18px;border-radius:100px;font-size:13.5px;font-weight:500;white-space:nowrap;}
+.tab.active{background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a1305;font-weight:600;}
+.view{display:none;}
+.view.active{display:block;}
+
+/* SUMMARY STRIP */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+.stat{padding:16px 18px;}
+.stat .k{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-dim);}
+.stat .v{font-size:24px;font-weight:600;margin-top:6px;}
+.up{color:var(--green-bright);} .down{color:var(--red-bright);}
+@media (max-width:760px){ .stats{grid-template-columns:repeat(2,1fr);} }
+
+/* BOARD */
+.board{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:900px){ .board{grid-template-columns:1fr;} }
+.board-col{padding:18px;}
+.board-col h3{font-size:19px;display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.board-col h3 .tag{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.12em;padding:4px 9px;border-radius:100px;}
+.tag.bull{background:rgba(95,191,147,.12);color:var(--green-bright);}
+.tag.bear{background:rgba(217,112,94,.12);color:var(--red-bright);}
+.row{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:11px 8px;border-top:1px solid rgba(255,255,255,.05);cursor:pointer;border-radius:10px;}
+.row:hover{background:var(--panel-strong);}
+.row .rk{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted-dim);}
+.row .sym{font-weight:600;font-size:14.5px;}
+.row .sec{font-size:11.5px;color:var(--muted-dim);margin-top:2px;}
+.row .right{text-align:right;}
+.row .px{font-family:'Space Mono',monospace;font-size:13px;}
+.row .chg{font-size:12px;margin-top:2px;}
+.bar{height:4px;border-radius:4px;background:rgba(255,255,255,.06);margin-top:7px;overflow:hidden;grid-column:2 / 4;}
+.bar i{display:block;height:100%;border-radius:4px;}
+.empty{color:var(--muted-dim);font-size:13px;padding:14px 8px;}
+
+/* CHART */
+.chart-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.search{display:flex;gap:8px;align-items:center;}
+.search input{background:var(--bg-raise);border:1px solid var(--panel-border-strong);color:var(--white);border-radius:100px;padding:11px 18px;font-size:14px;width:220px;text-transform:uppercase;}
+.search input:focus{outline:none;border-color:var(--gold);}
+.chart-title .s{font-family:'Playfair Display',serif;font-size:26px;}
+.chart-title .m{font-family:'Space Mono',monospace;font-size:13px;color:var(--muted);margin-left:10px;}
+.chart-wrap{padding:10px;position:relative;}
+canvas{display:block;width:100%;}
+#ob-canvas{height:430px;}
+@media (max-width:600px){ #ob-canvas{height:340px;} .search input{width:160px;} }
+.legend{display:flex;flex-wrap:wrap;gap:16px;padding:10px 8px 2px;font-size:12px;color:var(--muted);}
+.legend span::before{content:'';display:inline-block;width:12px;height:8px;margin-right:6px;vertical-align:middle;border-radius:2px;}
+.lg-bull::before{background:rgba(95,191,147,.35);border:1px solid var(--green-bright);}
+.lg-bear::before{background:rgba(217,112,94,.35);border:1px solid var(--red-bright);}
+.lg-sr::before{background:var(--gold);height:2px !important;}
+.lg-liq::before{border-top:2px dashed #7ea7d8;height:0 !important;}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px;}
+@media (max-width:760px){ .levels{grid-template-columns:repeat(2,1fr);} }
+.ob-list{margin-top:14px;padding:16px 18px;}
+.ob-list h4{font-size:16px;margin-bottom:8px;}
+.ob-item{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-top:1px solid rgba(255,255,255,.05);color:var(--muted);}
+.ob-item b{color:var(--white);font-weight:500;}
+
+/* XRAY */
+.xray-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;}
+@media (max-width:900px){ .xray-grid{grid-template-columns:1fr;} }
+#xray-canvas{height:420px;cursor:crosshair;}
+.xr-tip{position:absolute;pointer-events:none;background:var(--bg-raise);border:1px solid var(--panel-border-strong);border-radius:10px;padding:8px 12px;font-size:12.5px;display:none;white-space:nowrap;z-index:5;}
+.sector{padding:9px 0;border-top:1px solid rgba(255,255,255,.05);}
+.sector .top{display:flex;justify-content:space-between;font-size:13px;}
+.sector .top span:first-child{color:var(--muted);}
+.sbar{position:relative;height:6px;background:rgba(255,255,255,.05);border-radius:6px;margin-top:6px;}
+.sbar i{position:absolute;top:0;height:100%;border-radius:6px;}
+.sbar::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted-dim);}
+
+/* LOCK + PLAN */
+.locked .gated{filter:blur(7px);pointer-events:none;user-select:none;}
+.lock{display:none;position:relative;}
+.locked .lock{display:block;}
+.lock-card{position:absolute;left:50%;top:120px;transform:translateX(-50%);z-index:20;width:min(440px,92%);padding:30px 26px;text-align:center;background:var(--bg-raise);border:1px solid var(--panel-border-strong);border-radius:var(--radius-lg);box-shadow:0 30px 80px -20px rgba(0,0,0,.8);}
+.lock-card h3{font-size:24px;margin-bottom:10px;}
+.lock-card p{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:20px;}
+.plan{margin:40px 0 10px;padding:28px;display:grid;grid-template-columns:1.2fr 1fr;gap:26px;align-items:center;}
+@media (max-width:760px){ .plan{grid-template-columns:1fr;} }
+.plan h3{font-size:26px;}
+.plan ul{margin:14px 0 0;padding:0;list-style:none;color:var(--muted);font-size:14px;line-height:2;}
+.plan ul li::before{content:'◆';color:var(--gold);font-size:9px;margin-right:10px;vertical-align:middle;}
+.price{font-family:'Playfair Display',serif;font-size:42px;color:var(--gold-bright);}
+.price small{font-family:'Inter',sans-serif;font-size:14px;color:var(--muted);}
+.plan .note{font-size:12px;color:var(--muted-dim);margin-top:10px;line-height:1.6;}
+
+/* FOOTER */
+footer{padding:44px 0 26px;border-top:1px solid var(--panel-border);margin-top:40px;}
+.disclaimer-box{padding:20px;border-radius:var(--radius);background:rgba(255,255,255,0.02);border:1px solid var(--panel-border);}
+.disclaimer-box p{font-size:11.5px;color:var(--muted-dim);line-height:1.75;}
+.disclaimer-box p+p{margin-top:8px;}
+.footer-bottom{margin-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted-dim);}
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="container nav-inner">
+    <a href="index.html#home" class="logo">
+      <span class="logo-mark"><img src="/assets/img/logo-mark.webp" alt="" width="128" height="128" decoding="async"></span>
+      <span class="logo-text">DROPOUT <b>TRADERS</b></span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html#home">Home</a>
+      <a href="courses.html">Courses</a>
+      <a href="market-intelligence.html">Market Intelligence</a>
+      <a href="orderblock.html" class="current">Order Block</a>
+      <a href="index.html#contact">Contact Us</a>
+      <a href="auth.html" id="nav-auth">Login</a>
+    </div>
+    <details class="mnav">
+      <summary>Menu</summary>
+      <div class="mnav-panel">
+        <a href="index.html#home">Home</a>
+        <a href="courses.html">Courses</a>
+        <a href="market-intelligence.html">Market Intelligence</a>
+        <a href="orderblock.html" class="current">Order Block</a>
+        <a href="index.html#contact">Contact Us</a>
+        <a href="auth.html" id="mnav-auth">Login</a>
+      </div>
+    </details>
+  </div>
+</nav>
+
+<main class="container" id="app">
+  <section class="hero">
+    <span class="eyebrow">Pro Terminal</span>
+    <h1>Order Block <span class="accent">Terminal</span></h1>
+    <p>Every F&amp;O stock scanned for order blocks, support, resistance and liquidity pools — ranked into a live board so you see the strongest setups first. Choppy stocks score zero.</p>
+    <div class="status-row">
+      <span class="pill" id="mkt-pill"><span class="dot"></span><span id="mkt-text">Loading…</span></span>
+      <span class="pill" id="upd-pill">—</span>
+      <span class="pill sample" id="sample-pill" style="display:none">SAMPLE DATA</span>
+    </div>
+  </section>
+
+  <div class="lock"><div class="lock-card">
+    <h3>Login to open the terminal</h3>
+    <p>The Order Block Terminal is for Dropout Traders members. Log in or create a free account to continue.</p>
+    <a class="btn btn-gold" id="lock-login" href="auth.html">Login / Sign up</a>
+  </div></div>
+
+  <div class="gated">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-view="board">Liquidity Board</button>
+      <button class="tab" data-view="chart">Order Block Chart</button>
+      <button class="tab" data-view="xray">Market X-Ray</button>
+    </div>
+
+    <!-- LIQUIDITY BOARD -->
+    <section class="view active" id="view-board">
+      <div class="stats">
+        <div class="glass stat"><div class="k">Stocks scanned</div><div class="v" id="s-total">—</div></div>
+        <div class="glass stat"><div class="k">Advancing</div><div class="v up" id="s-bull">—</div></div>
+        <div class="glass stat"><div class="k">Declining</div><div class="v down" id="s-bear">—</div></div>
+        <div class="glass stat"><div class="k">Choppy (score 0)</div><div class="v" id="s-chop">—</div></div>
+      </div>
+      <div class="board">
+        <div class="glass board-col"><h3>Bullish <span class="tag bull">TOP 10</span></h3><div id="board-bull"></div></div>
+        <div class="glass board-col"><h3>Bearish <span class="tag bear">TOP 10</span></h3><div id="board-bear"></div></div>
+      </div>
+    </section>
+
+    <!-- ORDER BLOCK CHART -->
+    <section class="view" id="view-chart">
+      <div class="chart-head">
+        <div class="chart-title"><span class="s" id="c-sym">—</span><span class="m" id="c-meta"></span></div>
+        <form class="search" id="c-form" autocomplete="off">
+          <input list="sym-list" id="c-input" placeholder="Search stock" aria-label="Search stock">
+          <datalist id="sym-list"></datalist>
+          <button class="btn btn-outline-gold" style="padding:11px 18px">Go</button>
+        </form>
+      </div>
+      <div class="glass chart-wrap">
+        <canvas id="ob-canvas"></canvas>
+        <div class="legend"><span class="lg-bull">Bullish OB</span><span class="lg-bear">Bearish OB</span><span class="lg-sr">Support / Resistance</span><span class="lg-liq">Liquidity pool</span></div>
+      </div>
+      <div class="levels">
+        <div class="glass stat"><div class="k">Support</div><div class="v" id="c-sup">—</div></div>
+        <div class="glass stat"><div class="k">Resistance</div><div class="v" id="c-res">—</div></div>
+        <div class="glass stat"><div class="k">Score</div><div class="v" id="c-score">—</div></div>
+        <div class="glass stat"><div class="k">OI change</div><div class="v" id="c-oi">—</div></div>
+      </div>
+      <div class="glass ob-list"><h4>Order blocks &amp; liquidity</h4><div id="c-obs"></div></div>
+    </section>
+
+    <!-- MARKET X-RAY -->
+    <section class="view" id="view-xray">
+      <div class="xray-grid">
+        <div class="glass chart-wrap">
+          <canvas id="xray-canvas"></canvas>
+          <div class="xr-tip" id="xr-tip"></div>
+          <div class="legend"><span>Each dot = one F&amp;O stock · left/right = % change · up = setup score · tap a dot to open its chart</span></div>
+        </div>
+        <div class="glass board-col">
+          <h3>Sectors <span class="tag bull" id="x-lead">—</span></h3>
+          <div id="x-sectors"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAN -->
+    <section class="glass plan">
+      <div>
+        <span class="eyebrow">Membership</span>
+        <h3 style="margin-top:10px">Order Block Pro</h3>
+        <ul>
+          <li>Order block, S/R &amp; liquidity charts for all F&amp;O stocks</li>
+          <li>Liquidity Board — top 20 setups, refreshed through the day</li>
+          <li>Market X-Ray with sector strength</li>
+          <li>Live classes &amp; community access</li>
+        </ul>
+      </div>
+      <div>
+        <div class="price" id="plan-price">₹—<small> / year</small></div>
+        <button class="btn btn-gold" id="plan-btn" disabled style="margin-top:14px">Payments coming soon</button>
+        <p class="note">No auto-renewal. Analytics software only — no tips, calls or recommendations.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="disclaimer-box">
+      <p><b style="color:var(--muted);">Disclaimer:</b> The Order Block Terminal is a market analytics tool. Levels, zones, scores and rankings are generated mechanically by software from price, volume and open-interest data and are the same for every user. Nothing here is investment advice or a recommendation to buy or sell any security. Dropout Traders and Dinankar Dev Parmar are not registered with SEBI as an Investment Adviser or Research Analyst.</p>
+      <p>Trading in equity derivatives carries a high risk of loss. SEBI's study (January 2023) found that about 9 out of 10 individual F&amp;O traders made net losses. Data may be delayed or contain errors. When the page shows a SAMPLE DATA badge, every number on it is synthetic and only demonstrates the layout.</p>
+    </div>
+    <div class="footer-bottom"><p>&copy; <span id="year"></span> Dropout Traders. All rights reserved.</p><p>Order Block Terminal</p></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+// ------------------------------------------------------------- config
+var CONFIG = {
+  requireLogin: true,          // set false to make the page public
+  priceText: '₹—',             // fill in when the plan price is decided
+  checkoutUrl: null            // set when payments are wired up
+};
+var DATA_URL = 'data/orderblock.json';
+var REFRESH_MS = 60 * 1000;
+
+document.getElementById('year').textContent = new Date().getFullYear();
+document.getElementById('plan-price').innerHTML = CONFIG.priceText + '<small> / year</small>';
+if (CONFIG.checkoutUrl) {
+  var pb = document.getElementById('plan-btn');
+  pb.disabled = false; pb.textContent = 'Get Pro';
+  pb.onclick = function(){ location.href = CONFIG.checkoutUrl; };
+}
+
+// ------------------------------------------------------------- auth gate
+var loggedIn = false;
+try { loggedIn = !!localStorage.getItem('dt_auth_token'); } catch(e) {}
+['nav-auth','mnav-auth'].forEach(function(id){
+  var a = document.getElementById(id);
+  if (loggedIn) { a.textContent = 'Dashboard'; a.href = 'dashboard.html'; }
+});
+document.getElementById('lock-login').href = 'auth.html?redirect=' + encodeURIComponent('orderblock.html');
+if (CONFIG.requireLogin && !loggedIn) document.getElementById('app').classList.add('locked');
+
+// ------------------------------------------------------------- helpers
+var DATA = null, CUR = null;
+function $(id){ return document.getElementById(id); }
+function fmt(n){ return n == null ? '—' : Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2, minimumFractionDigits: 2}); }
+function pct(n){ return n == null ? '—' : (n > 0 ? '+' : '') + n.toFixed(2) + '%'; }
+function cls(n){ return n > 0 ? 'up' : n < 0 ? 'down' : ''; }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+function marketStatus(){
+  var now = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000); // IST
+  var d = now.getDay(), m = now.getHours() * 60 + now.getMinutes();
+  var open = d >= 1 && d <= 5 && m >= 555 && m <= 930;
+  return open;
+}
+
+function setupCanvas(c){
+  var dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {ctx: ctx, w: r.width, h: r.height};
+}
+
+// ------------------------------------------------------------- tabs
+var tabs = document.querySelectorAll('.tab');
+function show(view){
+  tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.view === view); });
+  document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('active', v.id === 'view-' + view); });
+  if (view === 'chart') drawChart();
+  if (view === 'xray') drawXray();
+}
+tabs.forEach(function(t){ t.onclick = function(){ show(t.dataset.view); }; });
+
+// ------------------------------------------------------------- board
+function renderBoard(){
+  var d = DATA, n = Object.keys(d.stocks).length;
+  $('s-total').textContent = n; $('s-bull').textContent = d.bull_count;
+  $('s-bear').textContent = d.bear_count; $('s-chop').textContent = d.choppy_count;
+  function col(list, el, color){
+    if (!list.length) { el.innerHTML = '<div class="empty">No qualifying setups right now.</div>'; return; }
+    el.innerHTML = list.map(function(sym, i){
+      var s = d.stocks[sym];
+      return '<div class="row" data-sym="' + esc(sym) + '">' +
+        '<span class="rk">' + (i + 1) + '</span>' +
+        '<div><div class="sym">' + esc(sym) + '</div><div class="sec">' + esc(s.sector) +
+          (s.oi_change_pct != null ? ' · OI ' + pct(s.oi_change_pct) : '') + '</div></div>' +
+        '<div class="right"><div class="px">' + fmt(s.price) + '</div><div class="chg ' + cls(s.pChange) + '">' + pct(s.pChange) + '</div></div>' +
+        '<div class="bar"><i style="width:' + Math.min(s.score, 100) + '%;background:' + color + '"></i></div>' +
+      '</div>';
+    }).join('');
+  }
+  col(d.board.bullish, $('board-bull'), css('--green-bright'));
+  col(d.board.bearish, $('board-bear'), css('--red-bright'));
+  document.querySelectorAll('.row').forEach(function(r){ r.onclick = function(){ openChart(r.dataset.sym); }; });
+}
+
+// ------------------------------------------------------------- chart
+function openChart(sym){
+  if (!DATA.stocks[sym]) return;
+  CUR = sym; $('c-input').value = ''; show('chart');
+  try { history.replaceState(null, '', '#' + sym); } catch(e) {}
+}
+$('c-form').onsubmit = function(e){
+  e.preventDefault();
+  var v = $('c-input').value.trim().toUpperCase();
+  if (DATA && DATA.stocks[v]) openChart(v);
+};
+
+function drawChart(){
+  if (!DATA) return;
+  if (!CUR || !DATA.stocks[CUR]) CUR = DATA.board.bullish[0] || Object.keys(DATA.stocks)[0];
+  var s = DATA.stocks[CUR], cs = s.candles;
+  $('c-sym').textContent = CUR;
+  $('c-meta').innerHTML = fmt(s.price) + ' <span class="' + cls(s.pChange) + '">' + pct(s.pChange) + '</span> · ' + esc(s.sector) + ' · 15m';
+  $('c-sup').textContent = fmt(s.support); $('c-res').textContent = fmt(s.resistance);
+  $('c-score').innerHTML = s.choppy ? '<span style="color:var(--muted)">0 · choppy</span>' : '<span class="' + (s.direction > 0 ? 'up' : 'down') + '">' + s.score.toFixed(0) + '</span>';
+  $('c-oi').innerHTML = s.oi_change_pct == null ? '—' : '<span class="' + cls(s.oi_change_pct) + '">' + pct(s.oi_change_pct) + '</span>';
+
+  var items = s.order_blocks.map(function(o){
+    return '<div class="ob-item"><span>' + (o.type === 'bull' ? 'Bullish' : 'Bearish') + ' OB' + (o.mitigated ? ' (mitigated)' : '') + '</span><b>' + fmt(o.bottom) + ' – ' + fmt(o.top) + '</b></div>';
+  }).concat(s.liquidity.map(function(l){
+    return '<div class="ob-item"><span>' + (l.type === 'buy_side' ? 'Buy-side liquidity (equal highs)' : 'Sell-side liquidity (equal lows)') + '</span><b>' + fmt(l.price) + '</b></div>';
+  }));
+  $('c-obs').innerHTML = items.join('') || '<div class="empty">No order blocks in range.</div>';
+
+  var g = setupCanvas($('ob-canvas')), ctx = g.ctx, W = g.w, H = g.h;
+  var padR = 64, padT = 12, padB = 22, cw = W - padR, ch = H - padT - padB;
+  var lo = Infinity, hi = -Infinity;
+  cs.forEach(function(c){ lo = Math.min(lo, c[3]); hi = Math.max(hi, c[2]); });
+  [s.support, s.resistance].forEach(function(v){ if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+  s.order_blocks.forEach(function(o){ if (!o.mitigated) { lo = Math.min(lo, o.bottom); hi = Math.max(hi, o.top); } });
+  var pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  function y(p){ return padT + (hi - p) / (hi - lo) * ch; }
+  var step = cw / cs.length, bw = Math.max(2, step * 0.62);
+  var t0 = cs[0][0];
+  function xOfTime(t){
+    for (var i = 0; i < cs.length; i++) if (cs[i][0] >= t) return i * step;
+    return 0;
+  }
+  ctx.clearRect(0, 0, W, H);
+  // grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1; ctx.fillStyle = css('--muted-dim'); ctx.font = '10.5px Space Mono, monospace';
+  for (var k = 0; k <= 4; k++) {
+    var p = lo + (hi - lo) * k / 4, yy = y(p);
+    ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(cw, yy); ctx.stroke();
+    ctx.fillText(p.toFixed(p > 1000 ? 0 : 1), cw + 6, yy + 3);
+  }
+  // order blocks
+  s.order_blocks.forEach(function(o){
+    var bull = o.type === 'bull', x0 = o.time < t0 ? 0 : xOfTime(o.time);
+    ctx.fillStyle = bull ? 'rgba(95,191,147,0.16)' : 'rgba(217,112,94,0.16)';
+    ctx.strokeStyle = bull ? css('--green-bright') : css('--red-bright');
+    ctx.setLineDash(o.mitigated ? [3, 4] : []);
+    ctx.globalAlpha = o.mitigated ? 0.5 : 1;
+    ctx.fillRect(x0, y(o.top), cw - x0, y(o.bottom) - y(o.top));
+    ctx.strokeRect(x0, y(o.top), cw - x0, y(o.bottom) - y(o.top));
+    ctx.globalAlpha = 1; ctx.setLineDash([]);
+  });
+  // liquidity
+  ctx.strokeStyle = '#7ea7d8'; ctx.setLineDash([6, 5]);
+  s.liquidity.forEach(function(l){ if (l.price > lo && l.price < hi) { ctx.beginPath(); ctx.moveTo(0, y(l.price)); ctx.lineTo(cw, y(l.price)); ctx.stroke(); } });
+  ctx.setLineDash([]);
+  // S/R
+  ctx.strokeStyle = css('--gold'); ctx.lineWidth = 1.4;
+  [['S', s.support], ['R', s.resistance]].forEach(function(a){
+    if (a[1] == null) return;
+    ctx.beginPath(); ctx.moveTo(0, y(a[1])); ctx.lineTo(cw, y(a[1])); ctx.stroke();
+    ctx.fillStyle = css('--gold'); ctx.fillText(a[0] + ' ' + fmt(a[1]), 6, y(a[1]) - 4);
+  });
+  // candles
+  ctx.lineWidth = 1;
+  cs.forEach(function(c, i){
+    var up = c[4] >= c[1], x = i * step + step / 2;
+    ctx.strokeStyle = ctx.fillStyle = up ? css('--green-bright') : css('--red-bright');
+    ctx.beginPath(); ctx.moveTo(x, y(c[2])); ctx.lineTo(x, y(c[3])); ctx.stroke();
+    var top = y(Math.max(c[1], c[4])), bh = Math.max(1, Math.abs(y(c[1]) - y(c[4])));
+    ctx.fillRect(x - bw / 2, top, bw, bh);
+  });
+  // last price tag
+  var last = cs[cs.length - 1][4], ly = y(last);
+  ctx.fillStyle = css('--gold-bright'); ctx.fillRect(cw + 2, ly - 9, padR - 4, 18);
+  ctx.fillStyle = '#1a1305'; ctx.font = 'bold 10.5px Space Mono, monospace'; ctx.fillText(fmt(last), cw + 6, ly + 4);
+  // time labels
+  ctx.fillStyle = css('--muted-dim'); ctx.font = '10px Space Mono, monospace';
+  var nLbl = Math.max(2, Math.floor(cw / 120));
+  for (var j = 0; j < cs.length; j += Math.ceil(cs.length / nLbl)) {
+    var dt = new Date(cs[j][0] * 1000);
+    var lbl = dt.toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false});
+    ctx.fillText(lbl, j * step, H - 6);
+  }
+}
+
+// ------------------------------------------------------------- x-ray
+var DOTS = [];
+function drawXray(){
+  if (!DATA) return;
+  var g = setupCanvas($('xray-canvas')), ctx = g.ctx, W = g.w, H = g.h, pad = 30;
+  var list = Object.keys(DATA.stocks).map(function(k){ return [k, DATA.stocks[k]]; });
+  var mx = Math.max(2, Math.max.apply(null, list.map(function(x){ return Math.abs(x[1].pChange); })));
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.beginPath(); ctx.moveTo(W / 2, 8); ctx.lineTo(W / 2, H - pad); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad, H - pad); ctx.lineTo(W - 8, H - pad); ctx.stroke();
+  ctx.fillStyle = css('--muted-dim'); ctx.font = '10.5px Space Mono, monospace';
+  ctx.fillText('-' + mx.toFixed(1) + '%', pad, H - 10); ctx.fillText('0%', W / 2 - 8, H - 10);
+  ctx.fillText('+' + mx.toFixed(1) + '%', W - 52, H - 10);
+  ctx.save(); ctx.translate(12, H / 2 + 20); ctx.rotate(-Math.PI / 2); ctx.fillText('SCORE →', 0, 0); ctx.restore();
+  DOTS = [];
+  list.forEach(function(x){
+    var s = x[1];
+    var px = W / 2 + (s.pChange / mx) * (W / 2 - pad - 4);
+    var py = (H - pad - 8) - (s.score / 100) * (H - pad - 24);
+    var col = s.choppy ? 'rgba(168,164,155,0.45)' : s.pChange >= 0 ? css('--green-bright') : css('--red-bright');
+    var r = s.choppy ? 3 : 4 + s.score / 25;
+    ctx.globalAlpha = s.choppy ? 1 : 0.85; ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+    DOTS.push({x: px, y: py, r: r + 4, sym: x[0], s: s});
+  });
+  ctx.globalAlpha = 1;
+  var b = DATA.board.bullish.slice(0, 3).concat(DATA.board.bearish.slice(0, 3));
+  ctx.font = '10.5px Inter, sans-serif'; ctx.fillStyle = css('--white');
+  DOTS.forEach(function(d){ if (b.indexOf(d.sym) > -1 && d.s.score > 0) ctx.fillText(d.sym, d.x + d.r - 2, d.y - 4); });
+
+  var secs = DATA.sectors, smax = Math.max.apply(null, secs.map(function(s){ return Math.abs(s.avg); })) || 1;
+  $('x-lead').textContent = secs.length ? 'LEAD: ' + secs[0].name.toUpperCase() : '—';
+  $('x-sectors').innerHTML = secs.map(function(s){
+    var w = Math.abs(s.avg) / smax * 50, left = s.avg >= 0 ? 50 : 50 - w;
+    return '<div class="sector"><div class="top"><span>' + esc(s.name) + ' <span style="color:var(--muted-dim)">(' + s.count + ')</span></span><span class="' + cls(s.avg) + '">' + pct(s.avg) + '</span></div>' +
+      '<div class="sbar"><i style="left:' + left + '%;width:' + w + '%;background:' + (s.avg >= 0 ? css('--green-bright') : css('--red-bright')) + '"></i></div></div>';
+  }).join('');
+}
+function hit(e){
+  var r = $('xray-canvas').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = null;
+  DOTS.forEach(function(d){ var dd = Math.hypot(d.x - x, d.y - y); if (dd < d.r && (!best || dd < best.dd)) best = {d: d, dd: dd}; });
+  return best && best.d;
+}
+$('xray-canvas').addEventListener('mousemove', function(e){
+  var d = hit(e), tip = $('xr-tip');
+  if (!d) { tip.style.display = 'none'; return; }
+  tip.style.display = 'block'; tip.style.left = (d.x + 16) + 'px'; tip.style.top = (d.y + 4) + 'px';
+  tip.innerHTML = '<b>' + esc(d.sym) + '</b> ' + fmt(d.s.price) + ' <span class="' + cls(d.s.pChange) + '">' + pct(d.s.pChange) + '</span> · score ' + (d.s.choppy ? '0' : d.s.score.toFixed(0));
+});
+$('xray-canvas').addEventListener('mouseleave', function(){ $('xr-tip').style.display = 'none'; });
+$('xray-canvas').addEventListener('click', function(e){ var d = hit(e); if (d) openChart(d.sym); });
+
+// ------------------------------------------------------------- load
+function load(){
+  fetch(DATA_URL + '?t=' + Date.now()).then(function(r){ if (!r.ok) throw 0; return r.json(); })
+  .then(function(d){
+    DATA = d;
+    var open = marketStatus();
+    $('mkt-pill').className = 'pill ' + (open ? 'live' : 'closed');
+    $('mkt-text').textContent = open ? 'Market open' : 'Market closed · last session';
+    $('upd-pill').textContent = 'Updated ' + new Date(d.updated).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'});
+    $('sample-pill').style.display = d.is_sample ? '' : 'none';
+    $('sym-list').innerHTML = Object.keys(d.stocks).sort().map(function(s){ return '<option value="' + esc(s) + '">'; }).join('');
+    renderBoard();
+    var h = decodeURIComponent((location.hash || '').slice(1)).toUpperCase();
+    if (h && d.stocks[h] && !CUR) { CUR = h; show('chart'); }
+    var active = document.querySelector('.tab.active').dataset.view;
+    if (active === 'chart') drawChart(); if (active === 'xray') drawXray();
+  })
+  .catch(function(){ $('mkt-text').textContent = 'Data not available yet'; });
+}
+load();
+setInterval(function(){ if (marketStatus() && !document.hidden) load(); }, REFRESH_MS);
+var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){
+  var v = document.querySelector('.tab.active').dataset.view; if (v === 'chart') drawChart(); if (v === 'xray') drawXray();
+}, 150); });
+})();
+</script>
+</body>
+</html>

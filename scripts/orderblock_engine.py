@@ -1,0 +1,436 @@
+#!/usr/bin/env python3
+"""
+Order Block engine for dropouttraders.in/orderblock.html
+
+Reads intraday candles for every NSE F&O stock, finds:
+  * order blocks   (last opposite candle before an impulsive move)
+  * support / resistance (nearest unbroken swing low / high)
+  * liquidity pools (clusters of equal highs / lows)
+then scores each stock on momentum, OI build-up, volume and order-block
+reaction, zeroes out choppy stocks, and writes data/orderblock.json.
+
+Data sources
+------------
+  --source kite    Zerodha Kite Connect REST API (no kiteconnect package needed)
+                   needs env KITE_API_KEY and KITE_ACCESS_TOKEN.
+                   The access token expires every day (Kite rule), so a fresh
+                   login is needed each morning.
+  --source sample  Deterministic synthetic candles. Output is flagged
+                   "is_sample": true and the page shows a SAMPLE badge.
+
+IMPORTANT: Kite Connect market data is licensed for the API holder's own
+use. Showing it to the public / paying users is redistribution and needs a
+licensed data vendor. Use kite for personal testing only.
+
+Usage
+-----
+  python3 scripts/orderblock_engine.py --source sample
+  KITE_API_KEY=... KITE_ACCESS_TOKEN=... python3 scripts/orderblock_engine.py --source kite
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import math
+import os
+import random
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_FILE = ROOT / "data" / "orderblock.json"
+IST = timezone(timedelta(hours=5, minutes=30))
+
+# ---------------------------------------------------------------- tunables
+INTERVAL = "15minute"     # candle size used for detection
+LOOKBACK_DAYS = 10        # history pulled per stock
+CANDLES_OUT = 60          # candles shipped to the page per stock
+ATR_LEN = 14
+IMPULSE_BARS = 3          # bars after the OB candle that must show displacement
+IMPULSE_ATR = 1.5         # displacement must exceed this many ATRs
+PIVOT_LEN = 3             # bars each side for a swing high/low
+EQUAL_TOL = 0.0015        # 0.15% = "equal" highs/lows for liquidity pools
+CHOP_LEN = 20
+CHOP_ER = 0.20            # efficiency ratio below this = choppy -> score 0
+BOARD_SIZE = 10           # per side (10 bull + 10 bear = top 20)
+
+# Sector map for common F&O names; anything missing shows as "Others".
+SECTORS = {
+    "Banks": "HDFCBANK ICICIBANK SBIN KOTAKBANK AXISBANK INDUSINDBK BANKBARODA PNB CANBK FEDERALBNK IDFCFIRSTB AUBANK BANDHANBNK RBLBANK UNIONBANK INDIANB YESBANK",
+    "Financials": "BAJFINANCE BAJAJFINSV SHRIRAMFIN CHOLAFIN MUTHOOTFIN MANAPPURAM LICHSGFIN PFC RECLTD HDFCLIFE SBILIFE ICICIPRULI ICICIGI HDFCAMC SBICARD PEL LTF JIOFIN BSE CDSL MCX ANGELONE",
+    "IT": "TCS INFY HCLTECH WIPRO TECHM LTIM MPHASIS PERSISTENT COFORGE OFSS KPITTECH TATAELXSI",
+    "Auto": "MARUTI TATAMOTORS M&M BAJAJ-AUTO EICHERMOT HEROMOTOCO TVSMOTOR ASHOKLEY BHARATFORG MOTHERSON BOSCHLTD EXIDEIND TIINDIA SONACOMS",
+    "Pharma": "SUNPHARMA DRREDDY CIPLA DIVISLAB LUPIN AUROPHARMA ZYDUSLIFE ALKEM TORNTPHARM BIOCON GLENMARK APOLLOHOSP MAXHEALTH LAURUSLABS",
+    "FMCG": "HINDUNILVR ITC NESTLEIND BRITANNIA DABUR MARICO GODREJCP COLPAL TATACONSUM UNITDSPR VBL",
+    "Metals": "TATASTEEL JSWSTEEL HINDALCO VEDL SAIL NMDC JINDALSTEL NATIONALUM HINDZINC COALINDIA",
+    "Energy": "RELIANCE ONGC BPCL IOC HINDPETRO GAIL PETRONET OIL NTPC POWERGRID TATAPOWER ADANIGREEN ADANIENSOL NHPC JSWENERGY IREDA",
+    "Infra & Capital Goods": "LT ADANIENT ADANIPORTS SIEMENS ABB BHEL BEL HAL CGPOWER CUMMINSIND POLYCAB KEI GMRAIRPORT IRCTC RVNL",
+    "Cement": "ULTRACEMCO GRASIM SHREECEM AMBUJACEM ACC DALBHARAT",
+    "Telecom & Media": "BHARTIARTL IDEA INDUSTOWER",
+    "Consumer": "TITAN ASIANPAINT PIDILITIND TRENT DMART HAVELLS VOLTAS DIXON KALYANKJIL ZOMATO ETERNAL NYKAA PAYTM",
+    "Realty": "DLF GODREJPROP OBEROIRLTY PRESTIGE LODHA",
+}
+SECTOR_OF = {s: sec for sec, names in SECTORS.items() for s in names.split()}
+
+
+# ============================================================ indicators
+def ema(values, n):
+    k = 2 / (n + 1)
+    out, prev = [], None
+    for v in values:
+        prev = v if prev is None else v * k + prev * (1 - k)
+        out.append(prev)
+    return out
+
+
+def atr(candles, n=ATR_LEN):
+    trs = []
+    for i, c in enumerate(candles):
+        _, o, h, l, cl, _v = c[:6]
+        pc = candles[i - 1][4] if i else cl
+        trs.append(max(h - l, abs(h - pc), abs(l - pc)))
+    out, prev = [], None
+    for i, tr in enumerate(trs):
+        prev = tr if prev is None else (prev * (n - 1) + tr) / n
+        out.append(prev)
+    return out
+
+
+def efficiency_ratio(closes, n=CHOP_LEN):
+    """Kaufman ER: 1 = straight-line trend, 0 = pure chop."""
+    if len(closes) <= n:
+        return 0.0
+    seg = closes[-n - 1:]
+    net = abs(seg[-1] - seg[0])
+    path = sum(abs(seg[i] - seg[i - 1]) for i in range(1, len(seg)))
+    return net / path if path else 0.0
+
+
+# ============================================================ structure
+def find_order_blocks(candles, atrs):
+    """Return list of dicts {type, top, bottom, time, index, mitigated}."""
+    obs = []
+    n = len(candles)
+    for i in range(1, n - IMPULSE_BARS):
+        t, o, h, l, c, _ = candles[i][:6]
+        a = atrs[i] or 1e-9
+        fut = candles[i + 1:i + 1 + IMPULSE_BARS]
+        hi_after = max(x[2] for x in fut)
+        lo_after = min(x[3] for x in fut)
+        # bullish OB: bearish candle followed by an up-move that clears its high
+        if c < o and fut[-1][4] - c > IMPULSE_ATR * a and hi_after > h:
+            obs.append({"type": "bull", "top": h, "bottom": l, "time": t, "index": i})
+        # bearish OB: bullish candle followed by a down-move below its low
+        elif c > o and c - fut[-1][4] > IMPULSE_ATR * a and lo_after < l:
+            obs.append({"type": "bear", "top": h, "bottom": l, "time": t, "index": i})
+
+    # mitigation: a later CLOSE through the far side of the zone invalidates it
+    for ob in obs:
+        later = candles[ob["index"] + IMPULSE_BARS + 1:]
+        if ob["type"] == "bull":
+            ob["mitigated"] = any(x[4] < ob["bottom"] for x in later)
+        else:
+            ob["mitigated"] = any(x[4] > ob["top"] for x in later)
+    return obs
+
+
+def pivots(candles, k=PIVOT_LEN):
+    highs, lows = [], []
+    for i in range(k, len(candles) - k):
+        h, l = candles[i][2], candles[i][3]
+        win = candles[i - k:i + k + 1]
+        if h == max(x[2] for x in win):
+            highs.append((i, h))
+        if l == min(x[3] for x in win):
+            lows.append((i, l))
+    return highs, lows
+
+
+def support_resistance(price, highs, lows):
+    sup = max((p for _, p in lows if p < price), default=None)
+    res = min((p for _, p in highs if p > price), default=None)
+    return sup, res
+
+
+def liquidity_pools(price, highs, lows, tol=EQUAL_TOL):
+    """Equal highs above price = buy-side liquidity, equal lows below = sell-side."""
+    pools = []
+
+    def clusters(points):
+        pts = sorted(p for _, p in points)
+        out, cur = [], []
+        for p in pts:
+            if cur and abs(p - cur[0]) / cur[0] > tol:
+                if len(cur) >= 2:
+                    out.append(sum(cur) / len(cur))
+                cur = []
+            cur.append(p)
+        if len(cur) >= 2:
+            out.append(sum(cur) / len(cur))
+        return out
+
+    for lvl in clusters(highs):
+        if lvl > price:
+            pools.append({"type": "buy_side", "price": round(lvl, 2)})
+    for lvl in clusters(lows):
+        if lvl < price:
+            pools.append({"type": "sell_side", "price": round(lvl, 2)})
+    return pools
+
+
+# ============================================================ scoring
+def score_stock(candles, prev_close, oi_change_pct=None):
+    closes = [c[4] for c in candles]
+    price = closes[-1]
+    atrs = atr(candles)
+    obs = find_order_blocks(candles, atrs)
+    live_obs = [o for o in obs if not o["mitigated"]]
+    highs, lows = pivots(candles)
+    sup, res = support_resistance(price, highs, lows)
+    pools = liquidity_pools(price, highs, lows)
+    er = efficiency_ratio(closes)
+    pchg = (price - prev_close) / prev_close * 100 if prev_close else 0.0
+
+    e9, e21 = ema(closes, 9)[-1], ema(closes, 21)[-1]
+    vols = [c[5] for c in candles[-21:-1]] or [1]
+    vol_ratio = candles[-1][5] / (sum(vols) / len(vols) or 1)
+
+    choppy = er < CHOP_ER
+    direction = 0
+    score = 0.0
+    if not choppy:
+        # momentum (0-35)
+        mom = min(abs(pchg) / 3.0, 1.0) * 35
+        # trend alignment (0-20)
+        trend_up, trend_dn = e9 > e21 and price > e9, e9 < e21 and price < e9
+        trend = 20 if (trend_up or trend_dn) else 0
+        direction = 1 if pchg > 0 else -1 if pchg < 0 else 0
+        if trend_up and direction < 0 or trend_dn and direction > 0:
+            trend = 0
+        # OI build-up (0-20): long build-up (price up + OI up) / short build-up
+        oi_pts = 0
+        if oi_change_pct is not None and oi_change_pct > 0:
+            oi_pts = min(oi_change_pct / 10.0, 1.0) * 20
+        # volume (0-10)
+        vol_pts = min(max(vol_ratio - 1, 0) / 2.0, 1.0) * 10
+        # order-block reaction (0-15): price sitting on/just off a live OB in trade direction
+        a = atrs[-1] or 1e-9
+        ob_pts = 0
+        for ob in live_obs:
+            if direction > 0 and ob["type"] == "bull" and ob["bottom"] <= price <= ob["top"] + 1.5 * a:
+                ob_pts = 15
+            if direction < 0 and ob["type"] == "bear" and ob["bottom"] - 1.5 * a <= price <= ob["top"]:
+                ob_pts = 15
+        score = round((mom + trend + oi_pts + vol_pts + ob_pts) * min(er / 0.5, 1.0), 1)
+
+    return {
+        "price": round(price, 2),
+        "pChange": round(pchg, 2),
+        "score": score,
+        "direction": direction,
+        "choppy": choppy,
+        "er": round(er, 3),
+        "vol_ratio": round(vol_ratio, 2),
+        "oi_change_pct": None if oi_change_pct is None else round(oi_change_pct, 2),
+        "support": None if sup is None else round(sup, 2),
+        "resistance": None if res is None else round(res, 2),
+        "liquidity": pools[-4:],
+        "order_blocks": [
+            {k: (round(v, 2) if isinstance(v, float) else v) for k, v in ob.items() if k != "index"}
+            for ob in (live_obs[-3:] + [o for o in obs if o["mitigated"]][-2:])
+        ],
+    }
+
+
+# ============================================================ data sources
+def sample_universe():
+    names = [s for names in SECTORS.values() for s in names.split()]
+    return sorted(set(names))
+
+
+def sample_candles(symbol, n=LOOKBACK_DAYS * 25):
+    rnd = random.Random(symbol)
+    price = rnd.uniform(150, 4500)
+    drift = rnd.uniform(-0.0012, 0.0012)
+    vol = rnd.uniform(0.002, 0.007)
+    start = datetime.now(IST).replace(hour=9, minute=15, second=0, microsecond=0) - timedelta(days=LOOKBACK_DAYS)
+    out = []
+    t = start
+    while t.weekday() >= 5:
+        t += timedelta(days=1)
+    for i in range(n):
+        o = price
+        c = o * (1 + drift + rnd.gauss(0, vol))
+        h = max(o, c) * (1 + abs(rnd.gauss(0, vol / 2)))
+        l = min(o, c) * (1 - abs(rnd.gauss(0, vol / 2)))
+        v = int(rnd.uniform(5e4, 3e5) * (1 + abs(c - o) / o * 80))
+        out.append([t.isoformat(), round(o, 2), round(h, 2), round(l, 2), round(c, 2), v])
+        price = c
+        t += timedelta(minutes=15)
+        if t.hour * 60 + t.minute > 15 * 60 + 15:  # last bar starts 15:15
+            t = (t + timedelta(days=1)).replace(hour=9, minute=15)
+            while t.weekday() >= 5:
+                t += timedelta(days=1)
+    prev_close = out[-26][4]
+    oi = rnd.uniform(-8, 15)
+    return out, prev_close, oi
+
+
+class Kite:
+    BASE = "https://api.kite.trade"
+
+    def __init__(self, api_key, access_token):
+        import requests  # only needed for the live source
+        self.s = requests.Session()
+        self.s.headers.update({
+            "X-Kite-Version": "3",
+            "Authorization": f"token {api_key}:{access_token}",
+        })
+
+    def _get(self, path, **params):
+        for attempt in range(3):
+            r = self.s.get(self.BASE + path, params=params, timeout=20)
+            if r.status_code == 429:
+                time.sleep(1 + attempt)
+                continue
+            r.raise_for_status()
+            return r
+        r.raise_for_status()
+
+    def fno_universe(self):
+        """Nearest-month stock futures -> {underlying: {nse_token, fut_token}}."""
+        nfo = list(csv.DictReader(io.StringIO(self._get("/instruments/NFO").text)))
+        nse = list(csv.DictReader(io.StringIO(self._get("/instruments/NSE").text)))
+        nse_tok = {r["tradingsymbol"]: r["instrument_token"] for r in nse if r["segment"] == "NSE"}
+        futs = {}
+        for r in nfo:
+            if r["instrument_type"] != "FUT" or r["segment"] != "NFO-FUT":
+                continue
+            und = r["name"]
+            if und not in nse_tok:   # skips index futures (NIFTY, BANKNIFTY...)
+                continue
+            if und not in futs or r["expiry"] < futs[und]["expiry"]:
+                futs[und] = {"expiry": r["expiry"], "fut_token": r["instrument_token"],
+                             "fut_symbol": r["tradingsymbol"]}
+        return {u: {"nse_token": nse_tok[u], **f} for u, f in futs.items()}
+
+    def quotes(self, keys):
+        out = {}
+        for i in range(0, len(keys), 450):
+            data = self._get("/quote", i=keys[i:i + 450]).json()["data"]
+            out.update(data)
+        return out
+
+    def candles(self, token):
+        to = datetime.now(IST)
+        frm = to - timedelta(days=LOOKBACK_DAYS)
+        r = self._get(f"/instruments/historical/{token}/{INTERVAL}",
+                      **{"from": frm.strftime("%Y-%m-%d %H:%M:%S"),
+                         "to": to.strftime("%Y-%m-%d %H:%M:%S")})
+        time.sleep(0.35)  # historical API allows ~3 req/s
+        return [[c[0], c[1], c[2], c[3], c[4], c[5]] for c in r.json()["data"]["candles"]]
+
+
+def load_kite(debug):
+    key, tok = os.environ.get("KITE_API_KEY"), os.environ.get("KITE_ACCESS_TOKEN")
+    if not key or not tok:
+        sys.exit("KITE_API_KEY and KITE_ACCESS_TOKEN must be set for --source kite")
+    k = Kite(key, tok)
+    uni = k.fno_universe()
+    if debug:
+        print(f"F&O stocks: {len(uni)}")
+    q = k.quotes([f"NSE:{u}" for u in uni] + [f"NFO:{v['fut_symbol']}" for v in uni.values()])
+    for sym, info in uni.items():
+        eq = q.get(f"NSE:{sym}", {})
+        fut = q.get(f"NFO:{info['fut_symbol']}", {})
+        prev_close = (eq.get("ohlc") or {}).get("close")
+        oi, oi_lo = fut.get("oi"), fut.get("oi_day_low")
+        # Kite has no "previous day OI" field on /quote; day-low OI is a usable
+        # proxy for "OI added today".
+        oi_chg = ((oi - oi_lo) / oi_lo * 100) if oi and oi_lo else None
+        try:
+            c = k.candles(info["nse_token"])
+        except Exception as e:  # one bad symbol shouldn't kill the run
+            if debug:
+                print(f"skip {sym}: {e}")
+            continue
+        if len(c) > 40 and prev_close:
+            if eq.get("last_price"):
+                c[-1][4] = eq["last_price"]
+            yield sym, c, prev_close, oi_chg
+
+
+def load_sample(debug):
+    for sym in sample_universe():
+        c, pc, oi = sample_candles(sym)
+        yield sym, c, pc, oi
+
+
+# ============================================================ main
+def _ts(t):
+    if isinstance(t, (int, float)):
+        return int(t)
+    return int(datetime.fromisoformat(str(t).replace("Z", "+00:00")).timestamp())
+
+
+def build(rows):
+    stocks = {}
+    for sym, candles, prev_close, oi_chg in rows:
+        r = score_stock(candles, prev_close, oi_chg)
+        r["sector"] = SECTOR_OF.get(sym, "Others")
+        # compact: [unix_seconds, o, h, l, c, v]
+        r["candles"] = [[_ts(c[0]), round(c[1], 2), round(c[2], 2), round(c[3], 2), round(c[4], 2), int(c[5])]
+                        for c in candles[-CANDLES_OUT:]]
+        for ob in r["order_blocks"]:
+            ob["time"] = _ts(ob["time"])
+        stocks[sym] = r
+
+    ranked = sorted(stocks.items(), key=lambda kv: kv[1]["score"], reverse=True)
+    bull = [s for s, r in ranked if r["direction"] > 0 and r["score"] > 0][:BOARD_SIZE]
+    bear = [s for s, r in ranked if r["direction"] < 0 and r["score"] > 0][:BOARD_SIZE]
+
+    sectors = {}
+    for s, r in stocks.items():
+        sectors.setdefault(r["sector"], []).append(r["pChange"])
+    sector_rows = sorted(
+        ({"name": k, "avg": round(sum(v) / len(v), 2), "count": len(v)} for k, v in sectors.items()),
+        key=lambda x: x["avg"], reverse=True)
+
+    return {
+        "bull_count": sum(1 for r in stocks.values() if r["pChange"] > 0),
+        "bear_count": sum(1 for r in stocks.values() if r["pChange"] < 0),
+        "choppy_count": sum(1 for r in stocks.values() if r["choppy"]),
+        "board": {"bullish": bull, "bearish": bear},
+        "sectors": sector_rows,
+        "stocks": stocks,
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--source", choices=["kite", "sample"], default="sample")
+    ap.add_argument("--out", default=str(OUT_FILE))
+    ap.add_argument("--debug", action="store_true")
+    a = ap.parse_args()
+
+    rows = load_kite(a.debug) if a.source == "kite" else load_sample(a.debug)
+    payload = build(rows)
+    payload = {
+        "updated": datetime.now(timezone.utc).isoformat(),
+        "source": a.source,
+        "is_sample": a.source == "sample",
+        "interval": INTERVAL,
+        **payload,
+    }
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(json.dumps(payload, separators=(",", ":")))
+    print(f"wrote {a.out}: {len(payload['stocks'])} stocks, "
+          f"{len(payload['board']['bullish'])} bull / {len(payload['board']['bearish'])} bear on board")
+
+
+if __name__ == "__main__":
+    main()

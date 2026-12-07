@@ -167,3 +167,29 @@ def test_live_refresh_builds_new_candle_and_volume():
     assert c[-1][3] == 101.5 and c[-1][5] == 150
     sym, cs, pc, oi = next(feed.rows())
     assert pc == 99.0 and round(oi, 1) == 10.0
+
+
+def test_firebase_pack_roundtrip_drops_candles():
+    import base64, gzip, json
+    rows = list(ob.load_sample(False))[:5]
+    payload = ob.build(rows)
+    payload["updated"] = "x"
+    s = ob.FirebasePush.pack(payload)
+    back = json.loads(gzip.decompress(base64.b64decode(s)))
+    k = next(iter(back["stocks"]))
+    assert "candles" not in back["stocks"][k] and back["board"] == payload["board"]
+    assert len(s) < len(json.dumps(payload)) / 3
+
+
+def test_rules_only_family_reads_and_writer_writes(tmp_path, monkeypatch, capsys):
+    import importlib.util, json
+    spec = importlib.util.spec_from_file_location("run_kite", ob.ROOT / "scripts" / "run_kite.py")
+    rk = importlib.util.module_from_spec(spec); spec.loader.exec_module(rk)
+    env = tmp_path / ".env.kite"
+    env.write_text("FIREBASE_WRITER_EMAIL=me@gmail.com\nFAMILY_EMAILS=Papa@gmail.com, bhai@gmail.com\n")
+    monkeypatch.setattr(rk, "ENV", env)
+    rk.print_rules()
+    out = capsys.readouterr().out
+    rules = json.loads(out[out.index("{"):])["rules"]["ob"]
+    assert "papa@gmail.com" in rules[".read"] and "bhai@gmail.com" in rules[".read"] and "me@gmail.com" in rules[".read"]
+    assert "email_verified" in rules[".read"] and rules[".write"] == "auth != null && auth.token.email === 'me@gmail.com'"

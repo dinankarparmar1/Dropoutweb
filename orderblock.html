@@ -60,6 +60,10 @@ button,input{font-family:inherit;}
 .chip .d{width:6px;height:6px;border-radius:50%;background:var(--md);}
 .chip.live .d{background:var(--g);box-shadow:0 0 8px var(--g);}
 .chip.sample{color:var(--r);border-color:rgba(255,59,92,.4);}
+.chip.fam{cursor:pointer;color:var(--gold);border-color:rgba(212,175,55,.45);}
+.chip.fam.on{color:var(--g);border-color:rgba(57,255,122,.4);}
+.lockbox .alt{display:none;margin-top:12px;font-size:13px;color:var(--m);}
+.lockbox .alt button{background:transparent;border:1px solid rgba(212,175,55,.45);color:#f3d576;border-radius:100px;padding:10px 18px;font-weight:600;cursor:pointer;margin-top:8px;}
 
 /* STAGE */
 .stage{position:relative;display:flex;flex:1;min-height:640px;height:calc(100vh - 92px);}
@@ -228,6 +232,7 @@ body.v-sec #sectors{display:block;} body.v-sec .stage{display:none;}
         <span class="chip" id="mkt"><span class="d"></span><span id="mkt-t">LOADING</span></span>
         <span class="chip" id="upd">—</span>
         <span class="chip sample" id="smp" style="display:none">SAMPLE DATA</span>
+        <span class="chip fam" id="fam" style="display:none"></span>
       </div>
     </header>
 
@@ -274,12 +279,19 @@ body.v-sec #sectors{display:block;} body.v-sec .stage{display:none;}
   <h3>LOGIN TO OPEN THE TERMINAL</h3>
   <p>The Order Block Terminal is for Dropout Traders members. Log in or create a free account to continue.</p>
   <a class="btn" id="lock-a" href="auth.html">Login / Sign up</a>
+  <div class="alt" id="lock-fam">Family member?<br><button id="lock-fam-btn">Sign in with Google</button></div>
 </div></div>
 
 <script>
 (function(){
 'use strict';
-var CONFIG = { requireLogin: true };
+var CONFIG = {
+  requireLogin: true,
+  // Family-only live view. Paste the web-app config from Firebase console
+  // (Project settings > Your apps). These values are public by design;
+  // the database rules decide who can actually read the live data.
+  firebase: { apiKey: '', authDomain: '', databaseURL: '', projectId: '', appId: '' }
+};
 var LIVE_URL = 'data/orderblock.live.json', DATA_URL = 'data/orderblock.json', REFRESH_MS = 60000, SESSION_BARS = 25;
 
 var G = '#39ff7a', R = '#ff3b5c', B = '#3b82f6';
@@ -668,7 +680,7 @@ document.addEventListener('keydown', function(e){
 function openDetail(k){
   if (!D || !D.stocks[k]) return;
   CUR = k; $('q').value = ''; $('sugg').style.display = 'none'; hideTip();
-  $('modal').classList.add('on'); drawDetail();
+  $('modal').classList.add('on'); if (FB.live) fbCandles(k, true); drawDetail();
   if (location.hash !== '#' + k) { try { history.replaceState(null, '', '#' + encodeURIComponent(k)); } catch(e) {} }
 }
 function closeDetail(){
@@ -681,6 +693,12 @@ $('m-x').onclick = closeDetail;
 $('modal').addEventListener('click', function(e){ if (e.target === this) closeDetail(); });
 function drawDetail(){
   var s = D.stocks[CUR], cs = s.candles;
+  if (!cs || !cs.length) {
+    $('m-sym').innerHTML = esc(CUR) + '<small>' + f2(s.price) + ' · loading chart…</small>';
+    var gx = fit($('obc')); gx.x.clearRect(0, 0, gx.w, gx.h);
+    if (FB.live) fbCandles(CUR, true);
+    return;
+  }
   $('m-sym').innerHTML = esc(CUR) + '<small>' + f2(s.price) + ' <span class="' + (s.pChange >= 0 ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span> · ' + esc(s.sector) + ' · 15m</small>';
   $('m-s').textContent = f2(s.support); $('m-r').textContent = f2(s.resistance); $('m-v').textContent = f2(s.vwap);
   $('m-g').innerHTML = (s.choppy ? '0' : s.score.toFixed(0)) + ' · <span style="color:' + (s.gate === 'signal' ? G : '#8a948f') + ';font-size:11px">' + esc(s.gate) + '</span>';
@@ -738,22 +756,92 @@ function getData(){
   return fetch(LIVE_URL + '?t=' + Date.now()).then(function(r){ if (!r.ok) throw 0; return r.json(); })
     .catch(function(){ return fetch(DATA_URL + '?t=' + Date.now()).then(function(r){ if (!r.ok) throw 0; return r.json(); }); });
 }
-function load(){
-  getData().then(function(d){
+function applyData(d){
     D = d;
     var open = istOpen();
     var fresh = Date.now() - new Date(d.updated).getTime() < 120000;
     $('mkt').className = 'chip' + (open && fresh ? ' live' : '');
     $('mkt-t').textContent = !open ? 'MARKET CLOSED · LAST SESSION' : fresh ? 'LIVE · KITE' : 'MARKET OPEN · DATA DELAYED';
     if (d.is_sample) $('mkt-t').textContent = open ? 'MARKET OPEN · SAMPLE' : 'MARKET CLOSED · SAMPLE';
-    $('upd').textContent = 'UPDATED ' + new Date(d.updated).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'}).toUpperCase();
+    $('upd').textContent = 'UPDATED ' + new Date(d.updated).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: FB.live ? '2-digit' : undefined}).toUpperCase();
     $('smp').style.display = d.is_sample ? '' : 'none';
     $('q').placeholder = 'Search ' + Object.keys(d.stocks).length + ' stocks';
+    if (FB.live) attachCandles();
     renderAll();
     var h = decodeURIComponent((location.hash || '').slice(1)).toUpperCase();
     if (h && d.stocks[h] && !CUR) openDetail(h);
-  }).catch(function(){ $('mkt-t').textContent = 'DATA NOT AVAILABLE YET'; });
 }
+function load(){
+  if (FB.live) return;               // Firebase pushes updates itself
+  getData().then(applyData).catch(function(){ if (!D) $('mkt-t').textContent = 'DATA NOT AVAILABLE YET'; });
+}
+
+// ---------------------------------------------------------------- family live view (Firebase)
+var FB = {live: false, ref: null, user: null, candles: {}, ts: {}};
+function fbOn(){ return CONFIG.firebase && CONFIG.firebase.apiKey && CONFIG.firebase.databaseURL; }
+function loadScript(src){ return new Promise(function(ok, bad){ var t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = bad; document.head.appendChild(t); }); }
+function unpack(b64){
+  var bin = Uint8Array.from(atob(b64), function(c){ return c.charCodeAt(0); });
+  var stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).text().then(JSON.parse);
+}
+function famChip(text, on){ var c = $('fam'); c.style.display = 'inline-flex'; c.textContent = text; c.classList.toggle('on', !!on); }
+function famLogin(){ firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){ famChip('LOGIN FAILED · RETRY'); }); }
+function fbSubscribe(){
+  if (FB.ref || !FB.user || document.hidden) return;
+  FB.ref = firebase.database().ref('ob/summary');
+  FB.ref.on('value', function(snap){
+    var v = snap.val(); if (!v) return;
+    unpack(v).then(function(d){
+      FB.live = true; document.body.classList.remove('locked');
+      famChip('LIVE · ' + (FB.user.displayName || FB.user.email).split(' ')[0].toUpperCase() + ' ✕', true);
+      applyData(d);
+    });
+  }, function(err){
+    FB.ref = null; FB.live = false;
+    famChip('NO LIVE ACCESS · ' + FB.user.email + ' ✕');
+  });
+}
+function fbUnsubscribe(){ if (FB.ref) { FB.ref.off(); FB.ref = null; } }
+function fbCandles(k, redraw){
+  if (FB.ts[k] && Date.now() - FB.ts[k] < 60000) return;
+  FB.ts[k] = Date.now();
+  firebase.database().ref('ob/candles/' + k.replace(/\./g, '_')).once('value').then(function(snap){
+    var c = snap.val(); if (!c) return;
+    FB.candles[k] = c; attachCandles();
+    if (redraw && CUR === k) drawDetail();
+  }).catch(function(){});
+}
+function attachCandles(){
+  // keep cached candles on fresh summaries and patch the running candle with the live price
+  Object.keys(FB.candles).forEach(function(k){
+    var s = D.stocks[k]; if (!s) return;
+    var c = FB.candles[k], last = c[c.length - 1];
+    if (last && s.price) { last[4] = s.price; last[2] = Math.max(last[2], s.price); last[3] = Math.min(last[3], s.price); }
+    s.candles = c;
+  });
+  if (CUR && FB.live) fbCandles(CUR, true);
+}
+function fbInit(){
+  if (!fbOn()) return;
+  var v = '10.12.2', base = 'https://www.gstatic.com/firebasejs/' + v + '/';
+  loadScript(base + 'firebase-app-compat.js')
+    .then(function(){ return Promise.all([loadScript(base + 'firebase-auth-compat.js'), loadScript(base + 'firebase-database-compat.js')]); })
+    .then(function(){
+      firebase.initializeApp(CONFIG.firebase);
+      $('lock-fam').style.display = 'block';
+      $('lock-fam-btn').onclick = famLogin;
+      $('fam').onclick = function(){ if (FB.user) { fbUnsubscribe(); FB.live = false; firebase.auth().signOut(); } else famLogin(); };
+      famChip('FAMILY LIVE LOGIN');
+      firebase.auth().onAuthStateChanged(function(u){
+        FB.user = u;
+        if (u) { famChip('CONNECTING…'); fbSubscribe(); }
+        else { fbUnsubscribe(); FB.live = false; famChip('FAMILY LIVE LOGIN'); load(); }
+      });
+      document.addEventListener('visibilitychange', function(){ if (document.hidden) fbUnsubscribe(); else fbSubscribe(); });
+    }).catch(function(){ /* SDK blocked - page keeps working with the normal data */ });
+}
+fbInit();
 load();
 (function tick(){
   var ms = D && D.source === 'kite' ? 20000 : REFRESH_MS;

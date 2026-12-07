@@ -623,24 +623,109 @@ def write_payload(rows, source, out):
     return payload
 
 
+class FirebasePush:
+    """
+    Pushes the live board to Firebase Realtime Database so the private,
+    family-only page on the website can show it.
+      /ob/summary   gzip+base64 JSON of the board WITHOUT candles (~50 KB, every update)
+      /ob/candles   {SYMBOL: [[t,o,h,l,c,v], ...]} (every CANDLE_PUSH_S seconds)
+    The laptop signs in as a "writer" e-mail/password user; database rules
+    (see scripts/run_kite.py --rules) let only that user write and only the
+    family e-mails read.
+    """
+    CANDLE_PUSH_S = 120
+
+    def __init__(self, api_key, db_url, email, password):
+        import requests
+        self.r = requests.Session()
+        self.api_key, self.db = api_key, db_url.rstrip("/")
+        self.email, self.password = email, password
+        self.id_token, self.refresh_token, self.expires = None, None, 0
+        self.last_candles = 0
+
+    @classmethod
+    def from_env(cls):
+        need = ["FIREBASE_API_KEY", "FIREBASE_DB_URL", "FIREBASE_WRITER_EMAIL", "FIREBASE_WRITER_PASSWORD"]
+        if not all(os.environ.get(k) for k in need):
+            return None
+        return cls(*(os.environ[k] for k in need))
+
+    def _auth(self):
+        if self.id_token and time.time() < self.expires - 120:
+            return self.id_token
+        if self.refresh_token:
+            r = self.r.post(f"https://securetoken.googleapis.com/v1/token?key={self.api_key}",
+                            data={"grant_type": "refresh_token", "refresh_token": self.refresh_token}, timeout=20)
+            if r.ok:
+                j = r.json()
+                self.id_token, self.refresh_token = j["id_token"], j["refresh_token"]
+                self.expires = time.time() + int(j.get("expires_in", 3600))
+                return self.id_token
+        r = self.r.post("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword"
+                        f"?key={self.api_key}",
+                        json={"email": self.email, "password": self.password, "returnSecureToken": True},
+                        timeout=20)
+        if not r.ok:
+            raise RuntimeError(f"Firebase writer login failed: {r.text[:200]}")
+        j = r.json()
+        self.id_token, self.refresh_token = j["idToken"], j["refreshToken"]
+        self.expires = time.time() + int(j.get("expiresIn", 3600))
+        return self.id_token
+
+    @staticmethod
+    def pack(payload):
+        import base64
+        import gzip
+        slim = dict(payload)
+        slim["stocks"] = {k: {kk: vv for kk, vv in v.items() if kk != "candles"}
+                          for k, v in payload["stocks"].items()}
+        raw = json.dumps(slim, separators=(",", ":")).encode()
+        return base64.b64encode(gzip.compress(raw, 6)).decode()
+
+    def push(self, payload, force_candles=False):
+        tok = self._auth()
+        r = self.r.put(f"{self.db}/ob/summary.json", params={"auth": tok},
+                       data=json.dumps(self.pack(payload)), timeout=30)
+        r.raise_for_status()
+        if force_candles or time.time() - self.last_candles > self.CANDLE_PUSH_S:
+            candles = {k.replace(".", "_"): v["candles"] for k, v in payload["stocks"].items()}
+            r = self.r.put(f"{self.db}/ob/candles.json", params={"auth": tok},
+                           data=json.dumps(candles, separators=(",", ":")), timeout=60)
+            r.raise_for_status()
+            self.last_candles = time.time()
+
+
 def run_live(out, every=20, debug=False):
     """Bootstrap once, then refresh every `every` seconds until the market closes."""
     feed = KiteFeed(kite_from_env(), debug=True)
+    fb = FirebasePush.from_env()
     n = feed.bootstrap()
     p = write_payload(feed.rows(), "kite", out)
+    if fb:
+        fb.push(p, force_candles=True)
+        print("Website (family view) connected via Firebase.", flush=True)
+    else:
+        print("Firebase not configured - live data only on this laptop.", flush=True)
     print(f"LIVE: {n} stocks loaded. Updating every {every}s - keep this window open. Ctrl+C to stop.", flush=True)
     closed_written = False
     while True:
         now = datetime.now(IST)
         if now.weekday() >= 5 or now.hour * 60 + now.minute > 15 * 60 + 35:
             if not closed_written:
-                feed.refresh(); write_payload(feed.rows(), "kite", out)
+                feed.refresh(); p = write_payload(feed.rows(), "kite", out)
+                if fb:
+                    try:
+                        fb.push(p, force_candles=True)
+                    except Exception as e:
+                        print(f"Firebase push failed: {e}")
                 print("Market closed - final board saved. Bye!")
             return
         t0 = time.time()
         try:
             feed.refresh()
             p = write_payload(feed.rows(), "kite", out)
+            if fb:
+                fb.push(p)
             b = p["board"]
             print(f"{now:%H:%M:%S}  ▲{p['bull_count']} ▼{p['bear_count']}  "
                   f"top bull {', '.join(b['bullish'][:3])} | top bear {', '.join(b['bearish'][:3])}", flush=True)

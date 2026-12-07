@@ -29,6 +29,18 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
+ENV_TEMPLATE = """# Kite Connect app (developers.kite.trade)
+KITE_API_KEY=
+KITE_API_SECRET=
+
+# Optional: show live data on the website, family only (Firebase - see README in PR)
+FIREBASE_API_KEY=
+FIREBASE_DB_URL=
+FIREBASE_WRITER_EMAIL=
+FIREBASE_WRITER_PASSWORD=
+# comma separated Google e-mails allowed to see the live board
+FAMILY_EMAILS=
+"""
 ENV = ROOT / ".env.kite"
 TOKEN = ROOT / ".kite_token.json"
 OUT = ROOT / "data" / "orderblock.live.json"
@@ -40,15 +52,36 @@ except ImportError:
     sys.exit("requests missing - run:  pip install requests")
 
 
+def env_values():
+    vals = {}
+    if ENV.exists():
+        for line in ENV.read_text().splitlines():
+            if "=" in line and not line.strip().startswith("#"):
+                k, v = line.split("=", 1)
+                vals[k.strip()] = v.strip().strip('"').strip("'")
+    return vals
+
+
+def print_rules():
+    """Realtime Database rules: only the writer can write, only family e-mails can read."""
+    vals = env_values()
+    fam = [e.strip().lower() for e in vals.get("FAMILY_EMAILS", "").split(",") if e.strip()]
+    writer = vals.get("FIREBASE_WRITER_EMAIL", "").strip().lower()
+    if not fam or not writer:
+        sys.exit("Fill FAMILY_EMAILS and FIREBASE_WRITER_EMAIL in .env.kite first.")
+    readers = " || ".join(f"auth.token.email === '{e}'" for e in sorted(set(fam + [writer])))
+    rules = {"rules": {".read": False, ".write": False, "ob": {
+        ".read": f"auth != null && auth.token.email_verified === true && ({readers})",
+        ".write": f"auth != null && auth.token.email === '{writer}'"}}}
+    print("\nCopy everything below into Firebase console > Realtime Database > Rules, then Publish:\n")
+    print(json.dumps(rules, indent=2))
+
+
 def load_env():
     if not ENV.exists():
-        ENV.write_text("KITE_API_KEY=\nKITE_API_SECRET=\n")
+        ENV.write_text(ENV_TEMPLATE)
         sys.exit(f"Created {ENV.name}. Put your Kite API key and secret in it, then run again.")
-    vals = {}
-    for line in ENV.read_text().splitlines():
-        if "=" in line and not line.strip().startswith("#"):
-            k, v = line.split("=", 1)
-            vals[k.strip()] = v.strip().strip('"').strip("'")
+    vals = env_values()
     if not vals.get("KITE_API_KEY") or not vals.get("KITE_API_SECRET"):
         sys.exit(f"Fill KITE_API_KEY and KITE_API_SECRET in {ENV.name}, then run again.")
     return vals["KITE_API_KEY"], vals["KITE_API_SECRET"]
@@ -116,10 +149,14 @@ def serve():
 
 
 def main():
+    if "--rules" in sys.argv:
+        print_rules()
+        return
     once = "--once" in sys.argv
     api_key, api_secret = load_env()
     tok = cached_token(api_key) or login(api_key, api_secret)
-    env = dict(os.environ, KITE_API_KEY=api_key, KITE_ACCESS_TOKEN=tok)
+    env = dict(os.environ, **{k: v for k, v in env_values().items() if v},
+               KITE_API_KEY=api_key, KITE_ACCESS_TOKEN=tok)
     cmd = [sys.executable, str(ROOT / "scripts" / "orderblock_engine.py"),
            "--source", "kite", "--out", str(OUT), "--debug"]
     if once:

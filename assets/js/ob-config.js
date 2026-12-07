@@ -13,5 +13,5 @@ window.OB_CONFIG = {
   adminEmails: ['dinankarparmar12345@gmail.com'],
   // Kite Connect app api_key (public). Redirect URL in the Kite app must be
   // https://dropouttraders.in/kite-login.html
-  kiteApiKey: ''
+  kiteApiKey: 'odbfo9wym6za2d5t'
 };

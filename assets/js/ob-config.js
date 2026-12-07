@@ -2,7 +2,13 @@
 // Everything here is PUBLIC by design (Firebase web config, Kite api_key).
 // Secrets (Kite API secret, writer password) live only in .env.kite on the server.
 window.OB_CONFIG = {
-  firebase: { apiKey: '', authDomain: '', databaseURL: '', projectId: '', appId: '' },
+  firebase: {
+    apiKey: 'AIzaSyC2UpwCw_E1eOK0WI1uqkMRXfHQWkffoTA',
+    authDomain: 'dropout-terminal.firebaseapp.com',
+    databaseURL: 'https://dropout-terminal-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'dropout-terminal',
+    appId: '1:739218204612:web:1bbecd732fae6bfba7e691'
+  },
   // Google e-mails that can approve members and do the daily Kite login
   adminEmails: [],
   // Kite Connect app api_key (public). Redirect URL in the Kite app must be

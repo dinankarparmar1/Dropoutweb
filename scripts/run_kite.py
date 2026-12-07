@@ -196,8 +196,9 @@ def main():
     once = "--once" in sys.argv
     api_key, api_secret = load_env()
     tok = cached_token(api_key) or login(api_key, api_secret)
-    env = dict(os.environ, **{k: v for k, v in env_values().items() if v},
-               KITE_API_KEY=api_key, KITE_ACCESS_TOKEN=tok)
+    env = dict(os.environ)
+    env.update({k: v for k, v in env_values().items() if v})
+    env.update(KITE_API_KEY=api_key, KITE_ACCESS_TOKEN=tok)
     cmd = [sys.executable, str(ROOT / "scripts" / "orderblock_engine.py"),
            "--source", "kite", "--out", str(OUT), "--debug"]
     if once:

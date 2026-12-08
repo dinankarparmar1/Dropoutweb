@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T14:59:32.327012Z",
+  "updated": "2026-12-08T15:26:21.417944Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -7,7 +7,7 @@
     },
     "BSE": {
       "ok": true,
-      "ipos": 12
+      "ipos": 13
     },
     "SEBI": {
       "ok": true,
@@ -1061,7 +1061,7 @@
     {
       "key": "ORAVEL-STAYS",
       "symbol": "PRISMOYO",
-      "bseCode": null,
+      "bseCode": "ORAVEL STAYS LIMITED",
       "name": "Oravel Stays Limited",
       "type": "Mainboard",
       "series": "EQ",
@@ -1074,10 +1074,12 @@
       "listing": "2026-12-18",
       "subscriptionTimes": null,
       "exchanges": [
-        "NSE"
+        "NSE",
+        "BSE"
       ],
       "sources": [
-        "NSE"
+        "NSE",
+        "BSE"
       ],
       "rhpDate": "2026-12-06",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oravel-stays-limited-rhp_106105.html",

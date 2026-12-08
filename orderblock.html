@@ -430,14 +430,18 @@ function drawMini(cv, s, bull, xl){
 function drawFlow(){
   if (!D) return;
   var g = fit($('flowc')), x = g.x, W = g.w, H = g.h, mob = mobile();
-  var LAB = mob ? 8 : 132, FW = mob ? 34 : 58, top = 66, bot = H - 24;
+  var LAB = mob ? 8 : 44, FW = mob ? 74 : 168, top = 66, bot = H - 24;
   var cx0 = LAB, cx1 = W - FW - 6, fx0 = cx1 + 4, fx1 = W - 2;
   var syms = Object.keys(D.stocks), all = [];
   syms.forEach(function(k){ D.stocks[k].path.forEach(function(v){ all.push(v); }); });
-  var lo = Math.min.apply(null, all.concat([-0.5])), hi = Math.max.apply(null, all.concat([0.5]));
+  // scale to the bulk of stocks (2nd-98th percentile) so one runaway stock doesn't flatten the rest
+  all.sort(function(a, b){ return a - b; });
+  var qi = function(q){ return all.length ? all[Math.min(all.length - 1, Math.max(0, Math.round(q * (all.length - 1))))] : 0; };
+  var lo = Math.min(qi(0.02), -0.5), hi = Math.max(qi(0.98), 0.5);
   var pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
   function Y(v){ return top + (hi - v) / (hi - lo) * (bot - top); }
-  function X(i){ return cx0 + i / (SESSION_BARS - 1) * (cx1 - cx0); }
+  var NB = 2; syms.forEach(function(k){ NB = Math.max(NB, D.stocks[k].path.length); });
+  function X(i){ return cx0 + i / (NB - 1) * (cx1 - cx0); }
   var y0 = Y(0);
   x.clearRect(0, 0, W, H);
 
@@ -459,32 +463,19 @@ function drawFlow(){
   x.font = '700 10.5px JetBrains Mono, monospace'; x.fillStyle = mlast >= 0 ? G : R;
   x.fillText('F&O AVG ' + pc(mlast), cx0 + 4, 12);
 
-  // sector levels (blue lines) + every sector label, spread so none overlap
-  var smax = Math.max.apply(null, D.sectors.map(function(s){ return s.count; }));
-  var labs = D.sectors.map(function(sc){ return {sc: sc, y: Math.max(top + 6, Math.min(bot - 4, Y(sc.avg)))}; }).sort(function(a, b){ return a.y - b.y; });
-  var gap = Math.min(13, (bot - top) / Math.max(labs.length, 1));
-  labs.forEach(function(l, i){ l.ly = i ? Math.max(l.y, labs[i - 1].ly + gap) : Math.max(l.y, top + 6); });
-  for (var i2 = labs.length - 1; i2 >= 0; i2--) { var lim = i2 === labs.length - 1 ? bot - 4 : labs[i2 + 1].ly - gap; if (labs[i2].ly > lim) labs[i2].ly = lim; }
-  LABELS = [];
-  labs.forEach(function(l){
-    var sc = l.sc, yy = Y(sc.avg), act = (HSEC || FOCUS) === sc.name, faded = (HSEC || FOCUS) && !act;
-    var len = (cx1 - cx0) * (0.25 + 0.6 * sc.count / smax);
-    x.globalAlpha = faded ? 0.25 : 1;
-    x.strokeStyle = act ? '#9cc3ff' : 'rgba(59,130,246,.6)'; x.lineWidth = act ? 2 : 1.2;
-    x.beginPath(); x.moveTo(cx0, yy); x.lineTo(cx0 + len, yy); x.stroke();
-    if (!mob) {
-      x.strokeStyle = 'rgba(59,130,246,.35)'; x.lineWidth = 1;
-      x.beginPath(); x.moveTo(cx0 - 6, l.ly); x.lineTo(cx0, yy); x.stroke();
-      if (act) { x.fillStyle = 'rgba(59,130,246,.18)'; x.fillRect(10, l.ly - 7, cx0 - 16, 12); }
-      x.font = '600 9.5px JetBrains Mono, monospace'; x.fillStyle = act ? '#fff' : sc.avg >= 0 ? G : R;
-      x.fillText(short(sc.name), 12, l.ly + 3);
-      x.fillStyle = act ? '#fff' : '#8a948f'; x.textAlign = 'right'; x.fillText(pc(sc.avg), cx0 - 9, l.ly + 3); x.textAlign = 'left';
-      LABELS.push({name: sc.name, y0: l.ly - 7, y1: l.ly + 6});
-    }
-    x.globalAlpha = 1;
-  });
+  // % axis on the left + chart hint
+  var stp = [0.25, 0.5, 1, 2, 5, 10].filter(function(v){ return (hi - lo) / v <= 8; })[0] || 10;
+  x.font = '9.5px JetBrains Mono, monospace'; x.textAlign = 'right';
+  for (var tv = Math.ceil(lo / stp) * stp; tv <= hi; tv += stp) {
+    var ty = Y(tv); if (ty < top + 4 || ty > bot - 2) continue;
+    x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx0, ty); x.lineTo(cx1, ty); x.stroke();
+    x.fillStyle = '#8a948f'; if (!mob) x.fillText((tv > 0 ? '+' : '') + (Math.round(tv * 100) / 100) + '%', cx0 - 5, ty + 3);
+  }
+  x.textAlign = 'left';
+  if (!mob) { x.fillStyle = '#4d5551'; x.font = '600 9px JetBrains Mono, monospace'; x.fillText('HAR LINE = EK STOCK KA AAJ KA % MOVE', cx0 + 6, top + 12); }
 
-  // every stock's intraday path
+  // every stock's intraday path (clipped to the chart)
+  x.save(); x.beginPath(); x.rect(cx0, top - 4, cx1 - cx0, bot - top + 8); x.clip();
   x.globalCompositeOperation = 'lighter'; x.lineWidth = 1;
   syms.forEach(function(k){
     var p = D.stocks[k].path; if (!p.length || k === HL) return;
@@ -496,6 +487,7 @@ function drawFlow(){
     x.beginPath(); p.forEach(function(v, i){ i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v)); }); x.stroke();
   });
   x.globalCompositeOperation = 'source-over';
+  x.restore();
 
   // focused sector: name every one of its stocks at the end of its line
   var fsec = HSEC || FOCUS;
@@ -519,28 +511,36 @@ function drawFlow(){
   x.beginPath(); x.moveTo(cx0, y0); x.lineTo(fx1, y0); x.stroke();
   x.font = '700 10px JetBrains Mono, monospace'; x.fillStyle = '#fff'; x.fillText(String(syms.length), cx1 - 26, y0 - 5);
 
-  // funnel: all stocks sorted by % change (bulls above zero, bears below)
+  // sector column in the middle: every sector as a block (height = no. of stocks), stocks fan out from it to the cards
   ORDER = syms.slice().sort(function(a, b){ return D.stocks[b].pChange - D.stocks[a].pChange; });
   var ups = ORDER.filter(function(k){ return D.stocks[k].pChange >= 0; }), dns = ORDER.filter(function(k){ return D.stocks[k].pChange < 0; });
-  var pmax = Math.max.apply(null, ORDER.map(function(k){ return Math.abs(D.stocks[k].pChange); }).concat([0.5]));
-  FUNNEL = {};
-  function lane(list, ya, yb, col){
-    var step = (yb - ya) / Math.max(list.length, 1);
-    list.forEach(function(k, i){
-      var yy = ya + step * (i + 0.5), len = Math.abs(D.stocks[k].pChange) / pmax * (fx1 - fx0 - 4);
-      FUNNEL[k] = yy;
-      x.fillStyle = k === HL ? '#fff' : inFocus(k) ? col : 'rgba(255,255,255,.08)';
-      x.fillRect(fx0 + 2, yy - Math.max(0.6, step * 0.32), Math.max(1.5, len), Math.max(1.2, step * 0.64));
-    });
-  }
-  x.fillStyle = 'rgba(57,255,122,.10)'; x.fillRect(fx0, top, fx1 - fx0, y0 - top);
-  x.fillStyle = 'rgba(255,59,92,.10)'; x.fillRect(fx0, y0, fx1 - fx0, bot - y0);
-  lane(ups, top + 2, y0 - 2, 'rgba(57,255,122,.85)');
-  lane(dns, y0 + 2, bot - 2, 'rgba(255,59,92,.8)');
-  x.lineWidth = 1;
-  x.strokeStyle = 'rgba(57,255,122,.8)'; x.strokeRect(fx0 + .5, top + .5, fx1 - fx0 - 1, y0 - top - 1);
-  x.strokeStyle = 'rgba(255,59,92,.8)'; x.strokeRect(fx0 + .5, y0 + .5, fx1 - fx0 - 1, bot - y0 - 1);
-  x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(fx0, top); x.lineTo(fx0, bot); x.stroke();
+  var secs = D.sectors.slice().sort(function(a, b){ return b.avg - a.avg; });
+  var sgap = 2, minH = mob ? 9 : 13, avail = bot - top - sgap * (secs.length - 1);
+  var tot = secs.reduce(function(a, sc){ return a + sc.count; }, 0) || 1;
+  var extra = secs.reduce(function(a, sc){ return a + Math.max(0, minH - sc.count / tot * avail); }, 0);
+  var unit = (avail - extra) / tot, smx = Math.max.apply(null, secs.map(function(sc){ return Math.abs(sc.avg); }).concat([0.3]));
+  FUNNEL = {}; LABELS = [];
+  var yy2 = top, fsel = HSEC || FOCUS;
+  x.font = '9.5px JetBrains Mono, monospace'; x.fillStyle = '#8a948f';
+  if (!mob) x.fillText('SECTORS', fx0 + 2, top - 6);
+  secs.forEach(function(sc){
+    var h = Math.max(minH, sc.count * unit), act = fsel === sc.name, faded = fsel && !act, a = Math.min(1, Math.abs(sc.avg) / smx);
+    var up = sc.avg >= 0, col = up ? '57,255,122' : '255,59,92';
+    x.globalAlpha = faded ? 0.3 : 1;
+    x.fillStyle = 'rgba(' + col + ',' + (0.08 + 0.3 * a).toFixed(2) + ')'; x.fillRect(fx0, yy2, fx1 - fx0, h);
+    x.strokeStyle = act ? '#fff' : 'rgba(' + col + ',.55)'; x.lineWidth = act ? 1.6 : 1; x.strokeRect(fx0 + .5, yy2 + .5, fx1 - fx0 - 1, h - 1);
+    if (h >= 9) {
+      var fs = Math.min(11, Math.max(8, h - 3)), ty = yy2 + h / 2 + fs * 0.35;
+      x.font = '700 ' + fs + 'px JetBrains Mono, monospace'; x.fillStyle = act ? '#fff' : '#eef2f0';
+      x.fillText(mob ? short(sc.name).slice(0, 6) : short(sc.name), fx0 + 5, ty);
+      if (!mob) { x.textAlign = 'right'; x.fillStyle = up ? G : R; x.fillText(pc(sc.avg), fx1 - 5, ty); x.textAlign = 'left'; }
+    }
+    var mine = ORDER.filter(function(k){ return D.stocks[k].sector === sc.name; });
+    mine.forEach(function(k, i){ FUNNEL[k] = yy2 + h * (i + 0.5) / Math.max(mine.length, 1); });
+    LABELS.push({name: sc.name, y0: yy2, y1: yy2 + h});
+    x.globalAlpha = 1;
+    yy2 += h + sgap;
+  });
 
   // highlighted path
   if (HL && D.stocks[HL]) {
@@ -548,15 +548,16 @@ function drawFlow(){
     x.strokeStyle = '#fff'; x.lineWidth = 2.4; x.shadowColor = s.pChange >= 0 ? G : R; x.shadowBlur = 12;
     x.beginPath(); s.path.forEach(function(v, i){ i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v)); }); x.stroke();
     x.shadowBlur = 0;
-    if (FUNNEL[HL] != null && s.path.length) { x.lineWidth = 1; x.beginPath(); x.moveTo(X(s.path.length - 1), Y(s.path[s.path.length - 1])); x.lineTo(fx1, FUNNEL[HL]); x.stroke(); }
+    if (FUNNEL[HL] != null && s.path.length) { x.lineWidth = 1; x.beginPath(); x.moveTo(X(s.path.length - 1), Y(s.path[s.path.length - 1])); x.lineTo(fx0, FUNNEL[HL]); x.stroke(); }
   }
 
   x.font = '9.5px JetBrains Mono, monospace'; x.fillStyle = '#4d5551';
-  [['09:15', 0], ['11:15', 8], ['13:15', 16], ['15:15', 24]].forEach(function(t){ x.fillText(t[0], Math.min(X(t[1]), cx1 - 34), H - 8); });
+  var tstep = Math.max(1, Math.ceil((NB - 1) / 4));
+  for (var ti = 0; ti < NB; ti += tstep) { var mins = 9 * 60 + 15 + ti * 15; x.fillText(two(Math.floor(mins / 60)) + ':' + two(mins % 60), Math.min(X(ti), cx1 - 34), H - 8); }
 
   $('c-bull').textContent = ups.length; $('c-bear').textContent = dns.length;
   $('ctr').style.right = (W - fx0 + 10) + 'px';
-  GEO = {Y: Y, cx0: cx0, cx1: cx1, fx1: fx1};
+  GEO = {Y: Y, cx0: cx0, cx1: cx1, fx0: fx0, fx1: fx1, n: NB};
   document.querySelectorAll('.card').forEach(function(c){ c.classList.toggle('dim', !inFocus(c.dataset.sym)); });
 }
 
@@ -608,17 +609,15 @@ function hideTip(){ $('tip').style.display = 'none'; }
 function pick(mx, my){
   if (!GEO) return null;
   var best = null;
-  if (mx > GEO.cx1 && mx <= GEO.fx1) {
-    Object.keys(FUNNEL).forEach(function(k){ var d = Math.abs(FUNNEL[k] - my); if (!best || d < best.d) best = {k: k, d: d}; });
-  } else if (mx >= GEO.cx0 && mx <= GEO.cx1) {
-    var i = Math.round((mx - GEO.cx0) / (GEO.cx1 - GEO.cx0) * (SESSION_BARS - 1));
+  if (mx >= GEO.cx0 && mx <= GEO.cx1) {
+    var i = Math.round((mx - GEO.cx0) / (GEO.cx1 - GEO.cx0) * (GEO.n - 1));
     Object.keys(D.stocks).forEach(function(k){ var p = D.stocks[k].path; if (p.length <= i) return; var d = Math.abs(GEO.Y(p[i]) - my); if (!best || d < best.d) best = {k: k, d: d}; });
     if (best && best.d > 14) best = null;
   }
   return best && best.k;
 }
 function labelAt(mx, my){
-  if (!GEO || mx > GEO.cx0 + 2) return null;
+  if (!GEO || mx < GEO.fx0 || mx > GEO.fx1) return null;
   for (var i = 0; i < LABELS.length; i++) if (my >= LABELS[i].y0 && my <= LABELS[i].y1) return LABELS[i].name;
   return null;
 }

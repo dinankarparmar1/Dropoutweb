@@ -51,7 +51,8 @@ INTERVAL = "5minute"      # candle size used for detection (finished candles onl
 INTERVAL_MIN = 5
 BARS_PER_DAY = 75         # 09:15-15:30 in 5-minute bars
 LOOKBACK_DAYS = 10        # history pulled per stock
-CANDLES_OUT = 80          # candles shipped to the page per stock (~ one session)
+CANDLES_OUT = 80          # today's candles shipped with the board per stock (one session)
+HIST_DAYS = 4             # previous sessions shipped separately for the chart popup
 ATR_LEN = 14
 IMPULSE_BARS = 3          # bars after the OB candle that must show displacement
 IMPULSE_ATR = 1.5         # displacement must exceed this many ATRs
@@ -750,13 +751,16 @@ def pick_side(order, stocks, label):
 
 
 def build(rows, now_ts=None):
-    stocks = {}
+    stocks, hist = {}, {}
     for sym, candles, prev_close, oi_chg in rows:
         r = score_stock(candles, prev_close, oi_chg, now_ts)
         r["sector"] = SECTOR_OF.get(sym, "Others")
         # compact: [unix_seconds, o, h, l, c, v]
-        r["candles"] = [[_ts(c[0]), round(c[1], 2), round(c[2], 2), round(c[3], 2), round(c[4], 2), int(c[5])]
-                        for c in candles[-CANDLES_OUT:]]
+        def compact(cs):
+            return [[_ts(c[0]), round(c[1], 2), round(c[2], 2), round(c[3], 2), round(c[4], 2), int(c[5])] for c in cs]
+        days = split_days(candles)
+        r["candles"] = compact(days[-1][-CANDLES_OUT:]) if days else []
+        hist[sym] = [x for d in days[-1 - HIST_DAYS:-1] for x in compact(d)]
         for ob in r["order_blocks"]:
             ob["time"] = _ts(ob["time"])
         r["pick"] = None
@@ -857,7 +861,13 @@ def build(rows, now_ts=None):
         "market_path": mkt,
         "session_t": session_t,
         "stocks": stocks,
+        "_hist": hist,              # previous sessions; written / pushed separately
     }
+
+
+def hist_file(out):
+    out = Path(out)
+    return out.with_name(out.stem + ".hist" + out.suffix)
 
 
 def write_payload(rows, source, out, now_ts=None):
@@ -873,9 +883,12 @@ def write_payload(rows, source, out, now_ts=None):
     }
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_suffix(".tmp")
-    tmp.write_text(json.dumps(payload, separators=(",", ":")))
-    os.replace(tmp, out)            # atomic: the page never reads a half-written file
+    hist = payload.pop("_hist", {})
+    for path, body in ((out, payload), (hist_file(out), {"updated": payload["updated"], "hist": hist})):
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(body, separators=(",", ":")))
+        os.replace(tmp, path)       # atomic: the page never reads a half-written file
+    payload["_hist"] = hist
     return payload
 
 
@@ -1003,13 +1016,24 @@ class FirebasePush:
         import base64
         import gzip
         slim = dict(payload)
+        slim.pop("_hist", None)
         slim["stocks"] = {k: {kk: vv for kk, vv in v.items() if kk != "candles"}
                           for k, v in payload["stocks"].items()}
         raw = json.dumps(slim, separators=(",", ":")).encode()
         return base64.b64encode(gzip.compress(raw, 6)).decode()
 
+    hist_day = None
+
     def push(self, payload, force_candles=False):
         tok = self._auth()
+        hist = payload.get("_hist") or {}
+        day = datetime.now(IST).date()
+        if hist and self.hist_day != day:            # previous sessions: once per day is enough
+            body = {k.replace(".", "_"): v for k, v in hist.items()}
+            r = self.r.put(f"{self.db}/ob/hist.json", params={"auth": tok},
+                           data=json.dumps(body, separators=(",", ":")), timeout=120)
+            r.raise_for_status()
+            self.hist_day = day
         r = self.r.put(f"{self.db}/ob/summary.json", params={"auth": tok},
                        data=json.dumps(self.pack(payload)), timeout=30)
         r.raise_for_status()

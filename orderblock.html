@@ -593,7 +593,14 @@ function soft(v){
 }
 function smoothPath(q, X, Y, y0){
   var v = soft(q.v), n = Math.max(1, q.n), m = Math.ceil(n), pts = [[X(0), y0]], p = new Path2D();
-  for (var i = 0; i < m - 1; i++) pts.push([X((i + 1) / n), Y(v[i])]);
+  var raw = [];
+  for (var i = 0; i < m - 1; i++) raw.push([X((i + 1) / n), Y(v[i])]);
+  var K = 12, bs = Math.max(1, Math.ceil(raw.length / K));
+  for (var b0 = 0; b0 < raw.length; b0 += bs) {
+    var sx = 0, sy = 0, c = 0;
+    for (var b1 = b0; b1 < Math.min(raw.length, b0 + bs); b1++) { sx += raw[b1][0]; sy += raw[b1][1]; c++; }
+    pts.push([sx / c, sy / c]);
+  }
   pts.push([X(1), Y(q.end)]);
   p.moveTo(pts[0][0], pts[0][1]);
   for (var j = 1; j < pts.length - 1; j++) p.quadraticCurveTo(pts[j][0], pts[j][1], (pts[j][0] + pts[j + 1][0]) / 2, (pts[j][1] + pts[j + 1][1]) / 2);
@@ -618,6 +625,7 @@ function dotAt(pts, px){
   var e = pts[L - 1], f = e[0] === a[0] ? 1 : (px - a[0]) / (e[0] - a[0]);
   return [px, a[1] + (e[1] - a[1]) * f];
 }
+var PCACHE = {sig: null, p: {}};
 var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function flowOn(){ return !RM; }
 function fl0(){ return !RM; }
@@ -626,7 +634,7 @@ function loop(t){
   LOOP = requestAnimationFrame(loop);
   if (!D || VIEW !== 'flow' || document.hidden) return;
   var tween = t - TW0 < TW_MS + 50 || t - INTRO0 < INTRO_MS + 50;
-  if (!tween && (RM || t - LAST < (mobile() ? 50 : 33))) return;
+  if (!tween && (RM || t - LAST < (mobile() ? 33 : 16))) return;
   LAST = t; drawFlow(); if (!RM) drawLinks();
 }
 LOOP = requestAnimationFrame(loop);
@@ -706,12 +714,14 @@ function drawFlow(){
 
   // every stock's path — fans out from one point on the zero line, runs the full width into the funnel
   var fl = flowOn(), tsec = now / 1000, P2 = {};
+  var sig = now - TW0 < TW_MS ? null : [W, H, lo, hi, y0, TW0, D.updated].join('|'), csig = sig && sig === PCACHE.sig;
+  if (!csig) PCACHE = {sig: sig, p: {}};
   x.save(); if (rev < 1) { x.beginPath(); x.rect(0, 0, cx0 + (cx1 - cx0) * rev + 2, H); x.clip(); }
   x.globalCompositeOperation = 'lighter'; x.lineWidth = 1; x.lineJoin = 'round'; x.lineCap = 'round';
   syms.forEach(function(k){
     var q = PATHS[k]; if (q.n < 1 || k === HL) return;
     var foc = inFocus(k), sel = (HSEC || FOCUS) && foc, up = D.stocks[k].pChange >= 0;
-    var path = P2[k] = smoothPath(q, X, Y, y0);
+    var path = P2[k] = (csig && PCACHE.p[k]) || (PCACHE.p[k] = smoothPath(q, X, Y, y0));
     x.lineWidth = sel ? 1.6 : 1;
     x.strokeStyle = sel ? (up ? 'rgba(57,255,122,.95)' : 'rgba(255,59,92,.95)')
       : !foc ? 'rgba(255,255,255,.025)'
@@ -720,17 +730,17 @@ function drawFlow(){
   });
   if (fl) {
     var big = syms.slice().sort(function(a, b){ return Math.abs(D.stocks[b].pChange) - Math.abs(D.stocks[a].pChange); });
-    var lim = mob ? 50 : 140;
+    var lim = mob ? 24 : 60;
     big.forEach(function(k, r){
       var path = P2[k]; if (!path || !inFocus(k) || (r >= lim && !(HSEC || FOCUS))) return;
       // small white dot travelling along the line, left -> funnel, looping
       var h = hashK(k), dur = 7 + (h % 60) / 10, f = ((tsec / dur) + (h % 1000) / 1000) % 1;
       var px = cx0 + f * (cx1 - cx0), pt = dotAt(path.pts, px), a = Math.min(1, f * 8, (1 - f) * 12), up = D.stocks[k].pChange >= 0;
       // comet tail in the line's colour
-      for (var tq = 5; tq >= 1; tq--) {
+      for (var tq = 3; tq >= 1; tq--) {
         var tp = dotAt(path.pts, Math.max(cx0, px - tq * 5));
         x.fillStyle = (up ? 'rgba(120,255,170,' : 'rgba(255,120,150,') + (0.32 * a * (1 - tq / 6)).toFixed(3) + ')';
-        x.beginPath(); x.arc(tp[0], tp[1], 1.4 - tq * 0.15, 0, 6.2832); x.fill();
+        x.beginPath(); x.arc(tp[0], tp[1], 1.3 - tq * 0.15, 0, 6.2832); x.fill();
       }
       x.fillStyle = 'rgba(255,255,255,' + (0.2 * a).toFixed(3) + ')'; x.beginPath(); x.arc(pt[0], pt[1], 3, 0, 6.2832); x.fill();
       x.fillStyle = 'rgba(255,255,255,' + (0.95 * a).toFixed(3) + ')'; x.beginPath(); x.arc(pt[0], pt[1], 1.2, 0, 6.2832); x.fill();

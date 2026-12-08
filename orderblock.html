@@ -271,6 +271,8 @@ body.v-journal #lock,body.v-settings #lock{display:none !important;}
 .mrows span{display:block;font-size:9px;color:var(--m);letter-spacing:.12em;}
 .mrows b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
 .mgrid.six{grid-template-columns:repeat(6,1fr);}
+.legend .lgE9::before,.legend .lgE15::before,.legend .lgVW::before{content:'';display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle;background:#f3d576;}
+.legend .lgE15::before{background:#c084fc;} .legend .lgVW::before{background:#5b9bff;}
 .mgrid b.g{color:var(--g);} .mgrid b.r{color:var(--r);} .mgrid b.a{color:#f5a623;}
 .mgrid small{font-size:10px;color:var(--m);margin-left:4px;}
 .check{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:10px;font-family:var(--mono);font-size:11.5px;}
@@ -477,8 +479,8 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
     <div id="m-risk"></div>
     <div class="mtop"><div class="mtag" id="m-tag">—</div><div class="mrows" id="m-rows"></div></div>
     <div class="ctool" id="ctool"></div><div class="cwrap"><div id="obc"></div><div class="clegend" id="cleg"></div></div>
-    <div class="legend"><span class="lg1" id="lg-ob">Order block</span><span class="lg3">Zone Z</span><span class="lg2" id="lg-stop">Wrong level</span><span class="lg4">Liquidity ahead</span><span class="lg5">Levels behind</span><span class="lg6">Earlier setups</span><span style="margin-left:auto">Chart: TradingView Lightweight Charts™</span></div>
-    <div class="mgrid six" id="m-grid"></div>
+    <div class="legend"><span class="lg1" id="lg-ob">Order block</span><span class="lg3">Entry</span><span class="lg2" id="lg-stop">SL</span><span class="lg4" style="--c:#39ff7a">Target 2R / 3R</span><span class="lgE9">EMA 9</span><span class="lgE15">EMA 15</span><span class="lgVW">VWAP</span><span class="lg6">Earlier setups</span><span style="margin-left:auto">Chart: TradingView Lightweight Charts™</span></div>
+    <div class="mgrid" id="m-grid"></div>
     <div class="check" id="m-check"></div>
     <div class="mlist" id="m-list"></div>
   </div>
@@ -542,9 +544,11 @@ else if (CONFIG.requireLogin && !logged) document.body.classList.add('locked');
 var COLS = [[13,14,15,16,17,18,19,20],[8,9,10,11,12],[4,5,6,7],[1,2,3]];
 function sizeOf(rank){ return rank <= 3 ? 'xl' : rank <= 7 ? 'l' : rank <= 12 ? 'm' : 's'; }
 function strength(sc){ var n = Math.max(1, Math.min(5, Math.round(sc / 20))); return '●●●●●'.slice(0, n) + '<span style="color:var(--md)">' + '●●●●●'.slice(0, 5 - n) + '</span>'; }
-function LB(s){ return s.direction > 0 ? {stop: 'S1', t1: 'R1', t2: 'R2', ex: ['S2', 'S3', 'S4']} : {stop: 'R1', t1: 'S1', t2: 'S2', ex: ['R2', 'R3', 'R4']}; }
+function LB(s){ return {stop: 'SL', t1: 'TARGET', t2: '3R', ex: []}; }
+function gradeText(z){ return z && z.grade ? z.grade + (z.grade === 'A' ? ' ★' : '') : '—'; }
+var STATUS_TXT = {'waiting': 'retest ka wait', 'in zone': 'zone mein · confirm ka wait', 'confirmed': 'entry confirmed', 'target hit': 'target hit ✓', 'stopped': 'SL hit', 'invalid': 'zone toot gaya'};
 function zone(s){ var z = s.setup; return z ? f0(z.zone_lo) + '–' + f0(z.zone_hi) : '—'; }
-function rrText(z){ return z && z.rr != null ? '1:' + z.rr.toFixed(1) + (z.projected ? '*' : '') : '—'; }
+function rrText(z){ return z && z.rr != null ? '1:' + z.rr.toFixed(1) : '—'; }
 function delta(s){ var d = s.rank_delta; if (!d) return ''; return '<span class="dl ' + (d > 0 ? 'u' : 'd') + '">' + (d > 0 ? '▲' : '▼') + Math.abs(d) + '</span>'; }
 function cardHTML(sym, s, side){
   var sz = sizeOf(s.rank), z = s.setup, lb = LB(s);
@@ -554,7 +558,7 @@ function cardHTML(sym, s, side){
   if (sz === 'xl') {
     h += '<div style="position:relative;z-index:2"><span class="tag">' + (s.event_risk ? 'EVENT RISK' : side === 'bull' ? 'BULLISH' : 'BEARISH') + '</span><span class="bu">' + esc(s.buildup || '') + ' <i>' + strength(s.score) + '</i></span></div>';
     h += '<div class="pc">' + pc(s.pChange) + '</div>';
-    h += '<div class="lv"><div>ZONE<b>' + zone(s) + '</b></div><div>' + lb.stop + '<b>' + f0(z && z.stop) + '</b></div><div>' + lb.t2 + '<b>' + f0(z && z.t2) + '</b></div><div>R:R<b>' + rrText(z) + '</b></div></div>';
+    h += '<div class="lv"><div>ZONE<b>' + zone(s) + '</b></div><div>' + lb.stop + '<b>' + f0(z && z.stop) + '</b></div><div>' + lb.t1 + '<b>' + f0(z && z.t1) + '</b></div><div>GRADE<b>' + (PV() ? '•' : gradeText(z)) + '</b></div></div>';
   } else {
     h += '<div class="pc">' + pc(s.pChange) + '</div>';
     if (sz !== 's') h += '<div class="bu">' + esc(s.event_risk ? 'event risk' : s.buildup || '') + (sz === 'l' ? ' <i>' + strength(s.score) + '</i>' : '') + '</div>';
@@ -901,6 +905,8 @@ function tipHTML(k){
     '<div class="r"><span>RANK</span><span>#' + pos + '/' + ORDER.length + (s.rank ? ' · board ' + two(s.rank) : '') + '</span></div>' +
     '<div class="r"><span>OI</span><span>' + (s.oi_change_pct == null ? '—' : pc(s.oi_change_pct)) + ' · ' + esc((s.buildup || '—').toUpperCase()) + '</span></div>' +
     '<div class="r"><span>VWAP</span><span class="' + (s.vs_vwap_pct >= 0 ? 'up' : 'dn') + '">' + (s.vs_vwap_pct >= 0 ? '▲ above ' : '▼ below ') + f2(s.vwap) + '</span></div>' +
+    '<div class="r"><span>EMA 9/15</span><span class="' + ((s.ema_trend || 0) >= 0 ? 'up' : 'dn') + '">' + (s.ema_trend == null ? '—' : s.ema_trend > 0 ? '▲ 9 above 15' : '▼ 9 below 15') + '</span></div>' +
+    '<div class="r"><span>ZONE</span><span>' + (s.setup ? 'Grade ' + (PV() ? '•' : esc(s.setup.grade || '—')) + ' · ' + esc(STATUS_TXT[s.setup.status] || s.setup.status || '') : '—') + '</span></div>' +
     '<div class="r"><span>GATE</span><span style="color:' + (s.gate === 'signal' ? G : '#8a948f') + '">' + esc(s.gate) + '</span></div>' +
     '<canvas id="tipsp"></canvas>';
 }
@@ -1094,12 +1100,14 @@ function drawDetail(){
     '<div><span>RULE</span><b style="color:' + (/^PICK/.test(rule) ? (bull ? G : R) : '#8a948f') + '">' + esc(rule) + '</b></div>' +
     '<div><span>OB · ORDER BLOCK</span><b>' + (z ? f2(z.zone_lo) + ' – ' + f2(z.zone_hi) : 'no live zone') + '</b></div>';
   var g6 = [
-    ['ZONE Z', z ? f2(z.zone) : '—', ''],
-    [lb.stop + ' · WRONG', z ? f2(z.stop) : '—', 'r'],
-    [lb.t1, z ? f2(z.t1) : '—', 'g'],
-    [lb.t2, z ? f2(z.t2) : '—', 'g'],
-    ['R:R', z ? rrText(z) : '—', z && z.rr >= 1.5 ? 'g' : 'a'],
-    ['VWAP', f2(s.vwap), s.vs_vwap_pct >= 0 ? 'g' : 'r']
+    ['ENTRY' + (z && z.status === 'confirmed' ? ' ✓' : ''), z ? f2(z.entry) : '—', ''],
+    ['SL · STOP', z ? f2(z.stop) : '—', 'r'],
+    ['TARGET · 2R', z ? f2(z.t1) : '—', 'g'],
+    ['STRETCH · 3R', z ? f2(z.t2) : '—', 'g'],
+    ['GRADE', z ? gradeText(z) : '—', z && z.grade === 'A' ? 'g' : z && z.grade === 'B' ? 'a' : 'r'],
+    ['VWAP', f2(s.vwap), s.vs_vwap_pct >= 0 ? 'g' : 'r'],
+    ['EMA 9', f2(s.ema9), (s.ema_trend || 0) >= 0 ? 'g' : 'r'],
+    ['EMA 15', f2(s.ema15), '']
   ];
   $('m-grid').innerHTML = g6.map(function(a){ return '<div><span>' + a[0] + '</span><b class="' + a[2] + '">' + a[1] + '</b></div>'; }).join('');
 
@@ -1108,16 +1116,17 @@ function drawDetail(){
   var dir = s.direction, near = z && Math.abs(z.dist_pct) <= 0.6;
   var chk = [
     ['RANK & RULE', !!s.rank && /^PICK/.test(rule), s.rank ? 'board #' + s.rank + (s.pick ? ' · pick' : ' · not a pick') : 'not in top 20'],
-    ['PRICE AT ZONE', !!near, z ? (near ? 'price zone ke paas hai' : 'zone se ' + Math.abs(z.dist_pct).toFixed(2) + '% door — wait') : 'no zone'],
-    ['RISK / SHARE', !!z, z ? 'Z → ' + lb.stop + ' = ₹' + f2(z.risk) + ' (' + (z.risk / s.price * 100).toFixed(2) + '%)' : '—'],
-    ['R:R ≥ 1.5', !!(z && z.rr >= 1.5), z ? rrText(z) + (z.projected ? ' (* projected 2R/3R)' : '') : '—'],
+    ['CONFIRMED ENTRY', !!(z && z.status === 'confirmed'), z ? (STATUS_TXT[z.status] || z.status) : 'no zone'],
+    ['RISK / SHARE', !!z, z ? 'entry → SL = ₹' + f2(z.risk) + ' (' + (z.risk / s.price * 100).toFixed(2) + '%)' : '—'],
+    ['EMA 9 / 15', !!(z && z.ema_ok), (s.ema_trend || 0) > 0 ? 'EMA 9 upar (bullish)' : 'EMA 9 neeche (bearish)'],
+    ['LIQUIDITY SWEEP', !!(z && z.sweep), z && z.sweep ? 'OB candle ne liquidity li' : 'sweep nahi'],
     ['VWAP SIDE', (dir > 0 && s.vs_vwap_pct >= 0) || (dir < 0 && s.vs_vwap_pct <= 0), (s.vs_vwap_pct >= 0 ? 'above' : 'below') + ' VWAP']
   ];
   var al = [
     ['STOCK', !!s.rank, s.rank ? 'top 20 on its side' : 'outside top 20'],
     ['SECTOR', !!(sec && sec.avg * dir > 0), sec ? short(sec.name) + ' ' + pc(sec.avg) : '—'],
     ['BREADTH', dir > 0 ? D.bull_count > D.bear_count : D.bear_count > D.bull_count, '▲' + D.bull_count + ' / ▼' + D.bear_count],
-    ['VWAP', chk[4][1], chk[4][2]]
+    ['VWAP', chk[5][1], chk[5][2]]
   ];
   var score = al.filter(function(a){ return a[1]; }).length;
   function row(a){ return '<div class="' + (a[1] ? 'ok' : 'no') + '"><i>' + (a[1] ? '✓' : '✗') + '</i><span>' + a[0] + ' · <b>' + esc(a[2]) + '</b></span></div>'; }
@@ -1209,7 +1218,8 @@ function legend(sym, bar, prev, vwap){
   var t = new Date((bar[0] + IST_S) * 1000), ts = t.toISOString().slice(5, 10).split('-').reverse().join('/') + ' ' + t.toISOString().slice(11, 16);
   $('cleg').innerHTML = '<div class="l1"><b>' + esc(sym) + '</b> · ' + (TF >= 60 ? '1h' : TF + 'm') + ' · NSE · <span class="tm">' + ts + '</span></div>' +
     '<div class="l2">O <b class="' + cl + '">' + f2(o) + '</b> H <b class="' + cl + '">' + f2(h) + '</b> L <b class="' + cl + '">' + f2(l) + '</b> C <b class="' + cl + '">' + f2(c) + '</b> <b class="' + (ch >= 0 ? 'up' : 'dn') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%</b></div>' +
-    '<div class="l2">Vol <b>' + fmtV(bar[5]) + '</b>' + (vwap ? ' · VWAP <b style="color:#7fb0ff">' + f2(vwap) + '</b>' : '') + '</div>';
+    '<div class="l2">Vol <b>' + fmtV(bar[5]) + '</b>' + (vwap ? ' · VWAP <b style="color:#7fb0ff">' + f2(vwap) + '</b>' : '') +
+    (CHART && CHART.em9 && CHART.em9[bar[0]] != null ? ' · EMA9 <b style="color:#f3d576">' + f2(CHART.em9[bar[0]]) + '</b> · EMA15 <b style="color:#c084fc">' + f2(CHART.em15[bar[0]]) + '</b>' : '') + '</div>';
 }
 function tfBar(){
   $('ctool').innerHTML = [5, 15, 30, 60].map(function(t){ return '<button data-tf="' + t + '"' + (t === TF ? ' class="on"' : '') + '>' + (t === 60 ? '1h' : t + 'm') + '</button>'; }).join('') +
@@ -1287,8 +1297,10 @@ function obChart(sym, s, cs, z, lb, bull){
     var vol = chart.addSeries(L.HistogramSeries, {priceScaleId: 'vol', priceFormat: {type: 'volume'}, lastValueVisible: false, priceLineVisible: false});
     chart.priceScale('vol').applyOptions({scaleMargins: {top: 0.82, bottom: 0}, visible: false});
     var vwap = chart.addSeries(L.LineSeries, {color: '#5b9bff', lineWidth: 1, lineStyle: L.LineStyle.Dashed, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false, title: 'VWAP'});
+    var e9 = chart.addSeries(L.LineSeries, {color: '#f3d576', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false});
+    var e15 = chart.addSeries(L.LineSeries, {color: '#c084fc', lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false});
     var boxes = new BoxLayer(); candle.attachPrimitive(boxes);
-    CHART = {sym: sym, chart: chart, candle: candle, vol: vol, vwap: vwap, boxes: boxes, lines: [], fitted: false, byT: {}};
+    CHART = {sym: sym, chart: chart, candle: candle, vol: vol, vwap: vwap, e9: e9, e15: e15, boxes: boxes, lines: [], fitted: false, byT: {}};
     chart.subscribeCrosshairMove(function(p){
       var C = CHART; if (!C) return;
       var t = p && p.time != null ? p.time - IST_S : null, i = t != null ? C.byT[t] : null;
@@ -1304,6 +1316,9 @@ function obChart(sym, s, cs, z, lb, bull){
   var pv = 0, vv = 0, vw = [], vmap = {};
   bars.forEach(function(c){ if (dayKey(c[0]) !== today) return; pv += (c[2] + c[3] + c[4]) / 3 * c[5]; vv += c[5]; var v = vv ? pv / vv : c[4]; vmap[c[0]] = v; vw.push({time: T(c[0]), value: v}); });
   C.vw = vmap; C.vwap.setData(vw);
+  // EMA 9 / 15 on the shown timeframe, same formula as TradingView (k = 2/(n+1)), seeded over all loaded history
+  function emaSeries(n){ var k = 2 / (n + 1), p = null, out = [], m = {}; bars.forEach(function(c){ p = p == null ? c[4] : c[4] * k + p * (1 - k); out.push({time: T(c[0]), value: p}); m[c[0]] = p; }); return [out, m]; }
+  var E9 = emaSeries(9), E15 = emaSeries(15); C.e9.setData(E9[0]); C.e15.setData(E15[0]); C.em9 = E9[1]; C.em15 = E15[1];
   C.lines.forEach(function(l){ C.candle.removePriceLine(l); }); C.lines = [];
   var mob = mobile();
   function line(price, color, style, title, w){ if (price == null) return; if (mob) title = title.split(' ')[0]; C.lines.push(C.candle.createPriceLine({price: price, color: color, lineWidth: w || 1, lineStyle: style, axisLabelVisible: true, title: title})); }
@@ -1320,11 +1335,10 @@ function obChart(sym, s, cs, z, lb, bull){
     var zt = T(snapT(bars, Math.max(z.t, t0)));
     bx.push({t0: zt, t1: null, hi: z.zone_hi, lo: z.zone_lo, fill: col + '.10)'});
     bx.push({t0: zt, t1: null, w: 14, hi: z.zone_hi, lo: z.zone_lo, fill: col + '.30)', stroke: bull ? G : R});
-    line(z.zone, '#d4af37', L.LineStyle.Solid, 'Z  zone', 2);
-    line(z.stop, bull ? R : G, L.LineStyle.Dashed, lb.stop + '  wrong');
-    line(z.t1, bull ? G : R, L.LineStyle.Solid, lb.t1 + (z.projected ? '*' : ''));
-    line(z.t2, bull ? G : R, L.LineStyle.Solid, lb.t2 + (z.projected ? '*' : ''));
-    (z.extra || []).forEach(function(v, i){ line(v, AMB, L.LineStyle.Dotted, lb.ex[i]); });
+    line(z.entry, '#d4af37', L.LineStyle.Solid, (z.status === 'confirmed' ? 'ENTRY ✓' : 'ENTRY (wait)'), 2);
+    line(z.stop, bull ? R : G, L.LineStyle.Dashed, 'SL');
+    line(z.t1, bull ? G : R, L.LineStyle.Solid, 'TARGET 2R');
+    line(z.t2, bull ? G : R, L.LineStyle.Dotted, '3R');
     range = [Math.min(z.stop, z.t1, z.t2, z.zone_lo), Math.max(z.stop, z.t1, z.t2, z.zone_hi)];
   }
   if (!mob) {
@@ -1407,7 +1421,7 @@ function renderPicks(){
       var k = (P[sd[0]] || [])[i];
       if (!k || !D.stocks[k]) { h += '<div class="pk empty">no clean ' + sd[1] + ' setup</div>'; continue; }
       var s = D.stocks[k];
-      h += '<div class="pk ' + sd[1] + '" data-k="' + esc(k) + '"><small>' + (sd[1] === 'bull' ? '▲' : '▼') + (i + 1) + '</small><b>' + nm(k) + '</b><span>' + pc(s.pChange) + '</span> <small>R:R ' + rrText(s.setup) + '</small></div>';
+      h += '<div class="pk ' + sd[1] + '" data-k="' + esc(k) + '"><small>' + (sd[1] === 'bull' ? '▲' : '▼') + (i + 1) + '</small><b>' + nm(k) + '</b><span>' + pc(s.pChange) + '</span> <small>' + (s.setup && s.setup.grade ? 'GRADE ' + (PV() ? '•' : s.setup.grade) + (s.setup.status === 'confirmed' ? ' · ✓' : '') : 'R:R ' + rrText(s.setup)) + '</small></div>';
     }
   });
   $('picks').innerHTML = h;

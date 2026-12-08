@@ -97,10 +97,12 @@ class Daemon:
             except Exception as e:
                 self.status("error", f"Kite login fail: {e}. Phone se dobara login karo.")
                 time.sleep(3)
+        if ob.refresh_nifty500():                 # pick up NSE's latest Nifty 500 list
+            ob.NIFTY500 = ob.load_nifty500(); ob.SECTOR_OF.update(ob.NIFTY500)
         os.environ["KITE_ACCESS_TOKEN"] = tok
         self.status("starting", "Login ho gaya - saare F&O stocks load ho rahe hain (2-3 min)")
         try:
-            ob.run_live(str(OUT), every=int(self.env.get("LIVE_EVERY") or 20))
+            ob.run_live(str(OUT), every=int(self.env.get("LIVE_EVERY") or 30))
             self.status("closed", "Market band - aaj ka board save ho gaya")
         except Exception as e:
             log(traceback.format_exc())

@@ -703,20 +703,25 @@ function drawFlow(){
   var sig = now - TW0 < TW_MS ? null : [W, H, lo, hi, y0, TW0, D.updated].join('|'), csig = sig && sig === PCACHE.sig;
   if (!csig) PCACHE = {sig: sig, p: {}};
   x.save(); if (rev < 1) { x.beginPath(); x.rect(0, 0, cx0 + (cx1 - cx0) * rev + 2, H); x.clip(); }
-  x.globalCompositeOperation = 'source-over'; x.lineWidth = 1.15; x.lineJoin = 'round'; x.lineCap = 'round';
+  x.globalCompositeOperation = 'source-over'; x.lineWidth = 1; x.lineJoin = 'round'; x.lineCap = 'round';
+  // only the biggest movers stand out; the rest stay as a light backdrop
+  var MOV = {}; syms.slice().sort(function(a, b){ return Math.abs(D.stocks[b].pChange) - Math.abs(D.stocks[a].pChange); }).forEach(function(k, r){ MOV[k] = r; });
+  var TOPN = mob ? 25 : 45;
   syms.forEach(function(k){
     var q = PATHS[k]; if (q.n < 1 || k === HL) return;
     var foc = inFocus(k), sel = (HSEC || FOCUS) && foc, up = D.stocks[k].pChange >= 0;
     var path = P2[k] = (csig && PCACHE.p[k]) || (PCACHE.p[k] = smoothPath(q, X, Y, y0));
-    x.lineWidth = sel ? 1.7 : 1.15;
+    var star = MOV[k] < TOPN;
+    x.lineWidth = sel ? 1.6 : star ? 1.1 : 0.8;
     x.strokeStyle = sel ? (up ? 'rgba(57,255,122,.95)' : 'rgba(255,59,92,.95)')
       : !foc ? 'rgba(255,255,255,.025)'
-      : up ? 'rgba(57,255,122,.5)' : 'rgba(255,59,92,.46)';
+      : star ? (up ? 'rgba(57,255,122,.6)' : 'rgba(255,59,92,.55)')
+      : up ? 'rgba(57,255,122,.11)' : 'rgba(255,59,92,.10)';
     x.stroke(path);
   });
   if (fl) {
     var big = syms.slice().sort(function(a, b){ return Math.abs(D.stocks[b].pChange) - Math.abs(D.stocks[a].pChange); });
-    var lim = mob ? 40 : 110;
+    var lim = mob ? 25 : 45;
     big.forEach(function(k, r){
       var path = P2[k]; if (!path || !inFocus(k) || (r >= lim && !(HSEC || FOCUS))) return;
       // small white dot travelling along the line, left -> funnel, looping

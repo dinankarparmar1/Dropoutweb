@@ -604,7 +604,7 @@ def score_stock(candles, prev_close, oi_change_pct=None, now_ts=None):
     side_ok = (direction > 0 and price >= vwap) or (direction < 0 and price <= vwap)
     good = bool(setup and setup["grade"] in ("A", "B") and setup["status"] in ("confirmed", "in zone", "waiting"))
     if setup and setup.get("grade") == "A+" and setup["status"] == "confirmed":
-        gate = "A+ signal"                               # backtested rule stands on its own
+        gate = "A+ setup"                               # backtested rule stands on its own
     elif choppy:
         gate = "choppy · no signal"
     elif score >= SIGNAL_CUT and side_ok and good:

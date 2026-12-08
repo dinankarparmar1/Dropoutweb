@@ -869,6 +869,7 @@ function closeDetail(){
   if (!CUR) return;
   $('modal').classList.remove('on'); CUR = null;
   if (CHART) { CHART.chart.remove(); CHART = null; $('obc').innerHTML = ''; }
+  liveBarOff();
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
 }
 window.addEventListener('hashchange', function(){ var h = decodeURIComponent(location.hash.slice(1)).toUpperCase(); if (D && D.stocks[h]) openDetail(h); });
@@ -1015,6 +1016,48 @@ function tfBar(){
     tfBar(); if (CUR) drawDetail();
   }; });
 }
+// live candle: listen to this one stock's forming bar (server pushes every ~3 s)
+var LIVEBAR = {ref: null, sym: null};
+function liveBar(sym){
+  if (LIVEBAR.sym === sym) return;
+  liveBarOff();
+  if (!FB.live || !sym) return;
+  LIVEBAR.sym = sym;
+  LIVEBAR.ref = firebase.database().ref('ob/bars/' + sym.replace(/\./g, '_'));
+  LIVEBAR.ref.on('value', function(snap){
+    var b = snap.val(), s = D && D.stocks[sym];
+    if (!b || !s || CUR !== sym) return;
+    var cs = s.candles || (s.candles = []), last = cs[cs.length - 1];
+    if (last && last[0] === b[0]) cs[cs.length - 1] = b; else if (!last || b[0] > last[0]) cs.push(b); else return;
+    s.price = b[4];
+    if (s.price && s.prev_close) s.pChange = +((s.price - s.prev_close) / s.prev_close * 100).toFixed(2);
+    if (CHART && CHART.sym === sym) tickChart(sym, b);
+  });
+}
+// test hook (only with ?obtest=1): feed a forming bar as if it came from the server
+if (/[?&]obtest=1/.test(location.search)) window.__obTick = function(b){ var s = D.stocks[CUR]; var cs = s.candles, last = cs[cs.length - 1]; if (!b) return last.slice(); if (last[0] === b[0]) cs[cs.length - 1] = b; else cs.push(b); s.price = b[4]; tickChart(CUR, b); return CHART.bars.length; };
+function liveBarOff(){ if (LIVEBAR.ref) LIVEBAR.ref.off(); LIVEBAR = {ref: null, sym: null}; }
+function tickChart(sym, b){
+  var C = CHART, T = function(t){ return t + IST_S; }, last = C.bars[C.bars.length - 1];
+  var d = new Date((b[0] + IST_S) * 1000), m = d.getUTCHours() * 60 + d.getUTCMinutes() - 555;
+  var same = last && dayKey(last[0]) === dayKey(b[0]) && Math.floor(Math.max(0, m) / TF) === Math.floor(Math.max(0, (function(t){ var q = new Date((t + IST_S) * 1000); return q.getUTCHours() * 60 + q.getUTCMinutes() - 555; })(last[0])) / TF);
+  if (!C.raw) C.raw = [];
+  var rl = C.raw[C.raw.length - 1];
+  if (rl && rl[0] === b[0]) C.raw[C.raw.length - 1] = b.slice(); else C.raw.push(b.slice());
+  var bar;
+  if (same) {   // fold every 5m bar of this bucket into one
+    var parts = C.raw.filter(function(r){ return r[0] >= last[0] && dayKey(r[0]) === dayKey(last[0]); });
+    bar = [last[0], parts[0][1], Math.max.apply(null, parts.map(function(r){ return r[2]; })), Math.min.apply(null, parts.map(function(r){ return r[3]; })), b[4], parts.reduce(function(a, r){ return a + r[5]; }, 0)];
+    C.bars[C.bars.length - 1] = bar;
+  } else {
+    bar = b.slice(); C.bars.push(bar); C.byT[bar[0]] = C.bars.length - 1;
+  }
+  C.candle.update({time: T(bar[0]), open: bar[1], high: bar[2], low: bar[3], close: bar[4]});
+  C.vol.update({time: T(bar[0]), value: bar[5], color: bar[4] >= bar[1] ? 'rgba(57,255,122,.32)' : 'rgba(255,59,92,.32)'});
+  legend(sym, bar, C.bars.length > 1 ? C.bars[C.bars.length - 2][4] : null, C.vw[bar[0]]);
+  var s = D.stocks[sym];
+  $('m-sub').innerHTML = esc(s.sector) + ' · ₹' + f2(s.price) + ' <span class="' + (s.pChange >= 0 ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span> · ' + esc(sectorAvgText(s.sector)) + ' · <span class="up">● LIVE</span>';
+}
 function obChart(sym, s, cs, z, lb, bull){
   var L = window.LightweightCharts, el = $('obc');
   if (HIST[sym] === undefined) { loadHist(sym).then(function(){ if (CUR === sym) drawDetail(); }); }
@@ -1022,6 +1065,7 @@ function obChart(sym, s, cs, z, lb, bull){
   var seen = {}, raw = (HIST[sym] || []).concat(cs.filter(function(c){ return dayKey(c[0]) === today; }))
     .filter(function(c){ if (seen[c[0]]) return false; seen[c[0]] = 1; return true; }).sort(function(a, b){ return a[0] - b[0]; });
   var bars = agg(raw, TF);
+  liveBar(sym);
   if (!CHART || CHART.sym !== sym) {
     if (CHART) CHART.chart.remove();
     el.innerHTML = '';
@@ -1049,7 +1093,7 @@ function obChart(sym, s, cs, z, lb, bull){
     tfBar();
   }
   var C = CHART, T = function(t){ return t + IST_S; };   // show IST on the time axis
-  C.bars = bars; C.byT = {}; bars.forEach(function(b, i){ C.byT[b[0]] = i; });
+  C.bars = bars; C.raw = raw.map(function(r){ return r.slice(); }); C.byT = {}; bars.forEach(function(b, i){ C.byT[b[0]] = i; });
   C.candle.setData(bars.map(function(c){ return {time: T(c[0]), open: c[1], high: c[2], low: c[3], close: c[4]}; }));
   C.vol.setData(bars.map(function(c){ return {time: T(c[0]), value: c[5], color: c[4] >= c[1] ? 'rgba(57,255,122,.32)' : 'rgba(255,59,92,.32)'}; }));
   var pv = 0, vv = 0, vw = [], vmap = {};

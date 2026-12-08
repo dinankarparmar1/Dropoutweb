@@ -326,3 +326,9 @@ def test_rank_delta_between_builds():
     b = ob.build(rows)
     assert all(b["stocks"][s]["rank_delta"] == 0 for s in b["board"]["bullish"])
     assert sum(b["depth"]["up"]) == b["bull_count"] and b["leading"]["avg"] >= b["lagging"]["avg"]
+
+
+def test_feed_bars_gives_forming_candle():
+    feed = ob.KiteFeed(None)
+    feed.state = {"M&M": {"candles": [[100, 1, 2, 0.5, 1.5, 10], [400, 1.5, 3, 1.4, 2.2, 7]]}}
+    assert feed.bars() == {"M&M": [400, 1.5, 3, 1.4, 2.2, 7]}

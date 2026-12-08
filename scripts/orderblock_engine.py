@@ -63,6 +63,7 @@ CHOP_LEN = 20
 CHOP_ER = 0.20            # efficiency ratio below this = choppy -> score 0
 SIGNAL_CUT = 55           # score needed (plus right side of VWAP) for a 'signal' gate
 BOARD_SIZE = 20           # per side (20 bull + 20 bear on the board)
+TICK_S = 3                # live candle push between full board updates (one Kite /quote call each)
 OPEN_SKIP_MIN = 5         # 09:15-09:20 is the opening rush: strength restarts after it
 OR_MIN = 15               # opening range used as the first structure level
 OB_LOOKBACK = 12          # bars to look back from a break for the order-block candle
@@ -451,6 +452,7 @@ def score_stock(candles, prev_close, oi_change_pct=None, now_ts=None):
 
     return {
         "price": round(price, 2),
+        "prev_close": round(prev_close, 2) if prev_close else None,
         "path": path,
         "path_t": [_ts(c[0]) for c in today],
         "vwap": round(vwap, 2),
@@ -674,6 +676,15 @@ class KiteFeed:
                 last[2], last[3], last[4] = max(last[2], ltp), min(last[3], ltp), ltp
             if cum is not None and v["vol0"] is not None:
                 c[-1][5] = max(0, cum - v["vol0"])
+
+    def bars(self):
+        """The candle that is forming right now, per stock: {SYM: [t, o, h, l, c, v]}."""
+        out = {}
+        for sym, v in self.state.items():
+            c = v["candles"][-1] if v["candles"] else None
+            if c:
+                out[sym.replace(".", "_")] = [_ts(c[0]), round(c[1], 2), round(c[2], 2), round(c[3], 2), round(c[4], 2), int(c[5])]
+        return out
 
     def rows(self):
         for sym, v in self.state.items():
@@ -1024,6 +1035,12 @@ class FirebasePush:
 
     hist_day = None
 
+    def push_bars(self, bars):
+        """Forming candle of every stock. The page listens to one stock's child only."""
+        r = self.r.put(f"{self.db}/ob/bars.json", params={"auth": self._auth()},
+                       data=json.dumps(bars, separators=(",", ":")), timeout=20)
+        r.raise_for_status()
+
     def push(self, payload, force_candles=False):
         tok = self._auth()
         hist = payload.get("_hist") or {}
@@ -1062,6 +1079,7 @@ def run_live(out, every=20, debug=False):
         print("Firebase not configured - live data only on this laptop.", flush=True)
     print(f"LIVE: {n} stocks loaded. Updating every {every}s - keep this window open. Ctrl+C to stop.", flush=True)
     closed_written = False
+    next_full = time.time() + every
     while True:
         now = datetime.now(IST)
         if now.weekday() >= 5 or now.hour * 60 + now.minute > 15 * 60 + 35:
@@ -1077,17 +1095,23 @@ def run_live(out, every=20, debug=False):
         t0 = time.time()
         try:
             feed.refresh()
-            p = write_payload(feed.rows(), "kite", out, time.time())
-            if fb:
-                fb.push(p)
-            b = p["board"]
-            print(f"{now:%H:%M:%S}  ▲{p['bull_count']} ▼{p['bear_count']}  "
-                  f"top bull {', '.join(b['bullish'][:3])} | top bear {', '.join(b['bearish'][:3])}", flush=True)
+            if t0 >= next_full:                      # full board: scores, zones, picks
+                next_full = t0 + every
+                p = write_payload(feed.rows(), "kite", out, time.time())
+                if fb:
+                    fb.push(p)
+                    fb.push_bars(feed.bars())
+                b = p["board"]
+                print(f"{now:%H:%M:%S}  ▲{p['bull_count']} ▼{p['bear_count']}  "
+                      f"top bull {', '.join(b['bullish'][:3])} | top bear {', '.join(b['bearish'][:3])}", flush=True)
+            elif fb:                                 # in between: just the live candles
+                fb.push_bars(feed.bars())
         except KeyboardInterrupt:
             raise
         except Exception as e:      # network blip: keep going
             print(f"{now:%H:%M:%S}  update failed ({e}) - retrying", flush=True)
-        time.sleep(max(1, every - (time.time() - t0)))
+        step = TICK_S if fb else every
+        time.sleep(max(0.5, min(step - (time.time() - t0), next_full - time.time()) if fb else step - (time.time() - t0)))
 
 
 def main():

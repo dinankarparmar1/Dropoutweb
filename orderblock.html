@@ -563,7 +563,7 @@ function fitKeep(c){
   var x = c.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); return {x: x, w: r.width, h: r.height};
 }
 // tween: on every update lines glide from where they were and grow into new bars
-var PREV = {}, PREV_N = {}, TW0 = 0, TW_MS = 1400;
+var PREV = {}, PREV_N = {}, TW0 = 0, TW_MS = 1400, INTRO0 = 0, INTRO_MS = 1600;
 function ease(t){ return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); }
 function curPath(k, now){
   var tg = D.stocks[k].path, fr = PREV[k], e = ease((now - TW0) / TW_MS);
@@ -581,11 +581,19 @@ function snapPaths(){
   TW0 = now;
 }
 // smooth curve through the points (midpoint quadratic: no overshoot), cut at fractional length n
-function smoothPath(q, X, Y){
-  var v = q.v, n = q.n, m = Math.ceil(n), pts = [], p = new Path2D();
-  for (var i = 0; i < m - 1; i++) pts.push([X(i), Y(v[i])]);
-  pts.push([X(n - 1), Y(q.end)]);
-  if (pts.length === 1) { p.moveTo(pts[0][0], pts[0][1]); p.lineTo(pts[0][0] + .5, pts[0][1]); return p; }
+// light display-only smoothing (2 passes of a 1-2-1 filter; last value kept exact)
+function soft(v){
+  for (var pass = 0; pass < 2; pass++) {
+    var o = v.slice();
+    for (var i = 1; i < v.length - 1; i++) o[i] = (v[i - 1] + 2 * v[i] + v[i + 1]) / 4;
+    v = o;
+  }
+  return v;
+}
+function smoothPath(q, X, Y, y0){
+  var v = soft(q.v), n = Math.max(1, q.n), m = Math.ceil(n), pts = [[X(0), y0]], p = new Path2D();
+  for (var i = 0; i < m - 1; i++) pts.push([X((i + 1) / n), Y(v[i])]);
+  pts.push([X(1), Y(q.end)]);
   p.moveTo(pts[0][0], pts[0][1]);
   for (var j = 1; j < pts.length - 1; j++) p.quadraticCurveTo(pts[j][0], pts[j][1], (pts[j][0] + pts[j + 1][0]) / 2, (pts[j][1] + pts[j + 1][1]) / 2);
   p.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
@@ -597,7 +605,7 @@ var LOOP = 0, LAST = 0;
 function loop(t){
   LOOP = requestAnimationFrame(loop);
   if (!D || VIEW !== 'flow' || document.hidden) return;
-  var tween = t - TW0 < TW_MS + 50;
+  var tween = t - TW0 < TW_MS + 50 || t - INTRO0 < INTRO_MS + 50;
   if (!tween && (RM || t - LAST < (mobile() ? 50 : 33))) return;
   LAST = t; drawFlow();
 }
@@ -610,11 +618,13 @@ function drawFlow(){
   var syms = Object.keys(D.stocks), all = [], PATHS = {};
   syms.forEach(function(k){ var q = PATHS[k] = curPath(k, now); q.v.forEach(function(v){ all.push(T(v)); }); });
   var lo = Math.min.apply(null, all.concat([T(-0.5)])), hi = Math.max.apply(null, all.concat([T(0.5)]));
-  var pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
-  function Y(v){ return top + (hi - T(v)) / (hi - lo) * (bot - top); }
-  function X(i){ return cx0 + i / (SESSION_BARS - 1) * (cx1 - cx0); }
-  var y0 = Y(0);
+  var nUp = syms.filter(function(k){ return D.stocks[k].pChange >= 0; }).length;
+  var y0 = top + (bot - top) * Math.max(0.15, Math.min(0.85, nUp / Math.max(1, syms.length)));
+  // each side fills its own half: greens reach the top, reds reach the bottom
+  function Y(v){ var t = T(v); return t >= 0 ? y0 - t / hi * (y0 - top - 3) : y0 + t / lo * (bot - 3 - y0); }
+  function X(f){ return cx0 + f * (cx1 - cx0); }
   x.clearRect(0, 0, W, H);
+  var rev = RM ? 1 : ease((now - INTRO0) / INTRO_MS);
 
   var gu = x.createLinearGradient(0, top, 0, y0); gu.addColorStop(0, 'rgba(57,255,122,0)'); gu.addColorStop(1, 'rgba(57,255,122,.07)');
   x.fillStyle = gu; x.fillRect(cx0, top, cx1 - cx0, y0 - top);
@@ -659,29 +669,14 @@ function drawFlow(){
     x.globalAlpha = 1;
   });
 
-  // hour grid + NOW marker, so a half-day line reads as "live till now", not stuck
-  var nIdx = 0; syms.forEach(function(k){ nIdx = Math.max(nIdx, PATHS[k].n); });
-  var nowX = X(Math.max(0, nIdx - 1)), liveDay = nIdx > 1 && nIdx < SESSION_BARS - 0.5;
-  x.strokeStyle = 'rgba(255,255,255,.045)'; x.lineWidth = 1;
-  for (var hm = 60; hm < 375; hm += 60) { var gx = X(hm / INT_MIN); x.beginPath(); x.moveTo(gx, top); x.lineTo(gx, bot); x.stroke(); }
-  if (liveDay) {
-    x.fillStyle = 'rgba(255,255,255,.018)'; x.fillRect(nowX, top, cx1 - nowX, bot - top);
-    x.setLineDash([3, 4]); x.strokeStyle = 'rgba(255,255,255,.35)';
-    x.beginPath(); x.moveTo(nowX, top - 8); x.lineTo(nowX, bot); x.stroke(); x.setLineDash([]);
-    var mins = 555 + Math.round((nIdx - 1) * INT_MIN), tl = 'NOW ' + two(Math.floor(mins / 60)) + ':' + two(mins % 60);
-    x.font = '700 9.5px JetBrains Mono, monospace';
-    var tw0 = x.measureText(tl).width + 10, tx = Math.min(nowX - tw0 / 2, cx1 - tw0);
-    x.fillStyle = 'rgba(57,255,122,.14)'; x.fillRect(tx, top - 20, tw0, 13);
-    x.fillStyle = G; x.fillText(tl, tx + 5, top - 10);
-  }
-
-  // every stock's intraday path — smoothed curves, with light pulses flowing toward NOW
+  // every stock's path — fans out from one point on the zero line, runs the full width into the funnel
   var fl = flowOn(), tsec = now / 1000, P2 = {};
+  x.save(); if (rev < 1) { x.beginPath(); x.rect(0, 0, cx0 + (cx1 - cx0) * rev + 2, H); x.clip(); }
   x.globalCompositeOperation = 'lighter'; x.lineWidth = 1; x.lineJoin = 'round'; x.lineCap = 'round';
   syms.forEach(function(k){
     var q = PATHS[k]; if (q.n < 1 || k === HL) return;
     var foc = inFocus(k), sel = (HSEC || FOCUS) && foc, up = D.stocks[k].pChange >= 0;
-    var path = P2[k] = smoothPath(q, X, Y);
+    var path = P2[k] = smoothPath(q, X, Y, y0);
     x.lineWidth = sel ? 1.6 : 1;
     x.strokeStyle = sel ? (up ? 'rgba(57,255,122,.95)' : 'rgba(255,59,92,.95)')
       : !foc ? 'rgba(255,255,255,.025)'
@@ -703,20 +698,20 @@ function drawFlow(){
   // glowing heads at the live end of each line
   syms.forEach(function(k){
     var q = PATHS[k]; if (q.n < 1 || !inFocus(k) || k === HL) return;
-    var up = D.stocks[k].pChange >= 0, hx = X(q.n - 1), hy = Y(q.end);
+    var up = D.stocks[k].pChange >= 0, hx = cx1, hy = Y(q.end);
     var pulse = fl ? 0.55 + 0.45 * Math.sin(tsec * 2.4 + hashK(k) % 7) : 1;
     x.fillStyle = up ? 'rgba(57,255,122,' + (0.25 * pulse).toFixed(3) + ')' : 'rgba(255,59,92,' + (0.25 * pulse).toFixed(3) + ')';
     x.beginPath(); x.arc(hx, hy, 3.2, 0, 6.2832); x.fill();
     x.fillStyle = up ? 'rgba(57,255,122,.7)' : 'rgba(255,59,92,.7)';
     x.beginPath(); x.arc(hx, hy, 1.1, 0, 6.2832); x.fill();
   });
-  x.globalCompositeOperation = 'source-over';
+  x.globalCompositeOperation = 'source-over'; x.restore();
 
   // focused sector: name every one of its stocks at the end of its line
   var fsec = HSEC || FOCUS;
   if (fsec) {
     var ends = syms.filter(function(k){ return D.stocks[k].sector === fsec && PATHS[k].n >= 1; })
-      .map(function(k){ var q = PATHS[k]; return {k: k, x: X(q.n - 1), y: Y(q.end), up: D.stocks[k].pChange >= 0}; })
+      .map(function(k){ var q = PATHS[k]; return {k: k, x: cx1, y: Y(q.end), up: D.stocks[k].pChange >= 0}; })
       .sort(function(a, b){ return a.y - b.y; });
     ends.forEach(function(e, i){ e.ly = i ? Math.max(e.y, ends[i - 1].ly + 11) : e.y; });
     x.font = '700 9.5px JetBrains Mono, monospace'; x.textAlign = 'right';
@@ -761,17 +756,15 @@ function drawFlow(){
   if (HL && D.stocks[HL]) {
     var s = D.stocks[HL];
     x.strokeStyle = '#fff'; x.lineWidth = 2.4; x.shadowColor = s.pChange >= 0 ? G : R; x.shadowBlur = 12;
-    var hq = PATHS[HL]; x.lineJoin = 'round'; x.stroke(smoothPath(hq, X, Y));
+    var hq = PATHS[HL]; x.lineJoin = 'round'; x.stroke(smoothPath(hq, X, Y, y0));
     x.shadowBlur = 0;
-    if (FUNNEL[HL] != null && hq.n >= 1) { x.lineWidth = 1; x.beginPath(); x.moveTo(X(hq.n - 1), Y(hq.end)); x.lineTo(fx1, FUNNEL[HL]); x.stroke(); }
+    if (FUNNEL[HL] != null && hq.n >= 1) { x.lineWidth = 1; x.beginPath(); x.moveTo(cx1, Y(hq.end)); x.lineTo(fx1, FUNNEL[HL]); x.stroke(); }
   }
 
-  x.font = '9.5px JetBrains Mono, monospace'; x.fillStyle = '#4d5551';
-  [['09:15', 0], ['11:15', 120], ['13:15', 240], ['15:15', 360]].forEach(function(t){ x.fillText(t[0], Math.min(X(Math.min(SESSION_BARS - 1, t[1] / INT_MIN)), cx1 - 34), H - 8); });
 
   $('c-bull').textContent = ups.length; $('c-bear').textContent = dns.length;
   $('ctr').style.right = (W - fx0 + 10) + 'px';
-  GEO = {Y: Y, cx0: cx0, cx1: cx1, fx1: fx1};
+  GEO = {Y: Y, cx0: cx0, cx1: cx1, fx1: fx1, y0: y0};
   document.querySelectorAll('.card').forEach(function(c){ c.classList.toggle('dim', !inFocus(c.dataset.sym)); });
 }
 
@@ -780,6 +773,13 @@ function drawLinks(){
   if (!D || mobile()) return;
   var g = fit($('links')), x = g.x, st = $('stage').getBoundingClientRect(), fl = $('flow').getBoundingClientRect();
   x.clearRect(0, 0, g.w, g.h);
+  if (GEO && GEO.y0 != null) {
+    var bu = $('bull').getBoundingClientRect(), be = $('bear').getBoundingClientRect();
+    var zx0 = fl.right - st.left, zy0 = GEO.y0 + (fl.top - st.top), zx1 = bu.left - st.left - 4, zy1 = (bu.bottom + be.top) / 2 - st.top, zm = (zx0 + zx1) / 2;
+    x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 1.6; x.shadowColor = '#fff'; x.shadowBlur = 8;
+    x.beginPath(); x.moveTo(zx0, zy0); x.bezierCurveTo(zm, zy0, zm, zy1, zx1, zy1); x.lineTo(bu.right - st.left, zy1); x.stroke(); x.shadowBlur = 0;
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(zx1, zy1, 3, 0, 6.2832); x.fill();
+  }
   document.querySelectorAll('.card').forEach(function(c){
     var sym = c.dataset.sym, fy = FUNNEL[sym]; if (fy == null) return;
     var r = c.getBoundingClientRect(), bull = c.classList.contains('bull'), on = sym === HL;
@@ -826,8 +826,12 @@ function pick(mx, my){
   if (mx > GEO.cx1 && mx <= GEO.fx1) {
     Object.keys(FUNNEL).forEach(function(k){ var d = Math.abs(FUNNEL[k] - my); if (!best || d < best.d) best = {k: k, d: d}; });
   } else if (mx >= GEO.cx0 && mx <= GEO.cx1) {
-    var i = Math.round((mx - GEO.cx0) / (GEO.cx1 - GEO.cx0) * (SESSION_BARS - 1));
-    Object.keys(D.stocks).forEach(function(k){ var p = D.stocks[k].path; if (p.length <= i) return; var d = Math.abs(GEO.Y(p[i]) - my); if (!best || d < best.d) best = {k: k, d: d}; });
+    var f = (mx - GEO.cx0) / (GEO.cx1 - GEO.cx0);
+    Object.keys(D.stocks).forEach(function(k){
+      var p = D.stocks[k].path; if (!p.length) return;
+      var u = f * p.length - 1, a = Math.floor(u), r = u - a, va = a < 0 ? 0 : p[Math.min(a, p.length - 1)], vb = p[Math.min(a + 1, p.length - 1)];
+      var d = Math.abs(GEO.Y(va + (vb - va) * r) - my); if (!best || d < best.d) best = {k: k, d: d};
+    });
     if (best && best.d > 14) best = null;
   }
   return best && best.k;
@@ -1346,7 +1350,7 @@ function applyData(d){
     var first = !D;
     snapPaths();
     D = d;
-    if (first) { TW0 = performance.now(); Object.keys(d.stocks).forEach(function(k){ PREV[k] = d.stocks[k].path; PREV_N[k] = 1; }); }
+    if (first) INTRO0 = performance.now();
     INT_MIN = d.interval === '5minute' ? 5 : 15; SESSION_BARS = Math.round(375 / INT_MIN);
     var open = istOpen();
     var fresh = Date.now() - new Date(d.updated).getTime() < 120000;

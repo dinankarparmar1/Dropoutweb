@@ -70,6 +70,8 @@ def print_rules():
       ob/        live board  - read: approved members (allowed/<email>) ; write: the laptop writer
       allowed/   approvals   - read own entry (or admin) ; write: admin or writer
       requests/  access asks - each signed-in user writes only their own ; admin reads all
+      journal/   trading journal - each user reads/writes only their own
+      profiles/  avatar, name, preferences - each user reads/writes only their own
     """
     vals = env_values()
     admins = [e.strip().lower() for e in vals.get("ADMIN_EMAILS", "").split(",") if e.strip()]
@@ -104,7 +106,14 @@ def print_rules():
                 "email": {".validate": "newData.isString() && newData.val() === auth.token.email || " + admin},
                 "status": {".validate": "newData.val() === 'pending' || " + admin},
                 "ts": {".validate": "newData.isNumber()"},
-                "$other": {".validate": False}}}}}
+                "$other": {".validate": False}}},
+        # each signed-in member keeps their own trading journal and profile; nobody else can read them
+        "journal": {
+            "$uid": {".read": f"{verified} && auth.uid === $uid",
+                     ".write": f"{verified} && auth.uid === $uid"}},
+        "profiles": {
+            "$uid": {".read": f"{verified} && auth.uid === $uid",
+                     ".write": f"{verified} && auth.uid === $uid"}}}}
     print("\nCopy everything below into Firebase console > Realtime Database > Rules, then Publish:\n")
     print(json.dumps(rules, indent=2))
 

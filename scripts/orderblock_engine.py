@@ -77,6 +77,11 @@ STOP_ATR = 0.5            # stop sits 0.5 ATR beyond the far edge of the zone (t
 TARGET_R = 2.0            # fixed 2R target; 3R shown as the stretch level
 SWEEP_LOOK = 10           # bars before the OB candle whose extreme it must run (liquidity sweep)
 EMA_FAST, EMA_SLOW = 9, 15
+# --- A+ rule (research Dec 2026, docs/ob-backtest.md): 15-minute order block, price back in the zone,
+#     an INVERTED HAMMER (bull: long upper wick / bear: long lower wick) closing on the right side of VWAP
+#     with volume >= 1.2x the previous 20 fifteen-minute bars -> enter at its close, SL zone + 0.5 ATR, 2R
+APLUS_TF = 15
+APLUS_VOL = 1.2
 
 # Sector map for common F&O names; anything missing shows as "Others".
 SECTORS = {
@@ -436,6 +441,101 @@ def grade_setup(setup, d, day, off, ema_f, ema_s, atr_v, pchg):
     }
 
 
+def to_tf(candles, tf=APLUS_TF, now_ts=None):
+    """Group 5-minute candles into tf-minute bars aligned to 09:15. A bar is used only once all of its
+    5-minute bars are finished (or the session ended)."""
+    out, cur, key = [], None, None
+    per = tf // INTERVAL_MIN
+    for c in candles:
+        m = _minutes_from_open(c[0])
+        k = (_day_key(c[0]), m // tf)
+        if k != key:
+            if cur: out.append(cur)
+            key, cur = k, [c[0], c[1], c[2], c[3], c[4], c[5], 1]
+        else:
+            cur[2] = max(cur[2], c[2]); cur[3] = min(cur[3], c[3]); cur[4] = c[4]; cur[5] += c[5]; cur[6] += 1
+    if cur: out.append(cur)
+    if out and now_ts is not None:
+        last = out[-1]
+        end = _ts(last[0]) - (_minutes_from_open(last[0]) % tf) * 60 + tf * 60
+        if end > now_ts:
+            out.pop()                                   # still forming
+    return [b[:6] for b in out]
+
+
+def inverted_hammer(o, h, l, c, d):
+    """Bull: long upper wick (>= 2x body), small lower wick. Bear: the mirror (long lower wick)."""
+    rng_ = max(h - l, 1e-9); body = abs(c - o)
+    if body <= 0.05 * rng_:
+        return False
+    up_w, lo_w = h - max(o, c), min(o, c) - l
+    if d > 0:
+        return up_w >= 2 * body and lo_w <= 0.6 * body + 0.1 * rng_
+    return lo_w >= 2 * body and up_w <= 0.6 * body + 0.1 * rng_
+
+
+def aplus_setup(candles, d, now_ts=None):
+    """15-minute A+ trade plan for direction d, or None. Same rules as the Dec 2026 research run."""
+    bars = to_tf(candles, APLUS_TF, now_ts)
+    if len(bars) < 30 or d == 0:
+        return None
+    days = split_days(bars)
+    day = days[-1]
+    off = len(bars) - len(day)
+    if len(day) < 4:
+        return None
+    atrs = atr(bars)
+    vols = [b[5] for b in bars]
+    pv = vv = 0.0
+    vwap = []
+    for b in day:
+        pv += (b[2] + b[3] + b[4]) / 3 * b[5]; vv += b[5]
+        vwap.append(pv / vv if vv else b[4])
+    best = None
+    for s in find_setups(day, d):
+        i = s["i"]
+        if _minutes_from_open(day[i][0]) >= 14 * 60 + 45 - 555:
+            continue
+        near, far = (s["top"], s["bottom"]) if d > 0 else (s["bottom"], s["top"])
+        stop = far - d * max(0.5 * (atrs[off + i] or 0), 0.05)
+        plan = None
+        for k in range(i + 1, len(day)):
+            o_, h_, l_, c_ = day[k][1], day[k][2], day[k][3], day[k][4]
+            if plan is None:
+                if _minutes_from_open(day[k][0]) > 15 * 60 - 555 or (c_ - far) * d < 0:
+                    break
+                lo_k = max(i + 1, k - 2)
+                touched = min(x[3] for x in day[lo_k:k + 1]) <= near if d > 0 else max(x[2] for x in day[lo_k:k + 1]) >= near
+                if not touched or not inverted_hammer(o_, h_, l_, c_, d):
+                    continue
+                g = off + k
+                prev = [x for x in vols[max(0, g - 20):g] if x > 0]
+                volr = vols[g] / (sum(prev) / len(prev)) if prev else 0
+                if (c_ - vwap[k]) * d < 0 or volr < APLUS_VOL or (c_ - stop) * d <= 0:
+                    continue
+                risk = (c_ - stop) * d
+                plan = {"k": k, "entry": c_, "stop": stop, "risk": risk, "vol_x": round(volr, 2), "status": "confirmed",
+                        "t": s["t"], "t_break": s["t_break"], "top": s["top"], "bottom": s["bottom"], "near": near}
+            else:
+                if (l_ <= plan["stop"]) if d > 0 else (h_ >= plan["stop"]):
+                    plan["status"] = "stopped"; break
+                if (h_ >= plan["entry"] + d * TARGET_R * plan["risk"]) if d > 0 else (l_ <= plan["entry"] + d * TARGET_R * plan["risk"]):
+                    plan["status"] = "target hit"; break
+        if plan:
+            best = plan                                  # newest qualifying setup wins
+    if not best:
+        return None
+    e, r = best["entry"], best["risk"]
+    return {
+        "zone": _tick(best["near"]), "zone_lo": _tick(best["bottom"]), "zone_hi": _tick(best["top"]),
+        "entry": _tick(e), "stop": _tick(best["stop"]), "t1": _tick(e + d * TARGET_R * r), "t2": _tick(e + d * (TARGET_R + 1) * r),
+        "target": _tick(e + d * TARGET_R * r), "stretch": _tick(e + d * (TARGET_R + 1) * r), "projected": False, "extra": [],
+        "rr": TARGET_R, "risk": round(r, 2), "status": best["status"], "grade": "A+", "pattern": "Inverted Hammer",
+        "tf": APLUS_TF, "vol_x": best["vol_x"], "sweep": False, "ema_ok": True, "day_ok": True, "vwap_ok": True,
+        "dist_pct": 0.0, "t": best["t"], "t_break": best["t_break"], "t_entry": _ts(day[best["k"]][0]),
+    }
+
+
 # ============================================================ scoring
 def score_stock(candles, prev_close, oi_change_pct=None, now_ts=None):
     closes = [c[4] for c in candles]
@@ -494,13 +594,18 @@ def score_stock(candles, prev_close, oi_change_pct=None, now_ts=None):
             if g and g["status"] not in ("invalid",):
                 setup = g
                 break
+        ap = aplus_setup(candles, direction, now_ts)
+        if ap and (ap["status"] == "confirmed" or not setup):
+            setup = ap
         if setup:
             setup["dist_pct"] = round((price - setup["entry"]) / price * 100, 2) if price else 0
 
     rr = setup["rr"] if setup else None
     side_ok = (direction > 0 and price >= vwap) or (direction < 0 and price <= vwap)
     good = bool(setup and setup["grade"] in ("A", "B") and setup["status"] in ("confirmed", "in zone", "waiting"))
-    if choppy:
+    if setup and setup.get("grade") == "A+" and setup["status"] == "confirmed":
+        gate = "A+ signal"                               # backtested rule stands on its own
+    elif choppy:
         gate = "choppy · no signal"
     elif score >= SIGNAL_CUT and side_ok and good:
         gate = "signal"
@@ -824,8 +929,15 @@ DEPTH_EDGES = [1, 2, 3, 4, 5]
 
 
 def pick_side(order, stocks, label):
-    """Top-3 picks: walk the ranked side, skip event risk / no setup, max 2 per sector."""
+    """Top-3 picks: live A+ setups first (board order), then walk the ranked side; skip event risk /
+    no setup, max 2 per sector."""
     picks, per_sector = [], {}
+    d = 1 if label == "BULLISH" else -1
+    # A+ is the backtested rule: it qualifies even when the stock is outside the top 20 on its side
+    live_aplus = sorted((s for s, r in stocks.items() if r["direction"] == d and r.get("fno", True)
+                         and (r.get("setup") or {}).get("grade") == "A+" and r["setup"]["status"] == "confirmed"
+                         and not r["event_risk"]), key=lambda s: -stocks[s]["score"])
+    order = live_aplus + [s for s in order if s not in live_aplus]
     for i, s in enumerate(order):
         r = stocks[s]
         sec = r["sector"]
@@ -850,7 +962,7 @@ def pick_side(order, stocks, label):
         picks.append(s)
         per_sector[sec] = per_sector.get(sec, 0) + 1
         r["pick"] = len(picks)
-        r["rule"] = f"PICK · {label} #{len(picks)}"
+        r["rule"] = f"PICK · {label} #{len(picks)}" + (" · A+" if r["setup"].get("grade") == "A+" else "")
     return picks
 
 

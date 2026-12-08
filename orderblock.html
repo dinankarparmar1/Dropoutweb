@@ -289,6 +289,9 @@ body.v-journal #lock,body.v-settings #lock{display:none !important;}
 .mrows span{display:block;font-size:9px;color:var(--m);letter-spacing:.12em;}
 .mrows b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
 .mgrid.six{grid-template-columns:repeat(6,1fr);}
+.pk.aplus{box-shadow:0 0 0 1.5px #f3d576,0 0 16px -4px rgba(243,213,118,.7);}
+.card.aplus{box-shadow:0 0 0 1.5px #f3d576,0 0 22px -4px rgba(243,213,118,.65) !important;}
+.card.aplus .hd .sym::after{content:'A+';margin-left:6px;font-size:9px;font-weight:800;color:#1a1305;background:#f3d576;border-radius:4px;padding:1px 4px;vertical-align:middle;}
 .legend .lgE9::before,.legend .lgE15::before,.legend .lgVW::before{content:'';display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle;background:#f3d576;}
 .legend .lgE15::before{background:#c084fc;} .legend .lgVW::before{background:#5b9bff;}
 .mgrid b.g{color:var(--g);} .mgrid b.r{color:var(--r);} .mgrid b.a{color:#f5a623;}
@@ -577,14 +580,15 @@ var COLS = [[13,14,15,16,17,18,19,20],[8,9,10,11,12],[4,5,6,7],[1,2,3]];
 function sizeOf(rank){ return rank <= 3 ? 'xl' : rank <= 7 ? 'l' : rank <= 12 ? 'm' : 's'; }
 function strength(sc){ var n = Math.max(1, Math.min(5, Math.round(sc / 20))); return '●●●●●'.slice(0, n) + '<span style="color:var(--md)">' + '●●●●●'.slice(0, 5 - n) + '</span>'; }
 function LB(s){ return {stop: 'SL', t1: 'TARGET', t2: '3R', ex: []}; }
-function gradeText(z){ return z && z.grade ? z.grade + (z.grade === 'A' ? ' ★' : '') : '—'; }
+function gradeText(z){ return z && z.grade ? z.grade + (z.grade === 'A+' ? ' ★★' : z.grade === 'A' ? ' ★' : '') : '—'; }
+function gradeCls(z){ return !z ? '' : z.grade === 'A+' || z.grade === 'A' ? 'g' : z.grade === 'B' ? 'a' : 'r'; }
 var STATUS_TXT = {'waiting': 'retest ka wait', 'in zone': 'zone mein · confirm ka wait', 'confirmed': 'entry confirmed', 'target hit': 'target hit ✓', 'stopped': 'SL hit', 'invalid': 'zone toot gaya'};
 function zone(s){ var z = s.setup; return z ? f0(z.zone_lo) + '–' + f0(z.zone_hi) : '—'; }
 function rrText(z){ return z && z.rr != null ? '1:' + z.rr.toFixed(1) : '—'; }
 function delta(s){ var d = s.rank_delta; if (!d) return ''; return '<span class="dl ' + (d > 0 ? 'u' : 'd') + '">' + (d > 0 ? '▲' : '▼') + Math.abs(d) + '</span>'; }
 function cardHTML(sym, s, side){
   var sz = sizeOf(s.rank), z = s.setup, lb = LB(s);
-  var cls = 'card ' + side + ' ' + sz + (s.pick ? ' pick' : '') + (s.event_risk ? ' risk' : '') + (s.new_top10 ? ' flash' : '');
+  var cls = 'card ' + side + ' ' + sz + (s.pick ? ' pick' : '') + (s.event_risk ? ' risk' : '') + (s.new_top10 ? ' flash' : '') + (z && z.grade === 'A+' && !PV() ? ' aplus' : '');
   var h = '<div class="' + cls + '" data-sym="' + esc(sym) + '">';
   h += '<div class="hd"><span class="sym">' + (s.pick ? '<span class="pkb">PICK ' + s.pick + '</span>' : '') + logoHTML(sym, sz === 'xl' ? 'big' : '') + nm(sym) + '</span><span class="rk">' + two(s.rank) + delta(s) + '</span></div>';
   if (sz === 'xl') {
@@ -955,7 +959,7 @@ function tipHTML(k){
     '<div class="r"><span>VWAP</span><span class="' + (s.vs_vwap_pct >= 0 ? 'up' : 'dn') + '">' + (s.vs_vwap_pct >= 0 ? '▲ above ' : '▼ below ') + f2(s.vwap) + '</span></div>' +
     '<div class="r"><span>EMA 9/15</span><span class="' + ((s.ema_trend || 0) >= 0 ? 'up' : 'dn') + '">' + (s.ema_trend == null ? '—' : s.ema_trend > 0 ? '▲ 9 above 15' : '▼ 9 below 15') + '</span></div>' +
     '<div class="r"><span>ZONE</span><span>' + (s.setup ? 'Grade ' + (PV() ? '•' : esc(s.setup.grade || '—')) + ' · ' + esc(STATUS_TXT[s.setup.status] || s.setup.status || '') : '—') + '</span></div>' +
-    '<div class="r"><span>GATE</span><span style="color:' + (s.gate === 'signal' ? G : '#8a948f') + '">' + esc(s.gate) + '</span></div>' +
+    '<div class="r"><span>GATE</span><span style="color:' + (/signal/.test(s.gate) ? G : '#8a948f') + '">' + esc(s.gate) + '</span></div>' +
     '<canvas id="tipsp"></canvas>';
 }
 function sectorAvgText(n){ var sc = D.sectors.filter(function(x){ return x.name === n; })[0]; return sc ? 'sector ' + pc(sc.avg) : ''; }
@@ -1171,7 +1175,7 @@ function drawDetail(){
     ['SL · STOP', z ? f2(z.stop) : '—', 'r'],
     ['TARGET · 2R', z ? f2(z.t1) : '—', 'g'],
     ['STRETCH · 3R', z ? f2(z.t2) : '—', 'g'],
-    ['GRADE', z ? gradeText(z) : '—', z && z.grade === 'A' ? 'g' : z && z.grade === 'B' ? 'a' : 'r'],
+    ['GRADE', z ? gradeText(z) : '—', gradeCls(z)],
     ['VWAP', f2(s.vwap), s.vs_vwap_pct >= 0 ? 'g' : 'r'],
     ['EMA 9', f2(s.ema9), (s.ema_trend || 0) >= 0 ? 'g' : 'r'],
     ['EMA 15', f2(s.ema15), '']
@@ -1186,6 +1190,7 @@ function drawDetail(){
     ['CONFIRMED ENTRY', !!(z && z.status === 'confirmed'), z ? (STATUS_TXT[z.status] || z.status) : 'no zone'],
     ['RISK / SHARE', !!z, z ? 'entry → SL = ₹' + f2(z.risk) + ' (' + (z.risk / s.price * 100).toFixed(2) + '%)' : '—'],
     ['EMA 9 / 15', !!(z && z.ema_ok), (s.ema_trend || 0) > 0 ? 'EMA 9 upar (bullish)' : 'EMA 9 neeche (bearish)'],
+    ['A+ PATTERN', !!(z && z.grade === 'A+'), z && z.grade === 'A+' ? 'Inverted Hammer · 15m · VWAP ✓ · vol ' + (z.vol_x || '—') + 'x' : '15m zone par Inverted Hammer + VWAP + vol ≥1.2x nahi'],
     ['LIQUIDITY SWEEP', !!(z && z.sweep), z && z.sweep ? 'OB candle ne liquidity li' : 'sweep nahi'],
     ['VWAP SIDE', (dir > 0 && s.vs_vwap_pct >= 0) || (dir < 0 && s.vs_vwap_pct <= 0), (s.vs_vwap_pct >= 0 ? 'above' : 'below') + ' VWAP']
   ];
@@ -1193,12 +1198,12 @@ function drawDetail(){
     ['STOCK', !!s.rank, s.rank ? 'top 20 on its side' : 'outside top 20'],
     ['SECTOR', !!(sec && sec.avg * dir > 0), sec ? short(sec.name) + ' ' + pc(sec.avg) : '—'],
     ['BREADTH', dir > 0 ? D.bull_count > D.bear_count : D.bear_count > D.bull_count, '▲' + D.bull_count + ' / ▼' + D.bear_count],
-    ['VWAP', chk[5][1], chk[5][2]]
+    ['VWAP', chk[6][1], chk[6][2]]
   ];
   var score = al.filter(function(a){ return a[1]; }).length;
   function row(a){ return '<div class="' + (a[1] ? 'ok' : 'no') + '"><i>' + (a[1] ? '✓' : '✗') + '</i><span>' + a[0] + ' · <b>' + esc(a[2]) + '</b></span></div>'; }
   $('m-check').innerHTML = s.event_risk ? '' : '<h4>10-SECOND READ</h4>' + chk.map(row).join('') +
-    '<h4>ALIGNMENT ' + score + '/4 · ' + (score === 4 ? 'full attention' : score === 3 ? 'smaller size' : 'usually a pass') + '</h4>' + al.map(row).join('');
+    '<h4>ALIGNMENT ' + score + '/4 · ' + (z && z.grade === 'A+' ? 'A+ backtested rule · alignment extra hai, zaroori nahi' : score === 4 ? 'full attention' : score === 3 ? 'smaller size' : 'usually a pass') + '</h4>' + al.map(row).join('');
   $('m-list').innerHTML = [
     ['Strength score · gate', (s.choppy ? '0' : s.score.toFixed(0)) + ' · ' + esc(s.gate)],
     ['OI change · build-up', (s.oi_change_pct == null ? '—' : pc(s.oi_change_pct)) + ' · ' + esc(s.buildup || '—')],
@@ -1488,7 +1493,7 @@ function renderPicks(){
       var k = (P[sd[0]] || [])[i];
       if (!k || !D.stocks[k]) { h += '<div class="pk empty">no clean ' + sd[1] + ' setup</div>'; continue; }
       var s = D.stocks[k];
-      h += '<div class="pk ' + sd[1] + '" data-k="' + esc(k) + '"><small>' + (sd[1] === 'bull' ? '▲' : '▼') + (i + 1) + '</small><b>' + nm(k) + '</b><span>' + pc(s.pChange) + '</span> <small>' + (s.setup && s.setup.grade ? 'GRADE ' + (PV() ? '•' : s.setup.grade) + (s.setup.status === 'confirmed' ? ' · ✓' : '') : 'R:R ' + rrText(s.setup)) + '</small></div>';
+      h += '<div class="pk ' + sd[1] + (s.setup && s.setup.grade === 'A+' && !PV() ? ' aplus' : '') + '" data-k="' + esc(k) + '"><small>' + (sd[1] === 'bull' ? '▲' : '▼') + (i + 1) + '</small><b>' + nm(k) + '</b><span>' + pc(s.pChange) + '</span> <small>' + (s.setup && s.setup.grade ? 'GRADE ' + (PV() ? '•' : s.setup.grade) + (s.setup.status === 'confirmed' ? ' · ✓' : '') : 'R:R ' + rrText(s.setup)) + '</small></div>';
     }
   });
   $('picks').innerHTML = h;

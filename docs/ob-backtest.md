@@ -37,3 +37,27 @@ Grade A beat random entries in **both** periods (+0.13R and +0.12R), so the edge
 - Intraday targets: 2R is reached in ~20% of grade-A trades; the rest end at SL or at the 15:20 exit.
 
 Analytics tool, not investment advice.
+
+---
+
+# Part 2 — candle patterns, volume and EMA (Dec 2026)
+
+Same data and costs. Patterns checked on the candles that touch the order-block zone (and, separately,
+at 1-hour swing support/resistance), entry at the pattern close, SL zone + 0.5 ATR, target 2R.
+
+| At the order block (15m) | Trades | Accuracy | Net | vs random entry |
+|---|---|---|---|---|
+| Plain confirmation candle | 7,436 | 46.5% | −0.02R | +0.03R |
+| Inverted hammer | 2,248 | 46.4% | −0.02R | **+0.10 to +0.14R** |
+| Hammer | 3,115 | 43.1% | −0.07R | +0.08R |
+| Mother-baby (inside bar break) | 1,332 | 48.4% | +0.01R | none |
+| Engulfing / morning-evening star | ~3,000 / 1,585 | 44–45% | −0.05R | none |
+
+- Volume on its own: no effect. EMA 9/15 + day direction: helps, but random entries gain the same (trend).
+- 5-minute patterns lose after costs. At 1-hour support/resistance patterns were no better than random.
+
+**Best combination → board grade A+:** 15-minute order block, price back in the zone, inverted hammer
+closing on the right side of VWAP with volume ≥ 1.2× the previous 20 fifteen-minute bars.
+345 trades, 50.4% accuracy, +0.074R after costs, positive in both periods, 77% of weeks,
++0.25R better than random (t = 4.8). Absolute profit not yet statistically proven (p ≈ 0.10).
+Engine replay of the same rule (`aplus_setup`): 538 trades, 50.6%, +0.043R, positive in both periods.

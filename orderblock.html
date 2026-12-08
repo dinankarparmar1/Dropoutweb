@@ -595,7 +595,7 @@ function smoothPath(q, X, Y, y0){
   var v = soft(q.v), n = Math.max(1, q.n), m = Math.ceil(n), pts = [[X(0), y0]], p = new Path2D();
   var raw = [];
   for (var i = 0; i < m - 1; i++) raw.push([X((i + 1) / n), Y(v[i])]);
-  var K = 12, bs = Math.max(1, Math.ceil(raw.length / K));
+  var K = 26, bs = Math.max(1, Math.ceil(raw.length / K));
   for (var b0 = 0; b0 < raw.length; b0 += bs) {
     var sx = 0, sy = 0, c = 0;
     for (var b1 = b0; b1 < Math.min(raw.length, b0 + bs); b1++) { sx += raw[b1][0]; sy += raw[b1][1]; c++; }
@@ -628,7 +628,6 @@ function dotAt(pts, px){
 var PCACHE = {sig: null, p: {}};
 var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function flowOn(){ return !RM; }
-function fl0(){ return !RM; }
 var LOOP = 0, LAST = 0;
 function loop(t){
   LOOP = requestAnimationFrame(loop);
@@ -655,25 +654,12 @@ function drawFlow(){
   var rev = RM ? 1 : ease((now - INTRO0) / INTRO_MS);
 
   // cone shade opening from the zero point toward the funnel (like the reference)
-  var gu = x.createLinearGradient(cx0, 0, cx1, 0); gu.addColorStop(0, 'rgba(57,255,122,.16)'); gu.addColorStop(1, 'rgba(57,255,122,.03)');
+  var gu = x.createLinearGradient(cx0, 0, cx1, 0); gu.addColorStop(0, 'rgba(57,255,122,.10)'); gu.addColorStop(1, 'rgba(57,255,122,.03)');
   x.fillStyle = gu; x.beginPath(); x.moveTo(cx0, y0); x.lineTo(cx1, top); x.lineTo(cx1, y0); x.closePath(); x.fill();
-  var gd = x.createLinearGradient(cx0, 0, cx1, 0); gd.addColorStop(0, 'rgba(255,59,92,.17)'); gd.addColorStop(1, 'rgba(255,59,92,.03)');
+  var gd = x.createLinearGradient(cx0, 0, cx1, 0); gd.addColorStop(0, 'rgba(255,59,92,.11)'); gd.addColorStop(1, 'rgba(255,59,92,.03)');
   x.fillStyle = gd; x.beginPath(); x.moveTo(cx0, y0); x.lineTo(cx1, y0); x.lineTo(cx1, bot); x.closePath(); x.fill();
   if (!mob) { x.fillStyle = G; x.fillRect(4, top, 3, y0 - top); x.fillStyle = R; x.fillRect(4, y0, 3, bot - y0); }
-  // HUD: faint dot grid, drifting slowly toward the funnel
-  var gs = 22, gOff = (fl0() ? (now / 1000 * 6) % gs : 0);
-  x.fillStyle = 'rgba(160,200,255,.07)';
-  for (var gy = top + 6; gy < bot; gy += gs) for (var gx = cx0 + gOff; gx < cx1; gx += gs) x.fillRect(gx, gy, 1, 1);
-  // HUD corner brackets
-  x.strokeStyle = 'rgba(120,255,190,.35)'; x.lineWidth = 1.2;
-  [[cx0 + 2, top - 4, 1, 1], [cx1 - 2, top - 4, -1, 1], [cx0 + 2, bot + 4, 1, -1], [cx1 - 2, bot + 4, -1, -1]].forEach(function(c){
-    x.beginPath(); x.moveTo(c[0], c[1] + 12 * c[3]); x.lineTo(c[0], c[1]); x.lineTo(c[0] + 12 * c[2], c[1]); x.stroke();
-  });
-  if (!mob) {
-    x.font = '600 8.5px JetBrains Mono, monospace'; x.fillStyle = 'rgba(120,255,190,.45)';
-    var blink = fl0() && Math.floor(now / 600) % 2 ? '●' : '○';
-    x.fillText(blink + ' FLOW SCAN · ' + syms.length + ' F&O · SYNCED', cx0 + 18, bot + 14);
-  }
+
 
   // top strip: average F&O path as bars
   var mp = D.market_path || [], sy = 36, sh = 18, sx1 = cx1 - 170, mmax = Math.max.apply(null, mp.map(Math.abs).concat([0.2]));
@@ -717,46 +703,28 @@ function drawFlow(){
   var sig = now - TW0 < TW_MS ? null : [W, H, lo, hi, y0, TW0, D.updated].join('|'), csig = sig && sig === PCACHE.sig;
   if (!csig) PCACHE = {sig: sig, p: {}};
   x.save(); if (rev < 1) { x.beginPath(); x.rect(0, 0, cx0 + (cx1 - cx0) * rev + 2, H); x.clip(); }
-  x.globalCompositeOperation = 'lighter'; x.lineWidth = 1; x.lineJoin = 'round'; x.lineCap = 'round';
+  x.globalCompositeOperation = 'source-over'; x.lineWidth = 1.15; x.lineJoin = 'round'; x.lineCap = 'round';
   syms.forEach(function(k){
     var q = PATHS[k]; if (q.n < 1 || k === HL) return;
     var foc = inFocus(k), sel = (HSEC || FOCUS) && foc, up = D.stocks[k].pChange >= 0;
     var path = P2[k] = (csig && PCACHE.p[k]) || (PCACHE.p[k] = smoothPath(q, X, Y, y0));
-    x.lineWidth = sel ? 1.6 : 1;
+    x.lineWidth = sel ? 1.7 : 1.15;
     x.strokeStyle = sel ? (up ? 'rgba(57,255,122,.95)' : 'rgba(255,59,92,.95)')
       : !foc ? 'rgba(255,255,255,.025)'
-      : up ? 'rgba(57,255,122,.16)' : 'rgba(255,59,92,.15)';
+      : up ? 'rgba(57,255,122,.5)' : 'rgba(255,59,92,.46)';
     x.stroke(path);
   });
   if (fl) {
     var big = syms.slice().sort(function(a, b){ return Math.abs(D.stocks[b].pChange) - Math.abs(D.stocks[a].pChange); });
-    var lim = mob ? 24 : 60;
+    var lim = mob ? 40 : 110;
     big.forEach(function(k, r){
       var path = P2[k]; if (!path || !inFocus(k) || (r >= lim && !(HSEC || FOCUS))) return;
       // small white dot travelling along the line, left -> funnel, looping
       var h = hashK(k), dur = 7 + (h % 60) / 10, f = ((tsec / dur) + (h % 1000) / 1000) % 1;
       var px = cx0 + f * (cx1 - cx0), pt = dotAt(path.pts, px), a = Math.min(1, f * 8, (1 - f) * 12), up = D.stocks[k].pChange >= 0;
-      // comet tail in the line's colour
-      for (var tq = 3; tq >= 1; tq--) {
-        var tp = dotAt(path.pts, Math.max(cx0, px - tq * 5));
-        x.fillStyle = (up ? 'rgba(120,255,170,' : 'rgba(255,120,150,') + (0.32 * a * (1 - tq / 6)).toFixed(3) + ')';
-        x.beginPath(); x.arc(tp[0], tp[1], 1.3 - tq * 0.15, 0, 6.2832); x.fill();
-      }
-      x.fillStyle = 'rgba(255,255,255,' + (0.2 * a).toFixed(3) + ')'; x.beginPath(); x.arc(pt[0], pt[1], 3, 0, 6.2832); x.fill();
-      x.fillStyle = 'rgba(255,255,255,' + (0.95 * a).toFixed(3) + ')'; x.beginPath(); x.arc(pt[0], pt[1], 1.2, 0, 6.2832); x.fill();
-      if (f > 0.93) { var fa = (f - 0.93) / 0.07; x.fillStyle = (up ? 'rgba(57,255,122,' : 'rgba(255,59,92,') + (0.5 * (1 - fa)).toFixed(3) + ')'; x.beginPath(); x.arc(cx1, Y(PATHS[k].end), 2 + fa * 6, 0, 6.2832); x.fill(); }
+      x.fillStyle = 'rgba(255,255,255,' + (0.9 * a).toFixed(3) + ')'; x.beginPath(); x.arc(pt[0], pt[1], 1.2, 0, 6.2832); x.fill();
     });
   }
-  // glowing heads at the live end of each line
-  syms.forEach(function(k){
-    var q = PATHS[k]; if (q.n < 1 || !inFocus(k) || k === HL) return;
-    var up = D.stocks[k].pChange >= 0, hx = cx1, hy = Y(q.end);
-    var pulse = fl ? 0.55 + 0.45 * Math.sin(tsec * 2.4 + hashK(k) % 7) : 1;
-    x.fillStyle = up ? 'rgba(57,255,122,' + (0.25 * pulse).toFixed(3) + ')' : 'rgba(255,59,92,' + (0.25 * pulse).toFixed(3) + ')';
-    x.beginPath(); x.arc(hx, hy, 3.2, 0, 6.2832); x.fill();
-    x.fillStyle = up ? 'rgba(57,255,122,.7)' : 'rgba(255,59,92,.7)';
-    x.beginPath(); x.arc(hx, hy, 1.1, 0, 6.2832); x.fill();
-  });
   x.globalCompositeOperation = 'source-over'; x.restore();
 
   // focused sector: name every one of its stocks at the end of its line
@@ -779,20 +747,7 @@ function drawFlow(){
   // zero line + total
   x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1.2; x.shadowColor = '#fff'; x.shadowBlur = 6;
   x.beginPath(); x.moveTo(cx0, y0); x.lineTo(fx1, y0); x.stroke(); x.shadowBlur = 0;
-  if (fl0()) {
-    var zf = (now / 3200) % 1, zx = cx0 + zf * (fx1 - cx0), zg = x.createLinearGradient(zx - 140, 0, zx, 0);
-    zg.addColorStop(0, 'rgba(255,255,255,0)'); zg.addColorStop(1, 'rgba(255,255,255,.95)');
-    x.strokeStyle = zg; x.lineWidth = 2.4; x.beginPath(); x.moveTo(Math.max(cx0, zx - 140), y0); x.lineTo(zx, y0); x.stroke();
-    x.fillStyle = '#fff'; x.shadowColor = '#fff'; x.shadowBlur = 14; x.beginPath(); x.arc(zx, y0, 2.2, 0, 6.2832); x.fill(); x.shadowBlur = 0;
-  }
-  // origin core: where every line is born
-  var og = x.createRadialGradient(cx0, y0, 0, cx0, y0, 26); og.addColorStop(0, 'rgba(255,255,255,.9)'); og.addColorStop(0.25, 'rgba(160,255,210,.35)'); og.addColorStop(1, 'rgba(160,255,210,0)');
-  x.fillStyle = og; x.beginPath(); x.arc(cx0, y0, 26, 0, 6.2832); x.fill();
-  if (fl0()) for (var rg = 0; rg < 2; rg++) {
-    var rp = ((now / 2000) + rg / 2) % 1;
-    x.strokeStyle = 'rgba(160,255,210,' + (0.5 * (1 - rp)).toFixed(3) + ')'; x.lineWidth = 1;
-    x.beginPath(); x.arc(cx0, y0, 4 + rp * 30, 0, 6.2832); x.stroke();
-  }
+
   x.font = '700 10px JetBrains Mono, monospace'; x.fillStyle = '#fff'; x.fillText(String(syms.length), cx1 - 26, y0 - 5);
 
   // funnel: all stocks sorted by % change (bulls above zero, bears below)
@@ -818,12 +773,8 @@ function drawFlow(){
   x.strokeStyle = 'rgba(255,59,92,.8)'; x.strokeRect(fx0 + .5, y0 + .5, fx1 - fx0 - 1, bot - y0 - 1);
   x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.shadowColor = '#fff'; x.shadowBlur = 8;
   x.beginPath(); x.moveTo(fx0, top); x.lineTo(fx0, bot); x.stroke(); x.shadowBlur = 0;
-  if (fl0()) {
-    var sf = (now / 2600) % 1, syy = top + sf * (bot - top), sg = x.createLinearGradient(0, syy - 26, 0, syy);
-    sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(1, 'rgba(255,255,255,.22)');
-    x.fillStyle = sg; x.fillRect(fx0 + 1, syy - 26, fx1 - fx0 - 2, 26);
-    x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(fx0 + 1, syy, fx1 - fx0 - 2, 1);
-  }
+  x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1; x.beginPath(); x.moveTo(fx1 - .5, top); x.lineTo(fx1 - .5, bot); x.stroke();
+
 
   // highlighted path
   if (HL && D.stocks[HL]) {
@@ -853,12 +804,7 @@ function drawLinks(){
     x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 1.6; x.shadowColor = '#fff'; x.shadowBlur = 8;
     x.beginPath(); x.moveTo(zx0, zy0); x.bezierCurveTo(zm, zy0, zm, zy1, zx1, zy1); x.lineTo(bu.right - st.left, zy1); x.stroke(); x.shadowBlur = 0;
     x.fillStyle = '#fff'; x.beginPath(); x.arc(zx1, zy1, 3, 0, 6.2832); x.fill();
-    if (dots) {   // light keeps running out of the funnel, through the curve and along the split
-      var zu = ((tsec * 1000) / 3200) % 1, zr = bu.right - st.left, seg = 0.45, qx, qy;
-      if (zu < seg) { var u2 = zu / seg, w2 = 1 - u2; qx = w2 * w2 * w2 * zx0 + 3 * w2 * w2 * u2 * zm + 3 * w2 * u2 * u2 * zm + u2 * u2 * u2 * zx1; qy = w2 * w2 * w2 * zy0 + 3 * w2 * w2 * u2 * zy0 + 3 * w2 * u2 * u2 * zy1 + u2 * u2 * u2 * zy1; }
-      else { qx = zx1 + (zu - seg) / (1 - seg) * (zr - zx1); qy = zy1; }
-      x.fillStyle = '#fff'; x.shadowColor = '#fff'; x.shadowBlur = 16; x.beginPath(); x.arc(qx, qy, 2.4, 0, 6.2832); x.fill(); x.shadowBlur = 0;
-    }
+
   }
   x.globalAlpha = 1;
   document.querySelectorAll('.card').forEach(function(c){

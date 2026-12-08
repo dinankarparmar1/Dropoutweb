@@ -47,18 +47,29 @@ OUT_FILE = ROOT / "data" / "orderblock.json"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 # ---------------------------------------------------------------- tunables
-INTERVAL = "15minute"     # candle size used for detection
+INTERVAL = "5minute"      # candle size used for detection (finished candles only)
+INTERVAL_MIN = 5
+BARS_PER_DAY = 75         # 09:15-15:30 in 5-minute bars
 LOOKBACK_DAYS = 10        # history pulled per stock
-CANDLES_OUT = 50          # candles shipped to the page per stock
+CANDLES_OUT = 80          # candles shipped to the page per stock (~ one session)
 ATR_LEN = 14
 IMPULSE_BARS = 3          # bars after the OB candle that must show displacement
 IMPULSE_ATR = 1.5         # displacement must exceed this many ATRs
-PIVOT_LEN = 3             # bars each side for a swing high/low
+PIVOT_LEN = 3             # bars each side for a multi-day swing high/low
+SWING_K = 2               # bars each side for an intraday swing (structure)
 EQUAL_TOL = 0.0015        # 0.15% = "equal" highs/lows for liquidity pools
 CHOP_LEN = 20
 CHOP_ER = 0.20            # efficiency ratio below this = choppy -> score 0
 SIGNAL_CUT = 55           # score needed (plus right side of VWAP) for a 'signal' gate
 BOARD_SIZE = 20           # per side (20 bull + 20 bear on the board)
+OPEN_SKIP_MIN = 5         # 09:15-09:20 is the opening rush: strength restarts after it
+OR_MIN = 15               # opening range used as the first structure level
+OB_LOOKBACK = 12          # bars to look back from a break for the order-block candle
+PICKS_PER_SIDE = 3
+SECTOR_CAP = 2            # max picks from one sector
+EVENT_RISK_X = 3.0        # a fall bigger than 3x the normal daily range ...
+EVENT_RISK_MIN = 6.0      # ... and at least 6% = event risk (amber, no levels, no pick)
+LEVEL_GAP = 0.0015        # targets closer than 0.15% are merged
 
 # Sector map for common F&O names; anything missing shows as "Others".
 SECTORS = {
@@ -196,8 +207,187 @@ def liquidity_pools(price, highs, lows, tol=EQUAL_TOL):
     return pools
 
 
+# ============================================================ session helpers
+def _minutes_from_open(ts):
+    d = datetime.fromtimestamp(_ts(ts), IST)
+    return (d.hour * 60 + d.minute) - (9 * 60 + 15)
+
+
+def split_days(candles):
+    days = {}
+    for c in candles:
+        days.setdefault(_day_key(c[0]), []).append(c)
+    return [days[k] for k in sorted(days)]
+
+
+def normal_range_pct(days):
+    """Median high-low range (% of close) of the previous sessions.
+    The median ignores a one-off split/bonus day, so the score isn't inflated after one."""
+    rngs = []
+    for d in days[-11:-1]:
+        h, l, cl = max(x[2] for x in d), min(x[3] for x in d), d[-1][4]
+        if cl:
+            rngs.append((h - l) / cl * 100)
+    if not rngs:
+        return 2.0
+    rngs.sort()
+    m = rngs[len(rngs) // 2]
+    return max(m, 0.5)
+
+
+def finished(today, now_ts=None):
+    """Drop the candle that is still forming, so levels only change when a bar closes."""
+    if now_ts and today and _ts(today[-1][0]) + INTERVAL_MIN * 60 > now_ts:
+        return today[:-1]
+    return today
+
+
+def _tick(x):
+    return round(round(x / 0.05) * 0.05, 2)
+
+
+def intraday_strength(done, prev_close, rng_pct):
+    """0-100: how far the stock moved for its normal range, times how straight it moved.
+    Reading starts after the opening rush (09:20)."""
+    if not done or not prev_close:
+        return 0.0, 0.0, 0
+    after = [c for c in done if _minutes_from_open(c[0]) >= OPEN_SKIP_MIN]
+    if len(after) >= 2:
+        before = len(done) - len(after)
+        closes = [done[before - 1][4] if before else after[0][1]] + [c[4] for c in after]
+    else:
+        closes = [prev_close] + [c[4] for c in done]
+    net = closes[-1] - closes[0]
+    path = sum(abs(closes[i] - closes[i - 1]) for i in range(1, len(closes)))
+    er = abs(net) / path if path else 0.0
+    pchg = (done[-1][4] - prev_close) / prev_close * 100
+    direction = 1 if pchg > 0 else -1 if pchg < 0 else 0
+    # a stock that ran one way since 09:20 but is net the other way for the day is not clean
+    if direction == 0 or (net and (net > 0) != (direction > 0)):
+        return 0.0, er, direction
+    move = min(abs(pchg) / rng_pct, 1.5) / 1.5
+    return round(100 * move * (0.4 + 0.6 * er), 1), er, direction
+
+
+def intraday_swings(day, k=SWING_K):
+    highs, lows = [], []
+    for i in range(k, len(day) - k):
+        win = day[i - k:i + k + 1]
+        if day[i][2] == max(x[2] for x in win):
+            highs.append(i)
+        if day[i][3] == min(x[3] for x in win):
+            lows.append(i)
+    return highs, lows
+
+
+def find_setups(day, d, k=SWING_K):
+    """Break-of-structure order blocks for side d (+1 bull, -1 bear) in today's finished bars.
+
+    Structure starts at the opening range (first 15 min). Each later confirmed swing
+    becomes the next level. When a bar CLOSES through the level, the order block is the
+    last opposite candle before that move. Returns oldest -> newest."""
+    n = len(day)
+    or_n = max(1, OR_MIN // INTERVAL_MIN)
+    if n <= or_n or d == 0:
+        return []
+    hi_sw, lo_sw = intraday_swings(day, k)
+    swings = set(hi_sw if d > 0 else lo_sw)
+    level = max(x[2] for x in day[:or_n]) if d > 0 else min(x[3] for x in day[:or_n])
+    broken, out = False, []
+    for i in range(or_n, n):
+        p = i - k
+        if p >= or_n and p in swings:                # a swing just got confirmed
+            level, broken = (day[p][2] if d > 0 else day[p][3]), False
+        c = day[i][4]
+        if not broken and ((d > 0 and c > level) or (d < 0 and c < level)):
+            broken = True
+            j = i - 1
+            while j >= 0 and i - j <= OB_LOOKBACK:
+                o_, cl = day[j][1], day[j][4]
+                if (d > 0 and cl < o_) or (d < 0 and cl > o_):
+                    break
+                j -= 1
+            if j < 0 or i - j > OB_LOOKBACK:
+                continue
+            ob = day[j]
+            out.append({"t": _ts(ob[0]), "t_break": _ts(day[i][0]), "top": ob[2], "bottom": ob[3],
+                        "level": level, "i": i, "j": j})
+    for s in out:
+        later = day[s["i"] + 1:]
+        s["mitigated"] = any((x[4] < s["bottom"]) if d > 0 else (x[4] > s["top"]) for x in later)
+    return out
+
+
+def _merge(levels, ref):
+    out = []
+    for x in sorted(set(levels), key=lambda v: abs(v - ref)):
+        if all(abs(x - y) / ref > LEVEL_GAP for y in out):
+            out.append(x)
+    return out
+
+
+def setup_levels(setup, d, day, days, price, atr_v, prev_close):
+    """Zone Z, wrong-level (stop), two liquidity targets and up to three amber levels."""
+    top, bot = setup["top"], setup["bottom"]
+    buf = max(0.1 * atr_v, 0.05)
+    zone = top if d > 0 else bot
+    stop = bot - buf if d > 0 else top + buf
+    ref = max(price, zone) if d > 0 else min(price, zone)
+    hi_sw, lo_sw = intraday_swings(day)
+    cand = []
+    # unrevisited intraday swings in the direction of the move
+    for i in (hi_sw if d > 0 else lo_sw):
+        lvl = day[i][2] if d > 0 else day[i][3]
+        later = day[i + 1:]
+        taken = any(x[2] >= lvl for x in later) if d > 0 else any(x[3] <= lvl for x in later)
+        if not taken:
+            cand.append(lvl)
+    # previous sessions' highs/lows and swing points
+    prev = days[:-1][-5:]
+    for pd_ in prev:
+        cand.append(max(x[2] for x in pd_) if d > 0 else min(x[3] for x in pd_))
+    hi_day = max(x[2] for x in day)
+    lo_day = min(x[3] for x in day)
+    cand.append(hi_day if d > 0 else lo_day)
+    cand = [x for x in cand if (x > ref * (1 + LEVEL_GAP) if d > 0 else x < ref * (1 - LEVEL_GAP))]
+    tg = sorted(_merge(cand, ref), reverse=(d < 0))[:2]
+    projected = False
+    risk = abs(zone - stop)
+    while len(tg) < 2:                               # price is past every level: 2R / 3R projection
+        projected = True
+        nxt = zone + d * (len(tg) + 2) * risk
+        if tg and (nxt - tg[-1]) * d <= 0:
+            nxt = tg[-1] + d * risk
+        tg.append(nxt)
+    # amber levels behind the setup: swings price never closed back through, day open, open gap
+    back = []
+    for i in (lo_sw if d > 0 else hi_sw):
+        lvl = day[i][3] if d > 0 else day[i][2]
+        later = day[i + 1:]
+        closed_through = any(x[4] < lvl for x in later) if d > 0 else any(x[4] > lvl for x in later)
+        if not closed_through:
+            back.append(lvl)
+    back.append(day[0][1])
+    if d > 0 and lo_day > prev_close:
+        back.append(prev_close)
+    if d < 0 and hi_day < prev_close:
+        back.append(prev_close)
+    back = [x for x in back if (x < stop if d > 0 else x > stop)]
+    back = sorted(_merge(back, stop), reverse=(d > 0))[:3]
+    rr = abs(tg[1] - zone) / risk if risk else None
+    return {
+        "zone": _tick(zone), "zone_lo": _tick(bot), "zone_hi": _tick(top), "stop": _tick(stop),
+        "t1": _tick(tg[0]), "t2": _tick(tg[1]), "projected": projected,
+        "extra": [_tick(x) for x in back],
+        "rr": None if rr is None else round(rr, 2),
+        "risk": round(risk, 2),
+        "dist_pct": round((price - zone) / price * 100, 2) if price else 0,
+        "t": setup["t"], "t_break": setup["t_break"],
+    }
+
+
 # ============================================================ scoring
-def score_stock(candles, prev_close, oi_change_pct=None):
+def score_stock(candles, prev_close, oi_change_pct=None, now_ts=None):
     closes = [c[4] for c in candles]
     price = closes[-1]
     atrs = atr(candles)
@@ -206,44 +396,26 @@ def score_stock(candles, prev_close, oi_change_pct=None):
     highs, lows = pivots(candles)
     sup, res = support_resistance(price, highs, lows)
     pools = liquidity_pools(price, highs, lows)
-    er = efficiency_ratio(closes)
     pchg = (price - prev_close) / prev_close * 100 if prev_close else 0.0
 
-    e9, e21 = ema(closes, 9)[-1], ema(closes, 21)[-1]
+    days = split_days(candles)
+    today = days[-1] if days else candles[-1:]
+    done = finished(today, now_ts) or today[:1]
+    rng = normal_range_pct(days)
+    strength, er, direction = intraday_strength(done, prev_close, rng)
     vols = [c[5] for c in candles[-21:-1]] or [1]
     vol_ratio = candles[-1][5] / (sum(vols) / len(vols) or 1)
 
-    choppy = er < CHOP_ER
-    direction = 0
+    choppy = er < CHOP_ER or strength == 0
     score = 0.0
     if not choppy:
-        # momentum (0-35)
-        mom = min(abs(pchg) / 3.0, 1.0) * 35
-        # trend alignment (0-20)
-        trend_up, trend_dn = e9 > e21 and price > e9, e9 < e21 and price < e9
-        trend = 20 if (trend_up or trend_dn) else 0
+        oi_pts = 0.0
+        if oi_change_pct is not None and oi_change_pct > 0:   # fresh positions behind the move
+            oi_pts = min(oi_change_pct / 10.0, 1.0) * 10
+        score = round(min(100.0, strength * 0.9 + oi_pts), 1)
+    if direction == 0:
         direction = 1 if pchg > 0 else -1 if pchg < 0 else 0
-        if trend_up and direction < 0 or trend_dn and direction > 0:
-            trend = 0
-        # OI build-up (0-20): long build-up (price up + OI up) / short build-up
-        oi_pts = 0
-        if oi_change_pct is not None and oi_change_pct > 0:
-            oi_pts = min(oi_change_pct / 10.0, 1.0) * 20
-        # volume (0-10)
-        vol_pts = min(max(vol_ratio - 1, 0) / 2.0, 1.0) * 10
-        # order-block reaction (0-15): price sitting on/just off a live OB in trade direction
-        a = atrs[-1] or 1e-9
-        ob_pts = 0
-        for ob in live_obs:
-            if direction > 0 and ob["type"] == "bull" and ob["bottom"] <= price <= ob["top"] + 1.5 * a:
-                ob_pts = 15
-            if direction < 0 and ob["type"] == "bear" and ob["bottom"] - 1.5 * a <= price <= ob["top"]:
-                ob_pts = 15
-        score = round((mom + trend + oi_pts + vol_pts + ob_pts) * min(er / 0.5, 1.0), 1)
 
-    # today's session: % path from previous close, VWAP, OI build-up, R:R, gate
-    day = _day_key(candles[-1][0])
-    today = [c for c in candles if _day_key(c[0]) == day] or candles[-1:]
     path = [round((c[4] - prev_close) / prev_close * 100, 3) if prev_close else 0 for c in today]
     pv = sum((c[2] + c[3] + c[4]) / 3 * c[5] for c in today)
     vv = sum(c[5] for c in today)
@@ -254,16 +426,20 @@ def score_stock(candles, prev_close, oi_change_pct=None):
         buildup = "Long build-up" if oi_change_pct >= 0 else "Short covering"
     else:
         buildup = "Short build-up" if oi_change_pct >= 0 else "Long unwinding"
-    # R:R = distance to target / distance to stop. Stop = nearest S (long) or R (short);
-    # target = the opposite level, or 2 ATR when price is already beyond every swing.
-    a2 = 2 * (atrs[-1] or 0)
-    rr = None
-    if direction > 0 and sup is not None and price > sup:
-        tgt = res if res is not None else price + a2
-        rr = (tgt - price) / (price - sup)
-    elif direction < 0 and res is not None and res > price:
-        tgt = sup if sup is not None else price - a2
-        rr = (price - tgt) / (res - price)
+
+    event_risk = pchg < 0 and abs(pchg) >= max(EVENT_RISK_MIN, EVENT_RISK_X * rng)
+
+    # today's order-block setups (finished 5-min bars only)
+    setup, history = None, []
+    if not event_risk and direction:
+        found = find_setups(done, direction)
+        for s in found[-4:]:
+            history.append({"t": s["t"], "t_break": s["t_break"], "top": round(s["top"], 2),
+                            "bottom": round(s["bottom"], 2), "mitigated": s["mitigated"]})
+        if found and not found[-1]["mitigated"]:
+            setup = setup_levels(found[-1], direction, done, days, price, atrs[-1] or 0, prev_close)
+
+    rr = setup["rr"] if setup else None
     side_ok = (direction > 0 and price >= vwap) or (direction < 0 and price <= vwap)
     if choppy:
         gate = "choppy · no signal"
@@ -279,17 +455,24 @@ def score_stock(candles, prev_close, oi_change_pct=None):
         "vwap": round(vwap, 2),
         "vs_vwap_pct": round((price - vwap) / vwap * 100, 2) if vwap else 0,
         "buildup": buildup,
-        "rr": None if rr is None else round(rr, 2),
+        "rr": rr,
         "gate": gate,
         "pChange": round(pchg, 2),
         "score": score,
         "direction": direction,
         "choppy": choppy,
         "er": round(er, 3),
+        "range_pct": round(rng, 2),
+        "event_risk": event_risk,
         "vol_ratio": round(vol_ratio, 2),
         "oi_change_pct": None if oi_change_pct is None else round(oi_change_pct, 2),
+        "day_open": round(today[0][1], 2),
+        "day_high": round(max(c[2] for c in today), 2),
+        "day_low": round(min(c[3] for c in today), 2),
         "support": None if sup is None else round(sup, 2),
         "resistance": None if res is None else round(res, 2),
+        "setup": setup,
+        "setups": history,
         "liquidity": pools[-4:],
         "order_blocks": [
             {k: (round(v, 2) if isinstance(v, float) else v) for k, v in ob.items() if k != "index"}
@@ -304,14 +487,14 @@ def sample_universe():
     return sorted(set(names))
 
 
-def sample_candles(symbol, n=LOOKBACK_DAYS * 25):
+def sample_candles(symbol, n=LOOKBACK_DAYS * BARS_PER_DAY):
     rnd = random.Random(symbol)
     sec = random.Random("sector:" + SECTOR_OF.get(symbol, "Others"))
-    sec_drift = sec.uniform(-0.0009, 0.0009)
+    sec_drift = sec.uniform(-0.0003, 0.0003)
     sec_shock = [sec.gauss(0, 1) for _ in range(n)]   # shared moves inside a sector
     price = rnd.uniform(150, 4500)
-    drift = sec_drift + rnd.uniform(-0.0007, 0.0007)
-    vol = rnd.uniform(0.002, 0.006)
+    drift = sec_drift + rnd.uniform(-0.00025, 0.00025)
+    vol = rnd.uniform(0.0012, 0.0035)
     start = datetime.now(IST).replace(hour=9, minute=15, second=0, microsecond=0) - timedelta(days=LOOKBACK_DAYS)
     out = []
     t = start
@@ -325,12 +508,13 @@ def sample_candles(symbol, n=LOOKBACK_DAYS * 25):
         v = int(rnd.uniform(5e4, 3e5) * (1 + abs(c - o) / o * 80))
         out.append([t.isoformat(), round(o, 2), round(h, 2), round(l, 2), round(c, 2), v])
         price = c
-        t += timedelta(minutes=15)
-        if t.hour * 60 + t.minute > 15 * 60 + 15:  # last bar starts 15:15
+        t += timedelta(minutes=INTERVAL_MIN)
+        if t.hour * 60 + t.minute > 15 * 60 + 25:  # last bar starts 15:25
             t = (t + timedelta(days=1)).replace(hour=9, minute=15)
             while t.weekday() >= 5:
                 t += timedelta(days=1)
-    prev_close = out[-26][4]
+    days = split_days(out)
+    prev_close = days[-2][-1][4] if len(days) > 1 else out[0][1]
     oi = rnd.uniform(-8, 15)
     return out, prev_close, oi
 
@@ -412,7 +596,7 @@ def _fix_tz(t):
     return t
 
 
-def _bucket(ts, minutes=15):
+def _bucket(ts, minutes=INTERVAL_MIN):
     """Start (unix s) of the IST candle bucket that contains ts, anchored at 09:15."""
     d = datetime.fromtimestamp(ts, IST)
     open_ = d.replace(hour=9, minute=15, second=0, microsecond=0)
@@ -429,9 +613,9 @@ def market_open(now=None):
 class KiteFeed:
     """
     Live state for every F&O stock.
-      bootstrap(): one time - universe, 15m history, previous-day futures OI
+      bootstrap(): one time - universe, 5m history, previous-day futures OI
       refresh():   every few seconds - ONE /quote call for all stocks + futures,
-                   folds LTP / volume / OI into the current 15m candle
+                   folds LTP / volume / OI into the current 5m candle
       rows():      (symbol, candles, prev_close, oi_change_pct) for build()
     """
 
@@ -478,10 +662,10 @@ class KiteFeed:
                 continue
             c = v["candles"]
             last = c[-1]
-            if live and b > last[0]:                     # a new 15m candle starts
+            if live and b > last[0]:                     # a new candle starts
                 c.append([b, ltp, ltp, ltp, ltp, 0])
                 v["vol0"] = cum
-                if len(c) > LOOKBACK_DAYS * 25 + 5:
+                if len(c) > LOOKBACK_DAYS * BARS_PER_DAY + 5:
                     del c[0]
             else:                                         # update the running candle
                 if v["vol0"] is None and cum is not None and _day_key(last[0]) == _day_key(now_ts):
@@ -536,26 +720,78 @@ def _ts(t):
     return int(datetime.fromisoformat(str(t).replace("Z", "+00:00")).timestamp())
 
 
-def build(rows):
+_PREV_RANKS = {}      # (side, symbol) -> rank in the previous build, for rank-change markers
+DEPTH_EDGES = [1, 2, 3, 4, 5]
+
+
+def pick_side(order, stocks, label):
+    """Top-3 picks: walk the ranked side, skip event risk / no setup, max 2 per sector."""
+    picks, per_sector = [], {}
+    for i, s in enumerate(order):
+        r = stocks[s]
+        sec = r["sector"]
+        if r["event_risk"]:
+            r["rule"] = "NOT PICKED · event risk"
+            continue
+        if len(picks) >= PICKS_PER_SIDE:
+            r["rule"] = "NOT PICKED · outside top 3"
+            continue
+        if not r["setup"]:
+            r["rule"] = "NOT PICKED · no live zone"
+            continue
+        if per_sector.get(sec, 0) >= SECTOR_CAP:
+            r["rule"] = "NOT PICKED · sector cap"
+            continue
+        picks.append(s)
+        per_sector[sec] = per_sector.get(sec, 0) + 1
+        r["pick"] = len(picks)
+        r["rule"] = f"PICK · {label} #{len(picks)}"
+    return picks
+
+
+def build(rows, now_ts=None):
     stocks = {}
     for sym, candles, prev_close, oi_chg in rows:
-        r = score_stock(candles, prev_close, oi_chg)
+        r = score_stock(candles, prev_close, oi_chg, now_ts)
         r["sector"] = SECTOR_OF.get(sym, "Others")
         # compact: [unix_seconds, o, h, l, c, v]
         r["candles"] = [[_ts(c[0]), round(c[1], 2), round(c[2], 2), round(c[3], 2), round(c[4], 2), int(c[5])]
                         for c in candles[-CANDLES_OUT:]]
         for ob in r["order_blocks"]:
             ob["time"] = _ts(ob["time"])
+        r["pick"] = None
+        r["rule"] = None
         stocks[sym] = r
 
     ranked = sorted(stocks.items(), key=lambda kv: kv[1]["score"], reverse=True)
     bull = [s for s, r in ranked if r["direction"] > 0 and r["score"] > 0][:BOARD_SIZE]
     bear = [s for s, r in ranked if r["direction"] < 0 and r["score"] > 0][:BOARD_SIZE]
 
-    for i, s in enumerate(bull):
-        stocks[s]["rank"] = i + 1
-    for i, s in enumerate(bear):
-        stocks[s]["rank"] = i + 1
+    # percentile on one signed scale: strongest bullish ~p100, strongest bearish ~p0
+    signed = sorted((r["score"] * (r["direction"] or 0), s) for s, r in stocks.items())
+    N = len(signed)
+    for idx, (_, s) in enumerate(signed):
+        stocks[s]["pct"] = round(100 * idx / (N - 1), 1) if N > 1 else 50.0
+    side_n = {1: sum(1 for r in stocks.values() if r["direction"] > 0),
+              -1: sum(1 for r in stocks.values() if r["direction"] < 0)}
+    for s, r in stocks.items():
+        r["side_n"] = side_n.get(r["direction"], 0)
+
+    global _PREV_RANKS
+    now_ranks = {}
+    for side, order in (("bull", bull), ("bear", bear)):
+        for i, s in enumerate(order):
+            rank = i + 1
+            stocks[s]["rank"] = rank
+            prev = _PREV_RANKS.get((side, s))
+            stocks[s]["rank_delta"] = None if prev is None else prev - rank
+            stocks[s]["new_top10"] = rank <= 10 and (prev is None or prev > 10) and bool(_PREV_RANKS)
+            now_ranks[(side, s)] = rank
+    _PREV_RANKS = now_ranks
+
+    picks = {"bullish": pick_side(bull, stocks, "BULLISH"), "bearish": pick_side(bear, stocks, "BEARISH")}
+    for s in bull + bear:
+        stocks[s]["contender"] = True
 
     session_t = []
     for r in stocks.values():
@@ -582,6 +818,8 @@ def build(rows):
         for k in range(L):
             vals = [stocks[m]["path"][k] for m in members if len(stocks[m]["path"]) > k]
             path.append(round(sum(vals) / len(vals), 3) if vals else 0)
+        lead = members[0] if chg and chg[0] > 0 else None
+        lag = members[-1] if chg and chg[-1] < 0 else None
         sector_rows.append({
             "name": name,
             "avg": round(sum(chg) / len(chg), 2),
@@ -589,15 +827,32 @@ def build(rows):
             "adv": sum(1 for c in chg if c > 0),
             "dec": sum(1 for c in chg if c < 0),
             "path": path,
+            "top": lead,
+            "bottom": lag,
             "stocks": members,          # sorted best -> worst
         })
     sector_rows.sort(key=lambda x: x["avg"], reverse=True)
+    named = [x for x in sector_rows if x["name"] != "Others"] or sector_rows
+
+    # market depth: how many stocks sit in each 1% bucket, up and down
+    up, dn = [0] * (len(DEPTH_EDGES) + 1), [0] * (len(DEPTH_EDGES) + 1)
+    for r in stocks.values():
+        v = r["pChange"]
+        b = sum(1 for e in DEPTH_EDGES if abs(v) >= e)
+        if v > 0:
+            up[b] += 1
+        elif v < 0:
+            dn[b] += 1
 
     return {
         "bull_count": sum(1 for r in stocks.values() if r["pChange"] > 0),
         "bear_count": sum(1 for r in stocks.values() if r["pChange"] < 0),
         "choppy_count": sum(1 for r in stocks.values() if r["choppy"]),
         "board": {"bullish": bull, "bearish": bear},
+        "picks": picks,
+        "leading": {"name": named[0]["name"], "avg": named[0]["avg"]} if named else None,
+        "lagging": {"name": named[-1]["name"], "avg": named[-1]["avg"]} if named else None,
+        "depth": {"edges": DEPTH_EDGES, "up": up, "down": dn},
         "sectors": sector_rows,
         "market_path": mkt,
         "session_t": session_t,
@@ -605,8 +860,8 @@ def build(rows):
     }
 
 
-def write_payload(rows, source, out):
-    payload = build(rows)
+def write_payload(rows, source, out, now_ts=None):
+    payload = build(rows, now_ts)
     if not payload["stocks"]:
         sys.exit("No stocks came back - check the Kite token / historical-data access.")
     payload = {
@@ -716,6 +971,10 @@ class FirebasePush:
                 "sector": v["sector"], "path": scaled(v["path"]), "pChange": round(v["pChange"] * sc, 2),
                 "direction": v["direction"], "choppy": v["choppy"], "score": round(v["score"] / 5) * 5,
                 "rank": v.get("rank"), "buildup": v.get("buildup"), "gate": v["gate"],
+                "rank_delta": v.get("rank_delta"), "new_top10": v.get("new_top10"), "pick": v.get("pick"),
+                "contender": v.get("contender"), "event_risk": v.get("event_risk"), "pct": v.get("pct"),
+                "side_n": v.get("side_n"), "rule": (v.get("rule") or "").split(" #")[0] or None,
+                "setup": None, "setups": [],
                 "vs_vwap_pct": 1 if v["vs_vwap_pct"] >= 0 else -1,
                 "price": None, "vwap": None, "support": None, "resistance": None, "rr": None,
                 "oi_change_pct": None, "order_blocks": [], "liquidity": [],
@@ -727,8 +986,12 @@ class FirebasePush:
             "choppy_count": payload["choppy_count"],
             "board": {"bullish": [ids[k] for k in payload["board"]["bullish"]],
                       "bearish": [ids[k] for k in payload["board"]["bearish"]]},
+            "picks": {side: [ids[k] for k in v] for side, v in payload.get("picks", {}).items()},
+            "leading": payload.get("leading"), "lagging": payload.get("lagging"),
+            "depth": payload.get("depth"),
             "sectors": [{"name": x["name"], "count": x["count"], "adv": x["adv"], "dec": x["dec"],
                          "avg": round(x["avg"] * sc, 2), "path": scaled(x["path"]),
+                         "top": None, "bottom": None,
                          "stocks": [ids[k] for k in x["stocks"]]} for x in payload["sectors"]],
             "market_path": scaled(payload.get("market_path", [])),
             "session_t": payload.get("session_t", []),
@@ -766,7 +1029,7 @@ def run_live(out, every=20, debug=False):
     feed = KiteFeed(kite_from_env(), debug=True)
     fb = FirebasePush.from_env()
     n = feed.bootstrap()
-    p = write_payload(feed.rows(), "kite", out)
+    p = write_payload(feed.rows(), "kite", out, time.time())
     if fb:
         fb.seed_allowed((os.environ.get("FAMILY_EMAILS", "") + "," + os.environ.get("ADMIN_EMAILS", "")).split(","))
         fb.push(p, force_candles=True)
@@ -779,7 +1042,7 @@ def run_live(out, every=20, debug=False):
         now = datetime.now(IST)
         if now.weekday() >= 5 or now.hour * 60 + now.minute > 15 * 60 + 35:
             if not closed_written:
-                feed.refresh(); p = write_payload(feed.rows(), "kite", out)
+                feed.refresh(); p = write_payload(feed.rows(), "kite", out, time.time())
                 if fb:
                     try:
                         fb.push(p, force_candles=True)
@@ -790,7 +1053,7 @@ def run_live(out, every=20, debug=False):
         t0 = time.time()
         try:
             feed.refresh()
-            p = write_payload(feed.rows(), "kite", out)
+            p = write_payload(feed.rows(), "kite", out, time.time())
             if fb:
                 fb.push(p)
             b = p["board"]

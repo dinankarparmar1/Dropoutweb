@@ -124,6 +124,7 @@ def test_kite_source_end_to_end(monkeypatch):
         def now(cls, tz=None):
             return real_dt(2026, 12, 7, 18, 0, tzinfo=tz)   # after close, Monday
     monkeypatch.setattr(ob, "datetime", _FixedDT)
+    monkeypatch.setattr(ob.time, "time", lambda: real_dt(2026, 12, 7, 18, 0, tzinfo=ob.IST).timestamp())
 
     rows = list(ob.load_kite(False))
     assert [r[0] for r in rows] == ["SBIN"]          # index future skipped
@@ -140,7 +141,7 @@ def test_live_refresh_builds_new_candle_and_volume():
     import datetime as dt
     day = dt.datetime(2026, 12, 7, 9, 15, tzinfo=ob.IST)
     t0 = int(day.timestamp())
-    candles = [[t0 - 86400 + 900 * k, 100, 101, 99, 100, 10] for k in range(45)]
+    candles = [[t0 - 86400 + 300 * k, 100, 101, 99, 100, 10] for k in range(45)]
     candles.append([t0, 100, 101, 99, 100.5, 400])             # today's running 09:15 candle
 
     class FakeKite:
@@ -156,14 +157,14 @@ def test_live_refresh_builds_new_candle_and_volume():
                            "prev_close": None, "oi": None, "vol0": None}}
     k.q = {"NSE:SBIN": {"last_price": 102.0, "volume": 1000, "ohlc": {"close": 99.0}},
            "NFO:SBINFUT": {"oi": 1100}}
-    feed.refresh(now_ts=t0 + 600)                                  # 09:25 - same candle
+    feed.refresh(now_ts=t0 + 120)                                  # 09:17 - same candle
     c = feed.state["SBIN"]["candles"]
     assert len(c) == 46 and c[-1][2] == 102.0 and c[-1][4] == 102.0 and c[-1][5] == 400
     k.q["NSE:SBIN"] = {"last_price": 103.0, "volume": 1300, "ohlc": {"close": 99.0}}
-    feed.refresh(now_ts=t0 + 960)                                  # 09:31 - new 09:30 candle
-    assert len(c) == 47 and c[-1][0] == t0 + 900 and c[-1][4] == 103.0 and c[-1][5] == 0
+    feed.refresh(now_ts=t0 + 360)                                  # 09:21 - new 09:20 candle
+    assert len(c) == 47 and c[-1][0] == t0 + 300 and c[-1][4] == 103.0 and c[-1][5] == 0
     k.q["NSE:SBIN"] = {"last_price": 101.5, "volume": 1450, "ohlc": {"close": 99.0}}
-    feed.refresh(now_ts=t0 + 1000)
+    feed.refresh(now_ts=t0 + 400)
     assert c[-1][3] == 101.5 and c[-1][5] == 150
     sym, cs, pc, oi = next(feed.rows())
     assert pc == 99.0 and round(oi, 1) == 10.0
@@ -256,3 +257,72 @@ def test_daemon_phone_login_flow(monkeypatch, tmp_path):
     assert got == {"req": "REQ123", "live": 20}
     assert store["kite/request"]["used"] is True
     assert statuses == ["waiting", "starting", "closed"]
+
+
+# ------------------------------------------------------------- v2: zones, picks, ranks
+import datetime as _dt
+
+
+def _session(day, moves, start_px=100.0):
+    """5-minute bars for one session from a list of close-to-close moves."""
+    t0 = int(_dt.datetime(2026, 12, day, 9, 15, tzinfo=ob.IST).timestamp())
+    out, px = [], start_px
+    for k, m in enumerate(moves):
+        o, c = px, px + m
+        out.append([t0 + 300 * k, o, max(o, c) + 0.1, min(o, c) - 0.1, c, 1000])
+        px = c
+    return out
+
+
+def test_bullish_break_of_structure_gives_zone_stop_and_targets():
+    prev = _session(4, [0.3, -0.3] * 37 + [0.2])                 # quiet day, range ~ 0.8%
+    prev[-30][2] = 104.0                                            # an untaken high from yesterday
+    # today: opening range, red candle (the order block), then a rally through the OR high
+    today = _session(7, [0.2, 0.1, -0.1, -0.4, 0.8, 0.7, 0.6, 0.5, -0.2, 0.4, 0.3], 100.2)
+    r = ob.score_stock(prev + today, prev_close=100.2, oi_change_pct=5)
+    s = r["setup"]
+    assert r["direction"] == 1 and s is not None
+    ob_bar = today[3]                                               # the -0.4 candle
+    assert s["zone_hi"] == round(ob_bar[2], 2) and s["zone_lo"] == round(ob_bar[3], 2)
+    assert s["stop"] < s["zone_lo"] < s["zone"] < s["t1"] <= s["t2"]
+    assert s["rr"] and s["rr"] > 0
+
+
+def test_finished_candles_only():
+    today = _session(7, [0.2, 0.3, 0.1])
+    last_start = today[-1][0]
+    assert len(ob.finished(today, last_start + 60)) == 2        # bar still forming -> dropped
+    assert len(ob.finished(today, last_start + 300)) == 3
+
+
+def test_picks_respect_sector_cap_and_event_risk():
+    def row(sym, pc_move, sector_idx):
+        prev = _session(4, [0.2, -0.2] * 37 + [0.1])
+        moves = [0.2, 0.1, -0.1, -0.4] + [pc_move] * 10
+        return sym, prev + _session(7, moves, 100.1), 100.1, 5.0
+    rows = [row(s, 0.5, 0) for s in ("SBIN", "PNB", "CANBK", "BANKBARODA")] + [row("TCS", 0.45, 1)]
+    out = ob.build(rows)
+    picks = out["picks"]["bullish"]
+    psu = [p for p in picks if ob.SECTOR_OF[p] == "PSU Banks"]
+    assert len(psu) <= 2 and "TCS" in picks
+    capped = [s for s in out["board"]["bullish"] if out["stocks"][s]["rule"] == "NOT PICKED · sector cap"]
+    assert capped
+    for s in picks:
+        assert out["stocks"][s]["rule"].startswith("PICK · BULLISH #")
+
+
+def test_event_risk_gets_no_levels():
+    prev = _session(4, [0.2, -0.2] * 37 + [0.1])
+    crash = _session(7, [-1.5] * 8, 100.1)                         # ~12% fall on a 0.6% range stock
+    r = ob.score_stock(prev + crash, prev_close=100.1)
+    assert r["event_risk"] and r["setup"] is None
+
+
+def test_rank_delta_between_builds():
+    ob._PREV_RANKS = {}
+    rows = list(ob.load_sample(False))
+    a = ob.build(rows)
+    assert all(a["stocks"][s]["rank_delta"] is None for s in a["board"]["bullish"])
+    b = ob.build(rows)
+    assert all(b["stocks"][s]["rank_delta"] == 0 for s in b["board"]["bullish"])
+    assert sum(b["depth"]["up"]) == b["bull_count"] and b["leading"]["avg"] >= b["lagging"]["avg"]

@@ -2,4 +2,5 @@
 .env.kite
 .kite_token.json
 data/orderblock.live.json
+data/orderblock.live.hist.json
 __pycache__/

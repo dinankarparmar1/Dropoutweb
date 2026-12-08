@@ -21,7 +21,7 @@ aapka Gmail (`adminEmails`), aur Kite **API key** (`kiteApiKey`, public hoti hai
 1. https://lightsail.aws.amazon.com → **Create instance** → Region **Mumbai** → Linux → **Ubuntu 24.04** → plan $5 → Create.
 2. Instance ke **Connect using SSH** (browser terminal) mein ye ek line paste karo:
    ```
-   curl -fsSL https://raw.githubusercontent.com/dinankarparmar1/Dropoutweb/feature/orderblock-terminal/scripts/server_setup.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/dinankarparmar1/Dropoutweb/main/scripts/server_setup.sh | bash
    ```
 3. Ye keys poochega (secret/password type karte waqt dikhenge nahi): Kite API key + secret,
    Firebase apiKey + databaseURL, writer email + password, aapka Gmail, family Gmails.

@@ -160,7 +160,7 @@ body.v-sec #sectors{display:block;} body.v-sec .stage{display:none;}
 .mhead .s{font-family:var(--mono);font-weight:800;font-size:20px;}
 .mhead .s small{font-weight:400;font-size:12px;color:var(--m);margin-left:8px;}
 .mhead button{background:transparent;border:1px solid var(--line);color:var(--w);border-radius:8px;width:34px;height:34px;font-size:18px;cursor:pointer;}
-#obc{width:100%;height:400px;display:block;background:#07090a;border-radius:8px;}
+#obc{width:100%;height:420px;display:block;background:#07090a;border-radius:8px;overflow:hidden;position:relative;}
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
 .mgrid div{background:#0d1011;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-family:var(--mono);}
 .mgrid span{display:block;font-size:9.5px;color:var(--m);letter-spacing:.12em;}
@@ -414,8 +414,8 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
     <div class="mhead"><div><div class="s" id="m-sym">—</div><div class="msub" id="m-sub"></div></div><button id="m-x" aria-label="Close">×</button></div>
     <div id="m-risk"></div>
     <div class="mtop"><div class="mtag" id="m-tag">—</div><div class="mrows" id="m-rows"></div></div>
-    <canvas id="obc"></canvas>
-    <div class="legend"><span class="lg1" id="lg-ob">Order block</span><span class="lg3">Zone Z</span><span class="lg2" id="lg-stop">Wrong level</span><span class="lg4">Liquidity ahead</span><span class="lg5">Levels behind</span><span class="lg6">Earlier setups</span></div>
+    <div id="obc"></div>
+    <div class="legend"><span class="lg1" id="lg-ob">Order block</span><span class="lg3">Zone Z</span><span class="lg2" id="lg-stop">Wrong level</span><span class="lg4">Liquidity ahead</span><span class="lg5">Levels behind</span><span class="lg6">Earlier setups</span><span style="margin-left:auto">Chart: TradingView Lightweight Charts™</span></div>
     <div class="mgrid six" id="m-grid"></div>
     <div class="check" id="m-check"></div>
     <div class="mlist" id="m-list"></div>
@@ -860,6 +860,7 @@ function openDetail(k){
 function closeDetail(){
   if (!CUR) return;
   $('modal').classList.remove('on'); CUR = null;
+  if (CHART) { CHART.chart.remove(); CHART = null; $('obc').innerHTML = ''; }
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
 }
 window.addEventListener('hashchange', function(){ var h = decodeURIComponent(location.hash.slice(1)).toUpperCase(); if (D && D.stocks[h]) openDetail(h); });
@@ -917,93 +918,94 @@ function drawDetail(){
   $('lg-ob').className = bull ? 'lg1' : 'lg2'; $('lg-stop').className = bull ? 'lg2' : 'lg1';
 
   if (!cs || !cs.length) {
-    var gx = fit($('obc')); gx.x.clearRect(0, 0, gx.w, gx.h);
-    gx.x.fillStyle = '#4d5551'; gx.x.font = '12px JetBrains Mono, monospace'; gx.x.fillText('loading chart…', 16, 24);
+    if (CHART) { CHART.chart.remove(); CHART = null; }
+    $('obc').innerHTML = '<div style="padding:16px;color:#4d5551;font:12px JetBrains Mono,monospace">loading chart…</div>';
     if (FB.live) fbCandles(CUR, true);
     return;
   }
-  // today's session only (keep a few bars of yesterday if the day just started)
-  var dk = function(t){ return new Date((t + 19800) * 1000).toISOString().slice(0, 10); };
-  var today = dk(cs[cs.length - 1][0]), first = cs.findIndex(function(c){ return dk(c[0]) === today; });
-  cs = cs.slice(Math.max(0, Math.min(first, cs.length - 12)));
-  var lvl = z ? [z.zone_lo, z.zone_hi, z.stop, z.t1, z.t2] : [];
-  var g = fit($('obc')), x = g.x, W = g.w, H = g.h, padR = 70, padT = 12, padB = 22, cw = W - padR, ch = H - padT - padB;
-  var lo = Infinity, hi = -Infinity;
-  cs.forEach(function(c){ lo = Math.min(lo, c[3]); hi = Math.max(hi, c[2]); });
-  lvl.forEach(function(v){ if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
-  var span = hi - lo, ex = z ? z.extra.filter(function(v){ return v > lo - span * 0.5 && v < hi + span * 0.5; }) : [];
-  ex.forEach(function(v){ lo = Math.min(lo, v); hi = Math.max(hi, v); });
-  var pd = (hi - lo) * 0.06 || 1; lo -= pd; hi += pd;
-  function Y(p){ return padT + (hi - p) / (hi - lo) * ch; }
-  var step = cw / cs.length, bw = Math.max(2, step * 0.62);
-  function xt(t){ for (var i = 0; i < cs.length; i++) if (cs[i][0] >= t) return i * step; return cw; }
-  x.clearRect(0, 0, W, H);
-  x.strokeStyle = 'rgba(255,255,255,.05)'; x.fillStyle = '#4d5551'; x.font = '10px JetBrains Mono, monospace';
-  for (var k = 0; k <= 4; k++) { var p = lo + (hi - lo) * k / 4; x.beginPath(); x.moveTo(0, Y(p)); x.lineTo(cw, Y(p)); x.stroke(); x.fillText(p.toFixed(p > 1000 ? 0 : 1), cw + 6, Y(p) + 3); }
-  var col = bull ? G : R, colRGB = bull ? '57,255,122' : '255,59,92';
-  // earlier setups: unlabelled boxes where they happened
-  var hist = (s.setups || []).filter(function(o){ return !z || o.t !== z.t; });
-  hist.forEach(function(o, i){
-    var x0 = xt(o.t), nxt = (s.setups || [])[ (s.setups || []).indexOf(o) + 1 ], x1 = nxt ? xt(nxt.t) : cw;
-    x.fillStyle = 'rgba(255,255,255,.05)'; x.strokeStyle = 'rgba(255,255,255,.28)'; x.setLineDash([3, 3]);
-    x.fillRect(x0, Y(o.top), Math.max(4, x1 - x0), Y(o.bottom) - Y(o.top)); x.strokeRect(x0, Y(o.top), Math.max(4, x1 - x0), Y(o.bottom) - Y(o.top));
-    x.setLineDash([]);
-  });
-  function hline(v, color, dash, label, from){
-    if (v == null || v < lo || v > hi) return;
-    var x0 = from || 0;
-    x.strokeStyle = color; x.lineWidth = 1.2; x.setLineDash(dash || []);
-    x.beginPath(); x.moveTo(x0, Y(v)); x.lineTo(cw, Y(v)); x.stroke(); x.setLineDash([]);
-    if (label) TAGS.push({y: Y(v), t: label, c: color});
-  }
-  var TAGS = [];
-  function drawTags(){
-    TAGS.sort(function(a, b){ return a.y - b.y; });
-    TAGS.forEach(function(t, i){ t.ly = i ? Math.max(t.y, TAGS[i - 1].ly + 13) : t.y; });
-    for (var q = TAGS.length - 1; q >= 0; q--) { var lim = q === TAGS.length - 1 ? H - padB : TAGS[q + 1].ly - 13; if (TAGS[q].ly > lim) TAGS[q].ly = lim; }
-    x.font = '700 10px JetBrains Mono, monospace';
-    TAGS.forEach(function(t){
-      var tw = x.measureText(t.t).width + 8, ly = Math.max(padT + 8, t.ly);
-      x.fillStyle = 'rgba(7,9,10,.9)'; x.fillRect(cw - tw - 4, ly - 6, tw, 12);
-      x.strokeStyle = t.c; x.lineWidth = 1; x.beginPath(); x.moveTo(cw - 4, ly); x.lineTo(cw, t.y); x.stroke();
-      x.fillStyle = t.c; x.fillText(t.t, cw - tw, ly + 4);
+  if (!window.LightweightCharts) { loadLWC().then(function(){ if (CUR) drawDetail(); }).catch(function(){ $('obc').innerHTML = '<div style="padding:16px;color:#ff3b5c;font:12px JetBrains Mono,monospace">chart load nahi hua — refresh karo</div>'; }); return; }
+  obChart(CUR, s, cs, z, lb, bull);
+}
+
+// ---------------------------------------------------------------- TradingView Lightweight Charts™ (popup)
+// Candles come from our own Kite feed; zones and levels are drawn on top.
+var CHART = null, LWC_P = null, IST_S = 19800;
+function loadLWC(){ if (window.LightweightCharts) return Promise.resolve(); return LWC_P || (LWC_P = loadScript('assets/js/vendor/lightweight-charts-5.3.0.js')); }
+function dayKey(t){ return new Date((t + IST_S) * 1000).toISOString().slice(0, 10); }
+// rectangles (order block, zone band, earlier setups) drawn under the candles
+function BoxLayer(){ this.boxes = []; this.range = null; }
+BoxLayer.prototype.attached = function(p){ this.chart = p.chart; this.series = p.series; this.req = p.requestUpdate; };
+BoxLayer.prototype.detached = function(){ this.chart = this.series = null; };
+BoxLayer.prototype.updateAllViews = function(){};
+BoxLayer.prototype.set = function(boxes, range){ this.boxes = boxes; this.range = range; if (this.req) this.req(); };
+BoxLayer.prototype.autoscaleInfo = function(){ return this.range ? {priceRange: {minValue: this.range[0], maxValue: this.range[1]}} : null; };
+BoxLayer.prototype.paneViews = function(){
+  var me = this;
+  return [{zOrder: function(){ return 'bottom'; }, renderer: function(){ return {draw: function(target){
+    if (!me.chart || !me.series) return;
+    target.useBitmapCoordinateSpace(function(sc){
+      var c = sc.context, hr = sc.horizontalPixelRatio, vr = sc.verticalPixelRatio, ts = me.chart.timeScale(), W = sc.mediaSize.width;
+      me.boxes.forEach(function(b){
+        var x0 = ts.timeToCoordinate(b.t0), x1 = b.t1 == null ? W : ts.timeToCoordinate(b.t1);
+        var y0 = me.series.priceToCoordinate(b.hi), y1 = me.series.priceToCoordinate(b.lo);
+        if (x0 == null || x1 == null || y0 == null || y1 == null) return;
+        if (b.w) x1 = x0 + b.w;
+        var X = Math.round(Math.min(x0, x1) * hr), Y = Math.round(Math.min(y0, y1) * vr), WW = Math.max(2, Math.round(Math.abs(x1 - x0) * hr)), HH = Math.max(1, Math.round(Math.abs(y1 - y0) * vr));
+        c.fillStyle = b.fill; c.fillRect(X, Y, WW, HH);
+        if (b.stroke) { c.strokeStyle = b.stroke; c.lineWidth = Math.max(1, Math.round(hr)); c.setLineDash(b.dash ? [3 * hr, 3 * hr] : []); c.strokeRect(X + .5, Y + .5, WW - 1, HH - 1); c.setLineDash([]); }
+      });
     });
+  }}; }}];
+};
+function obChart(sym, s, cs, z, lb, bull){
+  var L = window.LightweightCharts, el = $('obc');
+  var today = dayKey(cs[cs.length - 1][0]), first = cs.findIndex(function(c){ return dayKey(c[0]) === today; });
+  cs = cs.slice(Math.max(0, Math.min(first, cs.length - 12)));
+  if (!CHART || CHART.sym !== sym) {
+    if (CHART) CHART.chart.remove();
+    el.innerHTML = '';
+    var chart = L.createChart(el, {
+      autoSize: true,
+      layout: {background: {type: 'solid', color: '#07090a'}, textColor: '#8a948f', fontFamily: 'JetBrains Mono, monospace', fontSize: 10, attributionLogo: true},
+      grid: {vertLines: {color: 'rgba(255,255,255,.04)'}, horzLines: {color: 'rgba(255,255,255,.04)'}},
+      rightPriceScale: {borderColor: 'rgba(255,255,255,.08)', scaleMargins: {top: 0.08, bottom: 0.08}},
+      timeScale: {borderColor: 'rgba(255,255,255,.08)', timeVisible: true, secondsVisible: false, rightOffset: 6},
+      crosshair: {mode: L.CrosshairMode.Normal}
+    });
+    var candle = chart.addSeries(L.CandlestickSeries, {upColor: G, downColor: R, borderVisible: false, wickUpColor: G, wickDownColor: R, priceLineColor: '#f3d576', priceFormat: {type: 'price', precision: 2, minMove: 0.05}});
+    var vwap = chart.addSeries(L.LineSeries, {color: B, lineWidth: 1, lineStyle: L.LineStyle.Dashed, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, title: 'VWAP'});
+    var boxes = new BoxLayer(); candle.attachPrimitive(boxes);
+    CHART = {sym: sym, chart: chart, candle: candle, vwap: vwap, boxes: boxes, lines: [], fitted: false};
   }
-  if (z) {
-    var xb = xt(z.t), xz = xt(z.t_break);
-    // zone band from the block to now, and the block itself
-    x.fillStyle = 'rgba(' + colRGB + ',.09)'; x.fillRect(xb, Y(z.zone_hi), cw - xb, Y(z.zone_lo) - Y(z.zone_hi));
-    x.fillStyle = 'rgba(' + colRGB + ',.22)'; x.strokeStyle = col; x.lineWidth = 1.4;
-    x.fillRect(xb, Y(z.zone_hi), Math.max(bw + 4, step * 1.2), Y(z.zone_lo) - Y(z.zone_hi));
-    x.strokeRect(xb, Y(z.zone_hi), Math.max(bw + 4, step * 1.2), Y(z.zone_lo) - Y(z.zone_hi));
-    ex.forEach(function(v, i){ hline(v, AMB, [2, 4], lb.ex[i], xz); });
-    hline(z.zone, '#d4af37', [], 'Z ' + f2(z.zone), xb);
-    hline(z.stop, bull ? R : G, [6, 4], lb.stop + ' ' + f2(z.stop), xb);
-    hline(z.t1, bull ? G : R, [], lb.t1 + ' ' + f2(z.t1) + (z.projected ? '*' : ''), xz);
-    hline(z.t2, bull ? G : R, [], lb.t2 + ' ' + f2(z.t2) + (z.projected ? '*' : ''), xz);
-  }
-  // running VWAP for the visible session
+  var C = CHART, T = function(t){ return t + IST_S; };   // show IST on the time axis
+  C.candle.setData(cs.map(function(c){ return {time: T(c[0]), open: c[1], high: c[2], low: c[3], close: c[4]}; }));
   var pv = 0, vv = 0, vw = [];
-  cs.forEach(function(c){ if (dk(c[0]) !== today) { vw.push(null); return; } pv += (c[2] + c[3] + c[4]) / 3 * c[5]; vv += c[5]; vw.push(vv ? pv / vv : c[4]); });
-  x.strokeStyle = B; x.lineWidth = 1.2; x.setLineDash([5, 4]); x.beginPath();
-  var started = false;
-  vw.forEach(function(v, i){ if (v == null) return; var xx = i * step + step / 2; if (!started) { x.moveTo(xx, Y(v)); started = true; } else x.lineTo(xx, Y(v)); });
-  x.stroke(); x.setLineDash([]);
-  cs.forEach(function(c, i){
-    var up = c[4] >= c[1], xx = i * step + step / 2;
-    x.strokeStyle = x.fillStyle = up ? G : R;
-    x.globalAlpha = dk(c[0]) === today ? 1 : 0.35;
-    x.beginPath(); x.moveTo(xx, Y(c[2])); x.lineTo(xx, Y(c[3])); x.stroke();
-    x.fillRect(xx - bw / 2, Y(Math.max(c[1], c[4])), bw, Math.max(1, Math.abs(Y(c[1]) - Y(c[4]))));
+  cs.forEach(function(c){ if (dayKey(c[0]) !== today) return; pv += (c[2] + c[3] + c[4]) / 3 * c[5]; vv += c[5]; vw.push({time: T(c[0]), value: vv ? pv / vv : c[4]}); });
+  C.vwap.setData(vw);
+  C.lines.forEach(function(l){ C.candle.removePriceLine(l); }); C.lines = [];
+  function line(price, color, style, title){ if (price == null) return; C.lines.push(C.candle.createPriceLine({price: price, color: color, lineWidth: 1, lineStyle: style, axisLabelVisible: true, title: title})); }
+  var col = bull ? 'rgba(57,255,122,' : 'rgba(255,59,92,', bx = [], t0 = cs[0][0];
+  // earlier setups of the day: unlabelled boxes over their own part of the session
+  var all = s.setups || [];
+  all.forEach(function(o, i){
+    if (z && o.t === z.t) return;
+    var nxt = all[i + 1], st = Math.max(o.t, t0);
+    bx.push({t0: T(st), t1: nxt ? T(Math.max(nxt.t, st)) : null, hi: o.top, lo: o.bottom, fill: 'rgba(255,255,255,.05)', stroke: 'rgba(255,255,255,.3)', dash: true});
   });
-  x.globalAlpha = 1;
-  drawTags();
-  var last = cs[cs.length - 1][4];
-  x.fillStyle = '#f3d576'; x.fillRect(cw + 2, Y(last) - 9, padR - 4, 18);
-  x.fillStyle = '#1a1305'; x.font = '700 10px JetBrains Mono, monospace'; x.fillText(f2(last), cw + 5, Y(last) + 4);
-  x.fillStyle = '#4d5551'; x.font = '9.5px JetBrains Mono, monospace';
-  var nl = Math.max(2, Math.floor(cw / 90));
-  for (var j = 0; j < cs.length; j += Math.ceil(cs.length / nl)) x.fillText(new Date(cs[j][0] * 1000).toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false}), j * step, H - 6);
+  var range = null;
+  if (z) {
+    var zt = T(Math.max(z.t, t0));
+    bx.push({t0: zt, t1: null, hi: z.zone_hi, lo: z.zone_lo, fill: col + '.10)'});
+    bx.push({t0: zt, t1: null, w: 14, hi: z.zone_hi, lo: z.zone_lo, fill: col + '.28)', stroke: bull ? G : R});
+    line(z.zone, '#d4af37', L.LineStyle.Solid, 'Z');
+    line(z.stop, bull ? R : G, L.LineStyle.Dashed, lb.stop);
+    line(z.t1, bull ? G : R, L.LineStyle.Solid, lb.t1 + (z.projected ? '*' : ''));
+    line(z.t2, bull ? G : R, L.LineStyle.Solid, lb.t2 + (z.projected ? '*' : ''));
+    (z.extra || []).forEach(function(v, i){ line(v, AMB, L.LineStyle.Dotted, lb.ex[i]); });
+    range = [Math.min(z.stop, z.t1, z.t2, z.zone_lo), Math.max(z.stop, z.t1, z.t2, z.zone_hi)];
+  }
+  C.boxes.set(bx, range);
+  if (!C.fitted) { C.chart.timeScale().fitContent(); C.fitted = true; }
 }
 
 // ---------------------------------------------------------------- market x-ray

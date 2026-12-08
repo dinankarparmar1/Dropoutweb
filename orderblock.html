@@ -308,6 +308,41 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
 .qlinks a small{display:block;color:var(--m);font-weight:400;font-size:11px;margin-top:3px;}
 .qlinks a:hover{border-color:rgba(212,175,55,.5);}
 
+/* LAPTOP: whole terminal (x-ray + setups + flow + cards) fits one screen, no scrolling */
+@media (min-width:1001px){
+  body:not(.v-sec):not(.v-home) .main{height:100vh;overflow:hidden;}
+  .stage{flex:1 1 auto;height:auto;min-height:0;}
+  .top{padding:7px 14px;}
+  #xray{padding:6px 14px 5px;}
+  #xrc{height:clamp(44px,7vh,84px);margin-top:2px;}
+  .breadth{margin:2px 0 5px;}
+  .pk{padding:4px 8px;}
+  .foot{flex:0 0 auto;font-size:9px;padding:3px 14px;line-height:1.35;}
+}
+@media (min-width:1001px){
+  .half{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.35fr) minmax(0,1.9fr);}
+}
+/* shorter laptop screens: cards keep only what fits */
+@media (min-width:1001px) and (max-height:940px){
+  .cards{gap:6px;padding:6px 8px 6px 52px;}
+  .half,.col{gap:4px;}
+  .card{padding:3px 6px;}
+  .card .bu{display:none;}
+  .card.s .px,.card.s canvas{display:none;}
+  .card.s .hd{align-items:center;} .card.s{flex-direction:row;align-items:center;justify-content:space-between;gap:4px;}
+  .card.s .hd{flex:1;min-width:0;} .card.s .rk{display:none;}
+  .card.m .px{font-size:8.5px;bottom:3px;}
+  .card.xl{padding:5px 8px;}
+  .card.xl .sym{font-size:13px;}
+  .card.xl .tag{margin-top:2px;}
+  .card.xl .pc{font-size:clamp(15px,1.5vw,22px);}
+  .card.xl .lv{display:none;}
+  .card.xl canvas{top:6px;height:calc(100% - 12px);}
+}
+@media (min-width:1001px) and (max-height:760px){
+  .card.m canvas{display:none;}
+  .card.xl .tag{display:none;}
+}
 /* RESPONSIVE */
 @media (max-width:1000px){
   .side{display:none;}
@@ -642,7 +677,7 @@ LOOP = requestAnimationFrame(loop);
 function drawFlow(){
   if (!D) return;
   var g = fitKeep($('flowc')), x = g.x, W = g.w, H = g.h, mob = mobile(), now = performance.now();
-  var LAB = mob ? 8 : 132, FW = mob ? 34 : 58, top = 66, bot = H - 24;
+  var LAB = mob ? 8 : 132, FW = mob ? 34 : 58, top = mob ? 60 : 56, bot = H - 14;
   var cx0 = LAB, cx1 = W - FW - 6, fx0 = cx1 + 4, fx1 = W - 2;
   var syms = Object.keys(D.stocks), all = [], PATHS = {};
   syms.forEach(function(k){ var q = PATHS[k] = curPath(k, now); q.v.forEach(function(v){ all.push(T(v)); }); });

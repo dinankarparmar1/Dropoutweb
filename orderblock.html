@@ -591,11 +591,13 @@ function soft(v){
   }
   return v;
 }
+var LEAD = 0.14, PULL = 0.5;
 function smoothPath(q, X, Y, y0){
-  var v = soft(q.v), n = Math.max(1, q.n), m = Math.ceil(n), pts = [[X(0), y0]], p = new Path2D();
-  var raw = [];
-  for (var i = 0; i < m - 1; i++) raw.push([X((i + 1) / n), Y(v[i])]);
-  var K = 26, bs = Math.max(1, Math.ceil(raw.length / K));
+  // shape: straight along the zero line first, then bend up/down toward its level, little wandering after that
+  var v = soft(q.v), n = Math.max(1, q.n), m = Math.ceil(n), pts = [[X(0), y0], [X(LEAD), y0]], p = new Path2D();
+  var raw = [], e = q.end;
+  for (var i = 0; i < m - 1; i++) raw.push([X(LEAD + (i + 1) / n * (1 - LEAD)), Y(v[i] * (1 - PULL) + e * PULL)]);
+  var K = 8, bs = Math.max(1, Math.ceil(raw.length / K));
   for (var b0 = 0; b0 < raw.length; b0 += bs) {
     var sx = 0, sy = 0, c = 0;
     for (var b1 = b0; b1 < Math.min(raw.length, b0 + bs); b1++) { sx += raw[b1][0]; sy += raw[b1][1]; c++; }
@@ -880,11 +882,12 @@ function pick(mx, my){
   if (mx > GEO.cx1 && mx <= GEO.fx1) {
     Object.keys(FUNNEL).forEach(function(k){ var d = Math.abs(FUNNEL[k] - my); if (!best || d < best.d) best = {k: k, d: d}; });
   } else if (mx >= GEO.cx0 && mx <= GEO.cx1) {
-    var f = (mx - GEO.cx0) / (GEO.cx1 - GEO.cx0);
+    var f = ((mx - GEO.cx0) / (GEO.cx1 - GEO.cx0) - LEAD) / (1 - LEAD);
     Object.keys(D.stocks).forEach(function(k){
       var p = D.stocks[k].path; if (!p.length) return;
       var u = f * p.length - 1, a = Math.floor(u), r = u - a, va = a < 0 ? 0 : p[Math.min(a, p.length - 1)], vb = p[Math.min(a + 1, p.length - 1)];
-      var d = Math.abs(GEO.Y(va + (vb - va) * r) - my); if (!best || d < best.d) best = {k: k, d: d};
+      var e = p[p.length - 1], vv = f <= 0 ? 0 : (va + (vb - va) * r) * (1 - PULL) + e * PULL;
+      var d = Math.abs(GEO.Y(vv) - my); if (!best || d < best.d) best = {k: k, d: d};
     });
     if (best && best.d > 14) best = null;
   }

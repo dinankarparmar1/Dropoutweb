@@ -597,7 +597,25 @@ function smoothPath(q, X, Y, y0){
   p.moveTo(pts[0][0], pts[0][1]);
   for (var j = 1; j < pts.length - 1; j++) p.quadraticCurveTo(pts[j][0], pts[j][1], (pts[j][0] + pts[j + 1][0]) / 2, (pts[j][1] + pts[j + 1][1]) / 2);
   p.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+  p.pts = pts;
   return p;
+}
+// point on the same smoothed curve at horizontal position px (curve x always moves left -> right)
+function dotAt(pts, px){
+  var L = pts.length; if (L < 2) return pts[0];
+  function mid(j){ return [(pts[j][0] + pts[j + 1][0]) / 2, (pts[j][1] + pts[j + 1][1]) / 2]; }
+  var a = pts[0];
+  for (var j = 1; j < L - 1; j++) {
+    var c = pts[j], b = mid(j);
+    if (px <= b[0]) {
+      var lo = 0, hi = 1, t = 0.5;
+      for (var it = 0; it < 14; it++) { t = (lo + hi) / 2; var xt = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0]; if (xt < px) lo = t; else hi = t; }
+      return [px, (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
+    }
+    a = b;
+  }
+  var e = pts[L - 1], f = e[0] === a[0] ? 1 : (px - a[0]) / (e[0] - a[0]);
+  return [px, a[1] + (e[1] - a[1]) * f];
 }
 var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function flowOn(){ return !RM; }
@@ -688,12 +706,12 @@ function drawFlow(){
     var lim = mob ? 50 : 140;
     big.forEach(function(k, r){
       var path = P2[k]; if (!path || !inFocus(k) || (r >= lim && !(HSEC || FOCUS))) return;
-      var up = D.stocks[k].pChange >= 0, h = hashK(k);
-      x.setLineDash([14, 170]); x.lineDashOffset = -((tsec * (46 + h % 30)) + h % 184);
-      x.lineWidth = 1.4; x.strokeStyle = up ? 'rgba(160,255,190,.55)' : 'rgba(255,150,170,.5)';
-      x.stroke(path);
+      // small white dot travelling along the line, left -> funnel, looping
+      var h = hashK(k), dur = 7 + (h % 60) / 10, f = ((tsec / dur) + (h % 1000) / 1000) % 1;
+      var pt = dotAt(path.pts, cx0 + f * (cx1 - cx0)), a = Math.min(1, f * 8, (1 - f) * 8);
+      x.fillStyle = 'rgba(255,255,255,' + (0.18 * a).toFixed(3) + ')'; x.beginPath(); x.arc(pt[0], pt[1], 2.6, 0, 6.2832); x.fill();
+      x.fillStyle = 'rgba(255,255,255,' + (0.9 * a).toFixed(3) + ')'; x.beginPath(); x.arc(pt[0], pt[1], 1.15, 0, 6.2832); x.fill();
     });
-    x.setLineDash([]); x.lineDashOffset = 0;
   }
   // glowing heads at the live end of each line
   syms.forEach(function(k){

@@ -357,3 +357,19 @@ def test_ticks_snapshot_and_preview_ticks_are_anonymous():
     assert sent["ticks.json"]["t"]["SBIN"] == [102.0, 2.0, 10.0]
     pv = sent["preview_ticks.json"]["t"]
     assert pv == {"X001": 2.2, "X002": -5.5} and "SBIN" not in json.dumps(pv)
+
+
+# ------------------------------------------------------------- A+ (15m inverted hammer at the zone)
+def test_inverted_hammer_shapes():
+    assert ob.inverted_hammer(100, 103, 99.9, 100.8, 1)        # bull: long upper wick, tiny lower wick
+    assert not ob.inverted_hammer(100, 101, 97, 100.8, 1)      # that is a hammer, not inverted
+    assert ob.inverted_hammer(100.8, 100.9, 97.8, 100, -1)     # bear mirror: long lower wick
+    assert not ob.inverted_hammer(100, 100.2, 99.8, 100.01, 1) # doji-like body is too small
+
+
+def test_to_tf_groups_three_bars_and_drops_forming():
+    t0 = int(_dt.datetime(2026, 12, 7, 9, 15, tzinfo=ob.IST).timestamp())
+    five = [[t0 + 300 * k, 100 + k, 101 + k, 99 + k, 100.5 + k, 10] for k in range(7)]
+    bars = ob.to_tf(five, 15, now_ts=t0 + 300 * 7)
+    assert len(bars) == 2                                       # 09:15 and 09:30 done, 09:45 still forming
+    assert bars[0][1] == 100 and bars[0][2] == 103 and bars[0][3] == 99 and bars[0][4] == 102.5 and bars[0][5] == 30

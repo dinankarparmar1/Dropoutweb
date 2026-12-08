@@ -226,7 +226,9 @@ body.preview .lockbox .stats{margin-bottom:12px;}
 
 /* MARKET X-RAY */
 #xray{padding:10px 16px 6px;border-bottom:1px solid var(--line);}
-body.v-sec #xray,body.v-home #xray{display:none;}
+body.v-sec #xray,body.v-home #xray,body.v-journal #xray,body.v-settings #xray{display:none;}
+body.v-journal .stage,body.v-settings .stage{display:none;}
+body.v-journal #lock,body.v-settings #lock{display:none !important;}
 .xr-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--m);}
 .xr-t{color:var(--w);font-weight:800;letter-spacing:.14em;}
 .xr-sec{padding:3px 8px;border-radius:100px;border:1px solid var(--line);}
@@ -310,7 +312,7 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
 
 /* LAPTOP: whole terminal (x-ray + setups + flow + cards) fits one screen, no scrolling */
 @media (min-width:1001px){
-  body:not(.v-sec):not(.v-home) .main{height:100vh;overflow:hidden;}
+  body.v-flow .main{height:100vh;overflow:hidden;}
   .stage{flex:1 1 auto;height:auto;min-height:0;}
   .top{padding:7px 14px;}
   #xray{padding:6px 14px 5px;}
@@ -371,18 +373,26 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
   .xr-c{margin-left:0;}
 }
 </style>
+<link rel="stylesheet" href="assets/css/ob-app.css">
 </head>
 <body>
 <div id="app">
-  <aside class="side">
-    <a href="index.html" class="mark" title="Dropout Traders"><img src="/assets/img/logo-mark.webp" alt="Dropout Traders" width="64" height="64"></a>
-    <a href="index.html" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg></a>
-    <a href="orderblock.html" class="on" title="Order Block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></a>
-    <a href="journal.html" title="Journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg></a>
-    <a href="courses.html" title="Courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></a>
-    <a href="calculators.html" title="Calculators"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg></a>
+  <aside class="side" id="side">
+    <div class="sbrand"><a href="index.html" class="mark" title="Dropout Traders"><img src="/assets/img/logo-mark.webp" alt="Dropout Traders" width="64" height="64"></a><span class="sbt">Dropout Traders</span><button class="scol" id="side-col" aria-label="Collapse sidebar">«</button></div>
+    <nav class="snav">
+      <a href="#home" data-nav="home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>Home</span></a>
+      <a href="#flow" data-nav="flow" title="Order Block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M17 3v18"/><rect x="4" y="7" width="6" height="8" rx="1"/><rect x="14" y="10" width="6" height="6" rx="1"/></svg><span>Order Block</span><em class="slive">● LIVE</em><i class="slk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i></a>
+      <div class="ssec">GROW</div>
+      <a href="#journal" data-nav="journal" title="Trading Journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg><span>Trading Journal</span><i class="slk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i></a>
+      <a href="courses.html" title="Learning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg><span>Learning Videos</span></a>
+      <a href="calculators.html" title="Calculators"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg><span>Calculators</span></a>
+      <div class="ssec">ACCOUNT</div>
+      <a href="#settings" data-nav="settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></a>
+    </nav>
     <span class="grow"></span>
-    <a href="auth.html" id="side-user" title="Account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+    <button class="sacc" id="side-acc" type="button"><span class="sai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="sat"><b id="acc-t">Access Locked</b><small id="acc-s">Request access to unlock</small></span><span class="sar">→</span></button>
+    <div class="smkt"><span class="schip" id="side-mkt"><i></i><b>Market</b></span></div>
+    <a class="swho" id="side-user" href="#settings" title="Settings"><span class="av" id="side-av"></span><span class="swt"><b id="side-name">Guest</b><small id="side-role">Guest access</small></span></a>
   </aside>
 
   <div class="main">
@@ -428,19 +438,18 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
       <canvas id="links"></canvas>
     </div>
     <section id="home">
+      <div class="hhead"><div class="hello" id="h-hello">Namaste</div></div>
       <div class="hgrid">
-        <div class="hc w12"><div class="hello" id="h-hello">Namaste</div></div>
-        <div class="hc"><h4>MARKET DEPTH <span id="h-asof"></span></h4><div class="depth" id="h-depth"></div>
-          <div class="split"><div><b class="up" id="h-bp">—</b>BULLISH</div><div style="text-align:right"><b class="dn" id="h-dp">—</b>BEARISH</div></div></div>
-        <div class="hc hl3"><h4>▲ TOP BULLISH <a data-go="flow">OPEN BOARD →</a></h4><div id="h-bull"></div></div>
-        <div class="hc hl3"><h4>▼ TOP BEARISH <a data-go="flow">OPEN BOARD →</a></h4><div id="h-bear"></div></div>
-        <div class="hc w6"><h4>STRONGEST SECTORS <a data-go="sec">ALL SECTORS →</a></h4><div id="h-strong"></div></div>
-        <div class="hc w6"><h4>WEAKEST SECTORS <a data-go="sec">ALL SECTORS →</a></h4><div id="h-weak"></div></div>
-        <div class="hc w12"><h4>QUICK LINKS</h4><div class="qlinks">
-          <a href="journal.html">Trading journal<small>Har trade log karo, setup tag ke saath</small></a>
-          <a href="courses.html">Learning<small>Order block, sizing, trade management</small></a>
-          <a href="risk-reward-calculator.html">R:R calculator<small>Z se S1 tak risk check karo</small></a>
-          <a href="calculators.html">All calculators<small>Brokerage, SIP, averaging</small></a></div></div>
+        <div class="hc w12 hmkt">
+          <div class="hmk-top"><span class="schip" id="h-mkt"><i></i><b>Market</b></span><h4>MARKET DEPTH <span id="h-asof"></span></h4></div>
+          <canvas id="h-depthc"></canvas>
+          <div class="htops"><div class="htb"><h4>▲ TOP BULLISH <a data-go="flow">OPEN BOARD →</a></h4><div id="h-bull"></div></div><div class="htb"><h4>▼ TOP BEARISH <a data-go="flow">OPEN BOARD →</a></h4><div id="h-bear"></div></div></div>
+        </div>
+        <div class="hc w6" id="h-jr"></div>
+        <div class="hc w6" id="h-learn"></div>
+        <div class="hc w12 hq" id="h-q"></div>
+        <div class="hc w12"><h4>SECTORS NOW <a data-go="sec">ALL SECTORS →</a></h4>
+          <div class="hsec"><div class="hsecc"><canvas id="h-secc"></canvas></div><div><h5 class="up">STRONGEST</h5><div id="h-strong"></div><h5 class="dn">WEAKEST</h5><div id="h-weak"></div></div></div></div>
       </div>
     </section>
     <section id="sectors">
@@ -449,9 +458,18 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
     </section>
     <div id="tip"></div>
 
+    <section id="journal"></section>
+    <section id="settings"></section>
     <div class="foot"><b>Analytics, not advice.</b> Zones, ranks and gates are generated mechanically from price, volume and OI and are the same for every user. Dropout Traders is not a SEBI-registered Investment Adviser or Research Analyst. F&amp;O trading carries a high risk of loss — SEBI's 2023 study found ~9 in 10 individual F&amp;O traders lost money. A SAMPLE DATA badge means every number is synthetic.</div>
   </div>
 </div>
+
+<nav class="bnav" id="bnav">
+  <a href="#home" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>Home</span></a>
+  <a href="#flow" data-nav="flow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M17 3v18"/><rect x="4" y="7" width="6" height="8" rx="1"/><rect x="14" y="10" width="6" height="6" rx="1"/></svg><span>Board</span></a>
+  <a href="#journal" data-nav="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg><span>Journal</span></a>
+  <a href="#settings" data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></a>
+</nav>
 
 <div id="modal" role="dialog" aria-modal="true">
   <div class="mbox">
@@ -515,7 +533,6 @@ function istOpen(){ var n = new Date(Date.now() + (330 + new Date().getTimezoneO
 // ---------------------------------------------------------------- auth gate
 var logged = false; try { logged = !!localStorage.getItem('dt_auth_token'); } catch(e) {}
 $('lock-a').href = 'auth.html?redirect=' + encodeURIComponent('orderblock.html');
-if (logged) { $('side-user').href = 'dashboard.html'; $('side-user').title = 'Dashboard'; }
 var FB_ENABLED = !!(CONFIG.firebase && CONFIG.firebase.apiKey && CONFIG.firebase.databaseURL);
 if (FB_ENABLED) { MASK = true; document.body.classList.add('preview'); }
 else if (CONFIG.requireLogin && !logged) document.body.classList.add('locked');
@@ -959,12 +976,16 @@ function setFocus(sec){
   drawFlow(); drawLinks();
 }
 $('focus').onclick = function(){ setFocus(null); };
+var VIEWS = ['flow', 'sec', 'home', 'journal', 'settings'];
 function setView(v){
-  VIEW = v; document.body.classList.toggle('v-sec', v === 'sec'); document.body.classList.toggle('v-home', v === 'home');
+  if (VIEWS.indexOf(v) < 0) v = 'flow';
+  VIEW = v; VIEWS.forEach(function(n){ document.body.classList.toggle('v-' + n, v === n); });
   document.querySelectorAll('.seg button').forEach(function(b){ b.classList.toggle('on', b.dataset.v === v); });
   hideTip();
-  if (v === 'flow') { renderAll(); } else if (v === 'home') renderHome(); else renderSectors();
+  if (D) { if (v === 'flow') renderAll(); else if (v === 'home') renderHome(); else if (v === 'sec') renderSectors(); }
+  if (window.OBX) window.OBX.view(v);
 }
+document.body.classList.add('v-flow');
 document.querySelectorAll('#home [data-go]').forEach(function(a){ a.onclick = function(){ setView(a.dataset.go); window.scrollTo(0, 0); }; });
 document.querySelectorAll('.seg button').forEach(function(b){ b.onclick = function(){ setView(b.dataset.v); }; });
 
@@ -1054,7 +1075,7 @@ function closeDetail(){
   $('modal').classList.remove('on'); CUR = null;
   if (CHART) { CHART.chart.remove(); CHART = null; $('obc').innerHTML = ''; }
   liveBarOff();
-  try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {}
+  try { history.replaceState(null, '', location.pathname + location.search + '#' + VIEW); } catch(e) {}
 }
 window.addEventListener('hashchange', function(){ var h = decodeURIComponent(location.hash.slice(1)).toUpperCase(); if (D && D.stocks[h]) openDetail(h); });
 $('m-x').onclick = closeDetail;
@@ -1394,43 +1415,12 @@ function renderPicks(){
 }
 
 // ---------------------------------------------------------------- home
-function renderHome(){
-  if (!D) return;
-  var hr = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000).getHours();
-  var hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
-  var who = FB.user && FB.user.displayName ? ', ' + FB.user.displayName.split(' ')[0] : '';
-  $('h-hello').innerHTML = esc(hi + who) + '<small>' + new Date().toLocaleDateString('en-IN', {timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + esc($('mkt-t').textContent) + '</small>';
-  $('h-asof').textContent = 'AS OF ' + new Date(D.updated).toLocaleTimeString('en-IN', {timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false});
-  var dp = D.depth || {edges: [1, 2, 3, 4, 5], up: [], down: []}, e = dp.edges, labs = ['0–' + e[0]];
-  for (var i = 1; i < e.length; i++) labs.push(e[i - 1] + '–' + e[i]);
-  labs.push(e[e.length - 1] + '+');
-  var mxd = Math.max.apply(null, (dp.up || []).concat(dp.down || [], [1])), bars = [];
-  for (var j = labs.length - 1; j >= 0; j--) bars.push(['−' + labs[j] + '%', (dp.down || [])[j] || 0, R]);
-  for (j = 0; j < labs.length; j++) bars.push(['+' + labs[j] + '%', (dp.up || [])[j] || 0, G]);
-  $('h-depth').innerHTML = bars.map(function(b){ return '<div title="' + b[0] + '"><b>' + b[1] + '</b><i style="height:' + (b[1] / mxd * 80) + 'px;background:' + b[2] + ';opacity:.85"></i></div>'; }).join('');
-  var n = Object.keys(D.stocks).length || 1;
-  $('h-bp').textContent = Math.round(D.bull_count / n * 100) + '% · ' + D.bull_count;
-  $('h-dp').textContent = Math.round(D.bear_count / n * 100) + '% · ' + D.bear_count;
-  function list(side){
-    var ks = ((D.picks || {})[side] || []).slice();
-    D.board[side].forEach(function(k){ if (ks.length < 3 && ks.indexOf(k) < 0) ks.push(k); });
-    return ks.slice(0, 3).map(function(k, i){ var s = D.stocks[k]; return '<div class="row" data-k="' + esc(k) + '"><span class="n">' + two(i + 1) + '</span><div class="s"><b>' + nm(k) + '</b><small>' + esc(s.sector) + (s.pick ? ' · PICK' : '') + '</small></div><span class="v ' + (s.pChange >= 0 ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span></div>'; }).join('') || '<div class="row">—</div>';
-  }
-  $('h-bull').innerHTML = list('bullish'); $('h-bear').innerHTML = list('bearish');
-  function srow(sc, i){
-    var lead = sc.avg >= 0 ? sc.top : sc.bottom, ls = lead && D.stocks[lead];
-    return '<div class="secrow"><span class="n">' + two(i) + '</span><div><b>' + esc(short(sc.name)) + '</b><small>' + sc.adv + '/' + sc.count + ' up</small></div><b class="' + (sc.avg >= 0 ? 'up' : 'dn') + '">' + pc(sc.avg) + '</b><div style="text-align:right">' + (ls ? nm(lead) + ' <span class="' + (ls.pChange >= 0 ? 'up' : 'dn') + '">' + pc(ls.pChange) + '</span>' : '') + '</div></div>';
-  }
-  var secs = D.sectors.filter(function(x){ return x.name !== 'Others'; });
-  $('h-strong').innerHTML = secs.slice(0, 3).map(function(sc, i){ return srow(sc, i + 1); }).join('');
-  $('h-weak').innerHTML = secs.slice(-3).reverse().map(function(sc, i){ return srow(sc, secs.length - i); }).join('');
-  document.querySelectorAll('#home .row[data-k]').forEach(function(r){ r.onclick = function(){ openDetail(r.dataset.k); }; });
-}
+function renderHome(){ if (D && window.OBX) window.OBX.home(); }
 
 // ---------------------------------------------------------------- load
 function renderAll(){
   ORDER = Object.keys(D.stocks).sort(function(a, b){ return D.stocks[b].pChange - D.stocks[a].pChange; });
-  if (VIEW === 'sec') { renderSectors(); } else if (VIEW === 'home') { renderHome(); } else { renderXray(); renderCards(); drawFlow(); drawLinks(); }
+  if (VIEW === 'sec') { renderSectors(); } else if (VIEW === 'home') { renderHome(); } else if (VIEW === 'flow') { renderXray(); renderCards(); drawFlow(); drawLinks(); }
   if (CUR) drawDetail();
 }
 // a local real-data run (scripts/run_kite.py) writes orderblock.live.json; use it when present
@@ -1454,6 +1444,7 @@ function applyData(d){
     $('q').placeholder = 'Search ' + Object.keys(d.stocks).length + ' stocks';
     if (FB.live) attachCandles();
     renderAll();
+    if (window.OBX) window.OBX.data(d);
     if ($('lk-n')) $('lk-n').textContent = Object.keys(d.stocks).length;
     var h = decodeURIComponent((location.hash || '').slice(1)).toUpperCase();
     if (h && d.stocks[h] && !CUR) openDetail(h);
@@ -1645,6 +1636,19 @@ function fbInit(){
       document.addEventListener('visibilitychange', function(){ if (document.hidden) fbUnsubscribe(); else fbSubscribe(); });
     }).catch(function(){ lockView('wait', 'Login service load nahi hui — page refresh karo.'); });
 }
+// shared helpers for the app shell (home, journal, settings) in assets/js/ob-app.js
+window.OB = {
+  get D(){ return D; }, get VIEW(){ return VIEW; },
+  user: function(){ return FB.user; },
+  isMember: function(){ return !!(FB.user && (FB.allowed || isAdmin())) || (!FB_ENABLED && !(CONFIG.requireLogin && !logged)); },
+  fbOn: function(){ return FB_ENABLED; },
+  fbReady: function(){ return !!(window.firebase && firebase.apps && firebase.apps.length); },
+  famLogin: function(){ return famLogin(); },
+  signOut: function(){ return window.firebase && firebase.auth().signOut(); },
+  setView: setView, openDetail: openDetail, istOpen: istOpen, mobile: mobile,
+  PV: PV, esc: esc, pc: pc, f2: f2, f0: f0, nm: nm, short: short, two: two, fit: fitKeep, hashK: hashK,
+  G: G, R: R
+};
 fbInit();
 load();
 (function tick(){
@@ -1654,5 +1658,6 @@ load();
 var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ if (D) renderAll(); }, 150); });
 })();
 </script>
+<script src="assets/js/ob-app.js"></script>
 </body>
 </html>

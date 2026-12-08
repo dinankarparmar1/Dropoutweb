@@ -145,6 +145,7 @@ body.v-sec #sectors{display:block;} body.v-sec .stage{display:none;}
 #tip .t1 .ic{width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#000;}
 #tip .t2{color:var(--m);font-size:10px;margin:2px 0 8px 28px;}
 #tip .r{display:flex;justify-content:space-between;gap:16px;padding:3px 0;border-top:1px solid rgba(255,255,255,.05);}
+#tip canvas{display:block;width:100%;height:70px;margin-top:8px;border-top:1px solid rgba(255,255,255,.06);padding-top:6px;}
 #tip .r span:first-child{color:var(--m);letter-spacing:.08em;}
 .up{color:var(--g);} .dn{color:var(--r);}
 
@@ -554,25 +555,113 @@ function drawMini(cv, s, bull, xl){
 }
 
 // ---------------------------------------------------------------- flow canvas
+// asinh scale: stretches the crowded band near 0% so lines don't merge into one blob
+function T(v){ var z = v / 0.45; return Math.log(z + Math.sqrt(z * z + 1)); }
+function hashK(k){ var h = 7; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return h; }
+function fitKeep(c){
+  var r = c.getBoundingClientRect(), k = window.devicePixelRatio || 1, w = Math.round(r.width * k), h = Math.round(r.height * k);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  var x = c.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); return {x: x, w: r.width, h: r.height};
+}
+// tween: on every update lines glide from where they were and grow into new bars
+var PREV = {}, PREV_N = {}, TW0 = 0, TW_MS = 1400, INTRO0 = 0, INTRO_MS = 1600;
+function ease(t){ return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); }
+function curPath(k, now){
+  var tg = D.stocks[k].path, fr = PREV[k], e = ease((now - TW0) / TW_MS);
+  if (!fr || e >= 1) return {v: tg, n: tg.length, end: tg[tg.length - 1]};
+  var v = new Array(tg.length), fl = fr.length ? fr[fr.length - 1] : tg[0];
+  for (var i = 0; i < tg.length; i++) { var a = i < fr.length ? fr[i] : fl; v[i] = a + (tg[i] - a) * e; }
+  var n0 = Math.min(PREV_N[k] || fr.length, tg.length), n = n0 + (tg.length - n0) * e;
+  var fi = Math.floor(n) - 1, fr2 = n - Math.floor(n);
+  var end = fr2 && fi + 1 < v.length ? v[fi] + (v[fi + 1] - v[fi]) * fr2 : v[Math.max(0, Math.ceil(n) - 1)];
+  return {v: v, n: n, end: end};
+}
+function snapPaths(){
+  if (!D) return; var now = performance.now();
+  Object.keys(D.stocks).forEach(function(k){ var q = curPath(k, now); PREV[k] = q.v.slice(0, Math.ceil(q.n)); PREV_N[k] = q.n; });
+  TW0 = now;
+}
+// smooth curve through the points (midpoint quadratic: no overshoot), cut at fractional length n
+// light display-only smoothing (2 passes of a 1-2-1 filter; last value kept exact)
+function soft(v){
+  for (var pass = 0; pass < 2; pass++) {
+    var o = v.slice();
+    for (var i = 1; i < v.length - 1; i++) o[i] = (v[i - 1] + 2 * v[i] + v[i + 1]) / 4;
+    v = o;
+  }
+  return v;
+}
+var LEAD = 0.14, PULL = 0.5;
+function smoothPath(q, X, Y, y0){
+  // shape: straight along the zero line first, then bend up/down toward its level, little wandering after that
+  var v = soft(q.v), n = Math.max(1, q.n), m = Math.ceil(n), pts = [[X(0), y0], [X(LEAD), y0]], p = new Path2D();
+  var raw = [], e = q.end;
+  for (var i = 0; i < m - 1; i++) raw.push([X(LEAD + (i + 1) / n * (1 - LEAD)), Y(v[i] * (1 - PULL) + e * PULL)]);
+  var K = 8, bs = Math.max(1, Math.ceil(raw.length / K));
+  for (var b0 = 0; b0 < raw.length; b0 += bs) {
+    var sx = 0, sy = 0, c = 0;
+    for (var b1 = b0; b1 < Math.min(raw.length, b0 + bs); b1++) { sx += raw[b1][0]; sy += raw[b1][1]; c++; }
+    pts.push([sx / c, sy / c]);
+  }
+  pts.push([X(1), Y(q.end)]);
+  p.moveTo(pts[0][0], pts[0][1]);
+  for (var j = 1; j < pts.length - 1; j++) p.quadraticCurveTo(pts[j][0], pts[j][1], (pts[j][0] + pts[j + 1][0]) / 2, (pts[j][1] + pts[j + 1][1]) / 2);
+  p.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+  p.pts = pts;
+  return p;
+}
+// point on the same smoothed curve at horizontal position px (curve x always moves left -> right)
+function dotAt(pts, px){
+  var L = pts.length; if (L < 2) return pts[0];
+  function mid(j){ return [(pts[j][0] + pts[j + 1][0]) / 2, (pts[j][1] + pts[j + 1][1]) / 2]; }
+  var a = pts[0];
+  for (var j = 1; j < L - 1; j++) {
+    var c = pts[j], b = mid(j);
+    if (px <= b[0]) {
+      var lo = 0, hi = 1, t = 0.5;
+      for (var it = 0; it < 14; it++) { t = (lo + hi) / 2; var xt = (1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0]; if (xt < px) lo = t; else hi = t; }
+      return [px, (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
+    }
+    a = b;
+  }
+  var e = pts[L - 1], f = e[0] === a[0] ? 1 : (px - a[0]) / (e[0] - a[0]);
+  return [px, a[1] + (e[1] - a[1]) * f];
+}
+var PCACHE = {sig: null, p: {}};
+var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flowOn(){ return !RM; }
+var LOOP = 0, LAST = 0;
+function loop(t){
+  LOOP = requestAnimationFrame(loop);
+  if (!D || VIEW !== 'flow' || document.hidden) return;
+  var tween = t - TW0 < TW_MS + 50 || t - INTRO0 < INTRO_MS + 50;
+  if (!tween && (RM || t - LAST < (mobile() ? 33 : 16))) return;
+  LAST = t; drawFlow(); if (!RM) drawLinks();
+}
+LOOP = requestAnimationFrame(loop);
 function drawFlow(){
   if (!D) return;
-  var g = fit($('flowc')), x = g.x, W = g.w, H = g.h, mob = mobile();
+  var g = fitKeep($('flowc')), x = g.x, W = g.w, H = g.h, mob = mobile(), now = performance.now();
   var LAB = mob ? 8 : 132, FW = mob ? 34 : 58, top = 66, bot = H - 24;
   var cx0 = LAB, cx1 = W - FW - 6, fx0 = cx1 + 4, fx1 = W - 2;
-  var syms = Object.keys(D.stocks), all = [];
-  syms.forEach(function(k){ D.stocks[k].path.forEach(function(v){ all.push(v); }); });
-  var lo = Math.min.apply(null, all.concat([-0.5])), hi = Math.max.apply(null, all.concat([0.5]));
-  var pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
-  function Y(v){ return top + (hi - v) / (hi - lo) * (bot - top); }
-  function X(i){ return cx0 + i / (SESSION_BARS - 1) * (cx1 - cx0); }
-  var y0 = Y(0);
+  var syms = Object.keys(D.stocks), all = [], PATHS = {};
+  syms.forEach(function(k){ var q = PATHS[k] = curPath(k, now); q.v.forEach(function(v){ all.push(T(v)); }); });
+  var lo = Math.min.apply(null, all.concat([T(-0.5)])), hi = Math.max.apply(null, all.concat([T(0.5)]));
+  var nUp = syms.filter(function(k){ return D.stocks[k].pChange >= 0; }).length;
+  var y0 = top + (bot - top) * Math.max(0.15, Math.min(0.85, nUp / Math.max(1, syms.length)));
+  // each side fills its own half: greens reach the top, reds reach the bottom
+  function Y(v){ var t = T(v); return t >= 0 ? y0 - t / hi * (y0 - top - 3) : y0 + t / lo * (bot - 3 - y0); }
+  function X(f){ return cx0 + f * (cx1 - cx0); }
   x.clearRect(0, 0, W, H);
+  var rev = RM ? 1 : ease((now - INTRO0) / INTRO_MS);
 
-  var gu = x.createLinearGradient(0, top, 0, y0); gu.addColorStop(0, 'rgba(57,255,122,0)'); gu.addColorStop(1, 'rgba(57,255,122,.07)');
-  x.fillStyle = gu; x.fillRect(cx0, top, cx1 - cx0, y0 - top);
-  var gd = x.createLinearGradient(0, y0, 0, bot); gd.addColorStop(0, 'rgba(255,59,92,.08)'); gd.addColorStop(1, 'rgba(255,59,92,0)');
-  x.fillStyle = gd; x.fillRect(cx0, y0, cx1 - cx0, bot - y0);
+  // cone shade opening from the zero point toward the funnel (like the reference)
+  var gu = x.createLinearGradient(cx0, 0, cx1, 0); gu.addColorStop(0, 'rgba(57,255,122,.10)'); gu.addColorStop(1, 'rgba(57,255,122,.03)');
+  x.fillStyle = gu; x.beginPath(); x.moveTo(cx0, y0); x.lineTo(cx1, top); x.lineTo(cx1, y0); x.closePath(); x.fill();
+  var gd = x.createLinearGradient(cx0, 0, cx1, 0); gd.addColorStop(0, 'rgba(255,59,92,.11)'); gd.addColorStop(1, 'rgba(255,59,92,.03)');
+  x.fillStyle = gd; x.beginPath(); x.moveTo(cx0, y0); x.lineTo(cx1, y0); x.lineTo(cx1, bot); x.closePath(); x.fill();
   if (!mob) { x.fillStyle = G; x.fillRect(4, top, 3, y0 - top); x.fillStyle = R; x.fillRect(4, y0, 3, bot - y0); }
+
 
   // top strip: average F&O path as bars
   var mp = D.market_path || [], sy = 36, sh = 18, sx1 = cx1 - 170, mmax = Math.max.apply(null, mp.map(Math.abs).concat([0.2]));
@@ -611,24 +700,45 @@ function drawFlow(){
     x.globalAlpha = 1;
   });
 
-  // every stock's intraday path
-  x.globalCompositeOperation = 'lighter'; x.lineWidth = 1;
+  // every stock's path — fans out from one point on the zero line, runs the full width into the funnel
+  var fl = flowOn(), tsec = now / 1000, P2 = {};
+  var sig = now - TW0 < TW_MS ? null : [W, H, lo, hi, y0, TW0, D.updated].join('|'), csig = sig && sig === PCACHE.sig;
+  if (!csig) PCACHE = {sig: sig, p: {}};
+  x.save(); if (rev < 1) { x.beginPath(); x.rect(0, 0, cx0 + (cx1 - cx0) * rev + 2, H); x.clip(); }
+  x.globalCompositeOperation = 'source-over'; x.lineWidth = 1; x.lineJoin = 'round'; x.lineCap = 'round';
+  // only the biggest movers stand out; the rest stay as a light backdrop
+  var MOV = {}; syms.slice().sort(function(a, b){ return Math.abs(D.stocks[b].pChange) - Math.abs(D.stocks[a].pChange); }).forEach(function(k, r){ MOV[k] = r; });
+  var TOPN = mob ? 25 : 45;
   syms.forEach(function(k){
-    var p = D.stocks[k].path; if (!p.length || k === HL) return;
-    var foc = inFocus(k), sel = (HSEC || FOCUS) && foc;
-    x.lineWidth = sel ? 1.6 : 1;
-    x.strokeStyle = sel ? (D.stocks[k].pChange >= 0 ? 'rgba(57,255,122,.95)' : 'rgba(255,59,92,.95)')
+    var q = PATHS[k]; if (q.n < 1 || k === HL) return;
+    var foc = inFocus(k), sel = (HSEC || FOCUS) && foc, up = D.stocks[k].pChange >= 0;
+    var path = P2[k] = (csig && PCACHE.p[k]) || (PCACHE.p[k] = smoothPath(q, X, Y, y0));
+    var star = MOV[k] < TOPN;
+    x.lineWidth = sel ? 1.6 : star ? 1.1 : 0.8;
+    x.strokeStyle = sel ? (up ? 'rgba(57,255,122,.95)' : 'rgba(255,59,92,.95)')
       : !foc ? 'rgba(255,255,255,.025)'
-      : D.stocks[k].pChange >= 0 ? 'rgba(57,255,122,.22)' : 'rgba(255,59,92,.20)';
-    x.beginPath(); p.forEach(function(v, i){ i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v)); }); x.stroke();
+      : star ? (up ? 'rgba(57,255,122,.6)' : 'rgba(255,59,92,.55)')
+      : up ? 'rgba(57,255,122,.11)' : 'rgba(255,59,92,.10)';
+    x.stroke(path);
   });
-  x.globalCompositeOperation = 'source-over';
+  if (fl) {
+    var big = syms.slice().sort(function(a, b){ return Math.abs(D.stocks[b].pChange) - Math.abs(D.stocks[a].pChange); });
+    var lim = mob ? 25 : 45;
+    big.forEach(function(k, r){
+      var path = P2[k]; if (!path || !inFocus(k) || (r >= lim && !(HSEC || FOCUS))) return;
+      // small white dot travelling along the line, left -> funnel, looping
+      var h = hashK(k), dur = 7 + (h % 60) / 10, f = ((tsec / dur) + (h % 1000) / 1000) % 1;
+      var px = cx0 + f * (cx1 - cx0), pt = dotAt(path.pts, px), a = Math.min(1, f * 8, (1 - f) * 12), up = D.stocks[k].pChange >= 0;
+      x.fillStyle = 'rgba(255,255,255,' + (0.9 * a).toFixed(3) + ')'; x.beginPath(); x.arc(pt[0], pt[1], 1.2, 0, 6.2832); x.fill();
+    });
+  }
+  x.globalCompositeOperation = 'source-over'; x.restore();
 
   // focused sector: name every one of its stocks at the end of its line
   var fsec = HSEC || FOCUS;
   if (fsec) {
-    var ends = syms.filter(function(k){ return D.stocks[k].sector === fsec && D.stocks[k].path.length; })
-      .map(function(k){ var p = D.stocks[k].path; return {k: k, x: X(p.length - 1), y: Y(p[p.length - 1]), up: D.stocks[k].pChange >= 0}; })
+    var ends = syms.filter(function(k){ return D.stocks[k].sector === fsec && PATHS[k].n >= 1; })
+      .map(function(k){ var q = PATHS[k]; return {k: k, x: cx1, y: Y(q.end), up: D.stocks[k].pChange >= 0}; })
       .sort(function(a, b){ return a.y - b.y; });
     ends.forEach(function(e, i){ e.ly = i ? Math.max(e.y, ends[i - 1].ly + 11) : e.y; });
     x.font = '700 9.5px JetBrains Mono, monospace'; x.textAlign = 'right';
@@ -642,8 +752,9 @@ function drawFlow(){
   }
 
   // zero line + total
-  x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1.2;
-  x.beginPath(); x.moveTo(cx0, y0); x.lineTo(fx1, y0); x.stroke();
+  x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1.2; x.shadowColor = '#fff'; x.shadowBlur = 6;
+  x.beginPath(); x.moveTo(cx0, y0); x.lineTo(fx1, y0); x.stroke(); x.shadowBlur = 0;
+
   x.font = '700 10px JetBrains Mono, monospace'; x.fillStyle = '#fff'; x.fillText(String(syms.length), cx1 - 26, y0 - 5);
 
   // funnel: all stocks sorted by % change (bulls above zero, bears below)
@@ -667,42 +778,59 @@ function drawFlow(){
   x.lineWidth = 1;
   x.strokeStyle = 'rgba(57,255,122,.8)'; x.strokeRect(fx0 + .5, top + .5, fx1 - fx0 - 1, y0 - top - 1);
   x.strokeStyle = 'rgba(255,59,92,.8)'; x.strokeRect(fx0 + .5, y0 + .5, fx1 - fx0 - 1, bot - y0 - 1);
-  x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(fx0, top); x.lineTo(fx0, bot); x.stroke();
+  x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.shadowColor = '#fff'; x.shadowBlur = 8;
+  x.beginPath(); x.moveTo(fx0, top); x.lineTo(fx0, bot); x.stroke(); x.shadowBlur = 0;
+  x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1; x.beginPath(); x.moveTo(fx1 - .5, top); x.lineTo(fx1 - .5, bot); x.stroke();
+
 
   // highlighted path
   if (HL && D.stocks[HL]) {
     var s = D.stocks[HL];
-    x.strokeStyle = '#fff'; x.lineWidth = 2.4; x.shadowColor = s.pChange >= 0 ? G : R; x.shadowBlur = 12;
-    x.beginPath(); s.path.forEach(function(v, i){ i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v)); }); x.stroke();
+    var hc = s.pChange >= 0 ? G : R, hq = PATHS[HL], hp = smoothPath(hq, X, Y, y0);
+    x.lineJoin = 'round'; x.strokeStyle = hc; x.lineWidth = 3; x.shadowColor = hc; x.shadowBlur = 16; x.stroke(hp);
+    x.shadowBlur = 0; x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 1; x.stroke(hp); x.strokeStyle = hc;
     x.shadowBlur = 0;
-    if (FUNNEL[HL] != null && s.path.length) { x.lineWidth = 1; x.beginPath(); x.moveTo(X(s.path.length - 1), Y(s.path[s.path.length - 1])); x.lineTo(fx1, FUNNEL[HL]); x.stroke(); }
+    if (FUNNEL[HL] != null && hq.n >= 1) { x.lineWidth = 1; x.beginPath(); x.moveTo(cx1, Y(hq.end)); x.lineTo(fx1, FUNNEL[HL]); x.stroke(); }
   }
 
-  x.font = '9.5px JetBrains Mono, monospace'; x.fillStyle = '#4d5551';
-  [['09:15', 0], ['11:15', 120], ['13:15', 240], ['15:15', 360]].forEach(function(t){ x.fillText(t[0], Math.min(X(Math.min(SESSION_BARS - 1, t[1] / INT_MIN)), cx1 - 34), H - 8); });
 
   $('c-bull').textContent = ups.length; $('c-bear').textContent = dns.length;
   $('ctr').style.right = (W - fx0 + 10) + 'px';
-  GEO = {Y: Y, cx0: cx0, cx1: cx1, fx1: fx1};
+  GEO = {Y: Y, cx0: cx0, cx1: cx1, fx1: fx1, y0: y0};
   document.querySelectorAll('.card').forEach(function(c){ c.classList.toggle('dim', !inFocus(c.dataset.sym)); });
 }
 
 // ---------------------------------------------------------------- connectors
 function drawLinks(){
   if (!D || mobile()) return;
-  var g = fit($('links')), x = g.x, st = $('stage').getBoundingClientRect(), fl = $('flow').getBoundingClientRect();
+  var g = fitKeep($('links')), x = g.x, tsec = performance.now() / 1000, dots = flowOn(), st = $('stage').getBoundingClientRect(), fl = $('flow').getBoundingClientRect();
   x.clearRect(0, 0, g.w, g.h);
+  if (GEO && GEO.y0 != null) {
+    var bu = $('bull').getBoundingClientRect(), be = $('bear').getBoundingClientRect();
+    var zx0 = fl.right - st.left, zy0 = GEO.y0 + (fl.top - st.top), zx1 = bu.left - st.left - 4, zy1 = (bu.bottom + be.top) / 2 - st.top, zm = (zx0 + zx1) / 2;
+    x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 1.6; x.shadowColor = '#fff'; x.shadowBlur = 8;
+    x.beginPath(); x.moveTo(zx0, zy0); x.bezierCurveTo(zm, zy0, zm, zy1, zx1, zy1); x.lineTo(bu.right - st.left, zy1); x.stroke(); x.shadowBlur = 0;
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(zx1, zy1, 3, 0, 6.2832); x.fill();
+
+  }
+  x.globalAlpha = 1;
   document.querySelectorAll('.card').forEach(function(c){
     var sym = c.dataset.sym, fy = FUNNEL[sym]; if (fy == null) return;
     var r = c.getBoundingClientRect(), bull = c.classList.contains('bull'), on = sym === HL;
     var x0 = fl.right - st.left - 2, y0 = fy + (fl.top - st.top), x1 = r.left - st.left, y1 = r.top - st.top + r.height / 2, mid = (x0 + x1) / 2;
     if (!inFocus(sym) && !on) { x.globalAlpha = 0.12; } else x.globalAlpha = 1;
-    x.strokeStyle = on ? '#fff' : bull ? 'rgba(57,255,122,.45)' : 'rgba(255,59,92,.42)';
-    x.lineWidth = on ? 2 : 1;
-    if (on) { x.shadowColor = bull ? G : R; x.shadowBlur = 10; }
+    x.strokeStyle = on ? (bull ? G : R) : bull ? 'rgba(57,255,122,.45)' : 'rgba(255,59,92,.42)';
+    x.lineWidth = on ? 2.6 : 1;
+    if (on) { x.shadowColor = bull ? G : R; x.shadowBlur = 14; }
     x.beginPath(); x.moveTo(x0, y0); x.bezierCurveTo(mid, y0, mid, y1, x1, y1); x.stroke(); x.shadowBlur = 0;
     x.fillStyle = on ? '#fff' : bull ? G : R;
     x.beginPath(); x.arc(x1, y1, on ? 3 : 2, 0, Math.PI * 2); x.fill();
+    if (dots && (inFocus(sym) || on)) {
+      var hh = hashK(sym), u = ((tsec / (2.6 + (hh % 20) / 10)) + (hh % 1000) / 1000) % 1, w1 = 1 - u, fa = Math.min(1, u * 8, w1 * 8);
+      var dx = w1 * w1 * w1 * x0 + 3 * w1 * w1 * u * mid + 3 * w1 * u * u * mid + u * u * u * x1;
+      var dy = w1 * w1 * w1 * y0 + 3 * w1 * w1 * u * y0 + 3 * w1 * u * u * y1 + u * u * u * y1;
+      x.fillStyle = 'rgba(255,255,255,' + (0.9 * fa).toFixed(3) + ')'; x.beginPath(); x.arc(dx, dy, 1.3, 0, 6.2832); x.fill();
+    }
   });
   x.globalAlpha = 1;
 }
@@ -721,25 +849,46 @@ function tipHTML(k){
     '<div class="r"><span>RANK</span><span>#' + pos + '/' + ORDER.length + (s.rank ? ' · board ' + two(s.rank) : '') + '</span></div>' +
     '<div class="r"><span>OI</span><span>' + (s.oi_change_pct == null ? '—' : pc(s.oi_change_pct)) + ' · ' + esc((s.buildup || '—').toUpperCase()) + '</span></div>' +
     '<div class="r"><span>VWAP</span><span class="' + (s.vs_vwap_pct >= 0 ? 'up' : 'dn') + '">' + (s.vs_vwap_pct >= 0 ? '▲ above ' : '▼ below ') + f2(s.vwap) + '</span></div>' +
-    '<div class="r"><span>GATE</span><span style="color:' + (s.gate === 'signal' ? G : '#8a948f') + '">' + esc(s.gate) + '</span></div>';
+    '<div class="r"><span>GATE</span><span style="color:' + (s.gate === 'signal' ? G : '#8a948f') + '">' + esc(s.gate) + '</span></div>' +
+    '<canvas id="tipsp"></canvas>';
 }
 function sectorAvgText(n){ var sc = D.sectors.filter(function(x){ return x.name === n; })[0]; return sc ? 'sector ' + pc(sc.avg) : ''; }
+function tipChart(k){
+  var cv = $('tipsp'); if (!cv) return;
+  var g = fitKeep(cv), x = g.x, w = g.w, h = g.h, p = D.stocks[k].path, up = D.stocks[k].pChange >= 0, col = up ? G : R;
+  x.clearRect(0, 0, w, h); if (p.length < 2) return;
+  var lo = Math.min.apply(null, p.concat([0])), hi = Math.max.apply(null, p.concat([0])), pad = (hi - lo) * 0.1 || 0.1;
+  function Y(v){ return 4 + (hi + pad - v) / (hi - lo + 2 * pad) * (h - 8); }
+  function X(i){ return i / (p.length - 1) * w; }
+  x.strokeStyle = 'rgba(255,255,255,.18)'; x.setLineDash([2, 3]); x.beginPath(); x.moveTo(0, Y(0)); x.lineTo(w, Y(0)); x.stroke(); x.setLineDash([]);
+  x.beginPath(); p.forEach(function(v, i){ i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v)); });
+  x.lineWidth = 1.6; x.strokeStyle = col; x.shadowColor = col; x.shadowBlur = 6; x.stroke(); x.shadowBlur = 0;
+  x.lineTo(w, h); x.lineTo(0, h); x.closePath();
+  var gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, up ? 'rgba(57,255,122,.25)' : 'rgba(255,59,92,.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = gr; x.fill();
+}
 function showTip(k, cx, cy){
-  var t = $('tip'); t.innerHTML = tipHTML(k); t.style.display = 'block';
+  var t = $('tip'); if (t.dataset.k !== k) { t.innerHTML = tipHTML(k); t.dataset.k = k; } t.style.display = 'block';
+  tipChart(k);
   var w = t.offsetWidth, h = t.offsetHeight, l = cx + 18, tp = cy + 12;
   if (l + w > window.innerWidth - 6) l = cx - w - 18;
   if (tp + h > window.innerHeight - 6) tp = window.innerHeight - h - 6;
   t.style.left = Math.max(6, l) + 'px'; t.style.top = Math.max(6, tp) + 'px';
 }
-function hideTip(){ $('tip').style.display = 'none'; }
+function hideTip(){ var t = $('tip'); t.style.display = 'none'; t.dataset.k = ''; }
 function pick(mx, my){
   if (!GEO) return null;
   var best = null;
   if (mx > GEO.cx1 && mx <= GEO.fx1) {
     Object.keys(FUNNEL).forEach(function(k){ var d = Math.abs(FUNNEL[k] - my); if (!best || d < best.d) best = {k: k, d: d}; });
   } else if (mx >= GEO.cx0 && mx <= GEO.cx1) {
-    var i = Math.round((mx - GEO.cx0) / (GEO.cx1 - GEO.cx0) * (SESSION_BARS - 1));
-    Object.keys(D.stocks).forEach(function(k){ var p = D.stocks[k].path; if (p.length <= i) return; var d = Math.abs(GEO.Y(p[i]) - my); if (!best || d < best.d) best = {k: k, d: d}; });
+    var f = ((mx - GEO.cx0) / (GEO.cx1 - GEO.cx0) - LEAD) / (1 - LEAD);
+    Object.keys(D.stocks).forEach(function(k){
+      var p = D.stocks[k].path; if (!p.length) return;
+      var u = f * p.length - 1, a = Math.floor(u), r = u - a, va = a < 0 ? 0 : p[Math.min(a, p.length - 1)], vb = p[Math.min(a + 1, p.length - 1)];
+      var e = p[p.length - 1], vv = f <= 0 ? 0 : (va + (vb - va) * r) * (1 - PULL) + e * PULL;
+      var d = Math.abs(GEO.Y(vv) - my); if (!best || d < best.d) best = {k: k, d: d};
+    });
     if (best && best.d > 14) best = null;
   }
   return best && best.k;
@@ -1255,7 +1404,10 @@ function getData(){
     .catch(function(){ return fetch(DATA_URL + '?t=' + Date.now()).then(function(r){ if (!r.ok) throw 0; return r.json(); }); });
 }
 function applyData(d){
+    var first = !D;
+    snapPaths();
     D = d;
+    if (first) INTRO0 = performance.now();
     INT_MIN = d.interval === '5minute' ? 5 : 15; SESSION_BARS = Math.round(375 / INT_MIN);
     var open = istOpen();
     var fresh = Date.now() - new Date(d.updated).getTime() < 120000;
@@ -1422,12 +1574,13 @@ function startTeaser(){
   if (TEASE || !D || !D.is_sample) return;
   TEASE = setInterval(function(){
     if (!D || !D.is_sample || !MASK) return;
+    snapPaths();
     Object.keys(D.stocks).forEach(function(k){
       var s = D.stocks[k], p = s.path, d = (Math.random() - 0.5) * 0.12;
       if (p.length) p[p.length - 1] = +(p[p.length - 1] + d).toFixed(3);
       s.pChange = +(s.pChange + d).toFixed(2); s.price = +(s.price * (1 + d / 100)).toFixed(2);
     });
-    if (VIEW === 'flow') { drawFlow(); drawLinks(); drawXray(); }
+    if (VIEW === 'flow') { drawLinks(); drawXray(); }
   }, 1500);
 }
 function stopTeaser(){ if (TEASE) { clearInterval(TEASE); TEASE = null; } }

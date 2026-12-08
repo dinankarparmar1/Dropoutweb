@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # One-command setup for the Order Block live server (AWS Lightsail, Ubuntu 22.04/24.04).
 #
-#   curl -fsSL https://raw.githubusercontent.com/dinankarparmar1/Dropoutweb/feature/orderblock-terminal/scripts/server_setup.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/dinankarparmar1/Dropoutweb/main/scripts/server_setup.sh | bash
 #
 # Asks for your keys once (typed input is hidden for secrets), installs everything,
 # and starts a service that runs every weekday by itself.
 set -euo pipefail
 
 REPO="https://github.com/dinankarparmar1/Dropoutweb.git"
-BRANCH="${OB_BRANCH:-feature/orderblock-terminal}"
+BRANCH="${OB_BRANCH:-main}"
 DIR="$HOME/dropoutweb"
 
 echo "== 1/5  System packages"

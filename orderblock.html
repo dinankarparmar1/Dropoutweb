@@ -1588,10 +1588,11 @@ function previewData(){
 function load(){
   if (FB.live) return;               // Firebase pushes updates itself
   if (MASK && FB_ENABLED) {
-    return previewData().then(function(d){ stopTeaser(); applyData(d); })
-      .catch(function(){ getData().then(function(d){ applyData(d); startTeaser(); }); });
+    return previewData().then(function(d){ if (FB.live) return; stopTeaser(); applyData(d); })
+      .catch(function(){ getData().then(function(d){ if (FB.live) return; applyData(d); startTeaser(); }); });
   }
-  getData().then(applyData).catch(function(){ if (!D) $('mkt-t').textContent = 'DATA NOT AVAILABLE YET'; });
+  // the static file can arrive after Firebase's live board: never let it overwrite live data
+  getData().then(function(d){ if (!FB.live) applyData(d); }).catch(function(){ if (!D) $('mkt-t').textContent = 'DATA NOT AVAILABLE YET'; });
 }
 
 // ---------------------------------------------------------------- members live view (Firebase)
@@ -1648,6 +1649,7 @@ function fbSubscribe(){
     var v = snap.val();
     if (!v) { famChip('LIVE · WAITING FOR MARKET DATA ✕', true); return; }
     unpack(v).then(function(d){
+      if (!FB.live) { HIST = {}; FB.candles = FB.candles || {}; }   // drop sample-scale history once live
       FB.live = true; stopTeaser(); setMode('member');
       famChip('LIVE · ' + (FB.user.displayName || FB.user.email).split(' ')[0].toUpperCase() + ' ✕', true);
       applyData(d);
@@ -1677,8 +1679,14 @@ function fbAccess(){
 function fbCandles(k, redraw){
   if (FB.ts[k] && Date.now() - FB.ts[k] < 60000) return;
   FB.ts[k] = Date.now();
-  firebase.database().ref('ob/detail/' + k.replace(/\./g, '_')).once('value').then(function(snap){
-    var c = snap.val(); if (!c || !c.c) return;
+  var key = k.replace(/\./g, '_');
+  firebase.database().ref('ob/detail/' + key).once('value').then(function(snap){
+    var c = snap.val();
+    if (c && c.c) return c;
+    // older engine stored today's candles as a plain array under /ob/candles
+    return firebase.database().ref('ob/candles/' + key).once('value').then(function(s2){ var a = s2.val(); return Array.isArray(a) && a.length ? {c: a} : null; });
+  }).then(function(c){
+    if (!c || !c.c) return;
     FB.candles[k] = c; attachCandles();
     if (redraw && CUR === k) drawDetail();
   }).catch(function(){});

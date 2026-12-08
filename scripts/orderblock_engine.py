@@ -72,6 +72,11 @@ SECTOR_CAP = 2            # max picks from one sector
 EVENT_RISK_X = 3.0        # a fall bigger than 3x the normal daily range ...
 EVENT_RISK_MIN = 6.0      # ... and at least 6% = event risk (amber, no levels, no pick)
 LEVEL_GAP = 0.0015        # targets closer than 0.15% are merged
+# --- order-block quality rules, chosen by backtest (scripts/ob_backtest.py, Sep-Dec 2026, 216 F&O stocks)
+STOP_ATR = 0.5            # stop sits 0.5 ATR beyond the far edge of the zone (tight stops got eaten by costs)
+TARGET_R = 2.0            # fixed 2R target; 3R shown as the stretch level
+SWEEP_LOOK = 10           # bars before the OB candle whose extreme it must run (liquidity sweep)
+EMA_FAST, EMA_SLOW = 9, 15
 
 # Sector map for common F&O names; anything missing shows as "Others".
 SECTORS = {
@@ -328,63 +333,61 @@ def _merge(levels, ref):
     return out
 
 
-def setup_levels(setup, d, day, days, price, atr_v, prev_close):
-    """Zone Z, wrong-level (stop), two liquidity targets and up to three amber levels."""
+def grade_setup(setup, d, day, off, ema_f, ema_s, atr_v, pchg):
+    """Backtest-validated order-block trade plan (see scripts/ob_backtest.py).
+
+    - quality: liquidity sweep by the OB candle, EMA 9/15 aligned with the trade, day moving the same way
+    - entry: wait for price to come back INTO the zone, then a bar that CLOSES back out with a body
+      in the trade direction -> enter at that close (confirmation). Before that the plan is 'waiting'.
+    - stop: far edge of the zone +/- 0.5 ATR.  target: 2R (3R stretch).  No R1/R2/S1/S2 levels.
+    off = index of day[0] inside the full candle list (for the EMA arrays)."""
     top, bot = setup["top"], setup["bottom"]
-    buf = max(0.1 * atr_v, 0.05)
-    zone = top if d > 0 else bot
-    stop = bot - buf if d > 0 else top + buf
-    ref = max(price, zone) if d > 0 else min(price, zone)
-    hi_sw, lo_sw = intraday_swings(day)
-    cand = []
-    # unrevisited intraday swings in the direction of the move
-    for i in (hi_sw if d > 0 else lo_sw):
-        lvl = day[i][2] if d > 0 else day[i][3]
-        later = day[i + 1:]
-        taken = any(x[2] >= lvl for x in later) if d > 0 else any(x[3] <= lvl for x in later)
-        if not taken:
-            cand.append(lvl)
-    # previous sessions' highs/lows and swing points
-    prev = days[:-1][-5:]
-    for pd_ in prev:
-        cand.append(max(x[2] for x in pd_) if d > 0 else min(x[3] for x in pd_))
-    hi_day = max(x[2] for x in day)
-    lo_day = min(x[3] for x in day)
-    cand.append(hi_day if d > 0 else lo_day)
-    cand = [x for x in cand if (x > ref * (1 + LEVEL_GAP) if d > 0 else x < ref * (1 - LEVEL_GAP))]
-    tg = sorted(_merge(cand, ref), reverse=(d < 0))[:2]
-    projected = False
-    risk = abs(zone - stop)
-    while len(tg) < 2:                               # price is past every level: 2R / 3R projection
-        projected = True
-        nxt = zone + d * (len(tg) + 2) * risk
-        if tg and (nxt - tg[-1]) * d <= 0:
-            nxt = tg[-1] + d * risk
-        tg.append(nxt)
-    # amber levels behind the setup: swings price never closed back through, day open, open gap
-    back = []
-    for i in (lo_sw if d > 0 else hi_sw):
-        lvl = day[i][3] if d > 0 else day[i][2]
-        later = day[i + 1:]
-        closed_through = any(x[4] < lvl for x in later) if d > 0 else any(x[4] > lvl for x in later)
-        if not closed_through:
-            back.append(lvl)
-    back.append(day[0][1])
-    if d > 0 and lo_day > prev_close:
-        back.append(prev_close)
-    if d < 0 and hi_day < prev_close:
-        back.append(prev_close)
-    back = [x for x in back if (x < stop if d > 0 else x > stop)]
-    back = sorted(_merge(back, stop), reverse=(d > 0))[:3]
-    rr = abs(tg[1] - zone) / risk if risk else None
+    near, far = (top, bot) if d > 0 else (bot, top)
+    i, j = setup["i"], setup["j"]
+    stop = far - d * max(STOP_ATR * atr_v, 0.05)
+    # liquidity sweep: the OB candle (or the 2 before it) ran the prior extreme
+    lb = day[max(0, j - 2 - SWEEP_LOOK):max(0, j - 2)]
+    if lb:
+        if d > 0:
+            sweep = min(x[3] for x in day[max(0, j - 2):j + 1]) < min(x[3] for x in lb)
+        else:
+            sweep = max(x[2] for x in day[max(0, j - 2):j + 1]) > max(x[2] for x in lb)
+    else:
+        sweep = False
+    gi = off + i
+    ema_ok = (ema_f[gi] - ema_s[gi]) * d > 0 if 0 <= gi < len(ema_f) else False
+    day_ok = pchg * d > 0
+    # walk forward from the break bar
+    status, entry, k_conf, inside = "waiting", near, None, False
+    for k in range(i + 1, len(day)):
+        o_, h_, l_, c_ = day[k][1], day[k][2], day[k][3], day[k][4]
+        if k_conf is None:
+            if (c_ - far) * d < 0:
+                status = "invalid"; break
+            if (l_ <= near) if d > 0 else (h_ >= near):
+                inside = True; status = "in zone"
+            if inside and (c_ - near) * d > 0 and (c_ - o_) * d > 0:
+                k_conf, entry, status = k, c_, "confirmed"
+        else:
+            risk_ = (entry - stop) * d
+            if (l_ <= stop) if d > 0 else (h_ >= stop):
+                status = "stopped"; break
+            if risk_ > 0 and ((h_ >= entry + d * TARGET_R * risk_) if d > 0 else (l_ <= entry + d * TARGET_R * risk_)):
+                status = "target hit"; break
+    risk = (entry - stop) * d
+    if risk <= 0:
+        return None
+    grade = "A" if (sweep and ema_ok and day_ok) else "B" if (ema_ok and day_ok) else "C"
+    t2 = entry + d * TARGET_R * risk
+    t3 = entry + d * (TARGET_R + 1) * risk
     return {
-        "zone": _tick(zone), "zone_lo": _tick(bot), "zone_hi": _tick(top), "stop": _tick(stop),
-        "t1": _tick(tg[0]), "t2": _tick(tg[1]), "projected": projected,
-        "extra": [_tick(x) for x in back],
-        "rr": None if rr is None else round(rr, 2),
-        "risk": round(risk, 2),
-        "dist_pct": round((price - zone) / price * 100, 2) if price else 0,
-        "t": setup["t"], "t_break": setup["t_break"],
+        "zone": _tick(near), "zone_lo": _tick(bot), "zone_hi": _tick(top),
+        "entry": _tick(entry), "stop": _tick(stop), "t1": _tick(t2), "t2": _tick(t3),
+        "target": _tick(t2), "stretch": _tick(t3), "projected": False, "extra": [],
+        "rr": TARGET_R, "risk": round(risk, 2),
+        "status": status, "grade": grade, "sweep": bool(sweep), "ema_ok": bool(ema_ok), "day_ok": bool(day_ok),
+        "dist_pct": 0.0, "t": setup["t"], "t_break": setup["t_break"],
+        "t_entry": _ts(day[k_conf][0]) if k_conf is not None else None,
     }
 
 
@@ -392,6 +395,7 @@ def setup_levels(setup, d, day, days, price, atr_v, prev_close):
 def score_stock(candles, prev_close, oi_change_pct=None, now_ts=None):
     closes = [c[4] for c in candles]
     price = closes[-1]
+    ema_f, ema_s = ema(closes, EMA_FAST), ema(closes, EMA_SLOW)
     atrs = atr(candles)
     obs = find_order_blocks(candles, atrs)
     live_obs = [o for o in obs if not o["mitigated"]]
@@ -438,14 +442,22 @@ def score_stock(candles, prev_close, oi_change_pct=None, now_ts=None):
         for s in found[-4:]:
             history.append({"t": s["t"], "t_break": s["t_break"], "top": round(s["top"], 2),
                             "bottom": round(s["bottom"], 2), "mitigated": s["mitigated"]})
-        if found and not found[-1]["mitigated"]:
-            setup = setup_levels(found[-1], direction, done, days, price, atrs[-1] or 0, prev_close)
+        off = len(candles) - len(today)
+        # newest setup that is still tradeable (not closed through, not already finished)
+        for cand in reversed(found):
+            g = grade_setup(cand, direction, done, off, ema_f, ema_s, atrs[-1] or 0, pchg)
+            if g and g["status"] not in ("invalid",):
+                setup = g
+                break
+        if setup:
+            setup["dist_pct"] = round((price - setup["entry"]) / price * 100, 2) if price else 0
 
     rr = setup["rr"] if setup else None
     side_ok = (direction > 0 and price >= vwap) or (direction < 0 and price <= vwap)
+    good = bool(setup and setup["grade"] in ("A", "B") and setup["status"] in ("confirmed", "in zone", "waiting"))
     if choppy:
         gate = "choppy · no signal"
-    elif score >= SIGNAL_CUT and side_ok:
+    elif score >= SIGNAL_CUT and side_ok and good:
         gate = "signal"
     else:
         gate = ("above" if price >= vwap else "below") + " cut · no signal"
@@ -456,6 +468,8 @@ def score_stock(candles, prev_close, oi_change_pct=None, now_ts=None):
         "path": path,
         "path_t": [_ts(c[0]) for c in today],
         "vwap": round(vwap, 2),
+        "ema9": round(ema_f[-1], 2), "ema15": round(ema_s[-1], 2),
+        "ema_trend": 1 if ema_f[-1] > ema_s[-1] else -1,
         "vs_vwap_pct": round((price - vwap) / vwap * 100, 2) if vwap else 0,
         "buildup": buildup,
         "rr": rr,
@@ -750,6 +764,12 @@ def pick_side(order, stocks, label):
             continue
         if not r["setup"]:
             r["rule"] = "NOT PICKED · no live zone"
+            continue
+        if r["setup"]["grade"] == "C":
+            r["rule"] = "NOT PICKED · weak zone (EMA/day against)"
+            continue
+        if r["setup"]["status"] in ("stopped", "target hit"):
+            r["rule"] = "NOT PICKED · today's zone already played out"
             continue
         if per_sector.get(sec, 0) >= SECTOR_CAP:
             r["rule"] = "NOT PICKED · sector cap"

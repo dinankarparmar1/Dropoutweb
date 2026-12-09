@@ -44,8 +44,9 @@ def walk(day, k0, d, entry, stop):
 
 
 def fetch(days):
-    if CACHE.exists() and time.time() - CACHE.stat().st_mtime < 6 * 3600:
-        return json.loads(CACHE.read_text())
+    cache = CACHE if os.environ.get('OB_BT_CACHE') else CACHE.with_name(f'kite5m_{days}d.json')
+    if cache.exists() and time.time() - cache.stat().st_mtime < 6 * 3600:
+        return json.loads(cache.read_text())
     env = rk.env_values()
     key = env.get('KITE_API_KEY')
     tok = rk.cached_token(key)
@@ -63,7 +64,7 @@ def fetch(days):
             print('skip', s, e)
         if n % 25 == 0:
             print(f'  {n}/{len(syms)} stocks downloaded', flush=True)
-    CACHE.write_text(json.dumps(out))
+    cache.write_text(json.dumps(out))
     return out
 
 

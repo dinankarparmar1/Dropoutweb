@@ -1,19 +1,19 @@
 {
-  "updated": "2026-12-09T00:02:36.079705Z",
+  "updated": "2026-12-09T17:26:34.965098Z",
   "rows": [
     {
-      "date": "08-Dec-2026",
+      "date": "09-Dec-2026",
       "category": "DII",
-      "buyValue": "30565.22",
-      "sellValue": "15685.82",
-      "netValue": "14879.4"
+      "buyValue": "14969.54",
+      "sellValue": "15623.98",
+      "netValue": "-654.44"
     },
     {
-      "date": "08-Dec-2026",
+      "date": "09-Dec-2026",
       "category": "FII/FPI",
-      "buyValue": "18907.62",
-      "sellValue": "29138.01",
-      "netValue": "-10230.39"
+      "buyValue": "21051.96",
+      "sellValue": "17639.73",
+      "netValue": "3412.23"
     }
   ]
 }

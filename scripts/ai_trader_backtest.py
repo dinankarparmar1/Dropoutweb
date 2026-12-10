@@ -50,31 +50,53 @@ def fetch(k, token, interval, days, step):
     return [out[t] for t in sorted(out)]
 
 
-def load(days):
-    import os
-    if os.environ.get('AIT_DATA'):
-        return json.loads(Path(os.environ['AIT_DATA']).read_text())
-    CACHE.mkdir(exist_ok=True)
-    f = CACHE / f'data_{days}.json'
-    if f.exists() and time.time() - f.stat().st_mtime < 12 * 3600:
-        return json.loads(f.read_text())
+def kite():
     env = rk.env_values()
     key = env.get('KITE_API_KEY')
     tok = rk.cached_token(key)
     if not tok:
         sys.exit('Aaj ka Kite token nahi mila - pehle Kite login karo')
-    k = E.Kite(key, tok)
-    uni = k.fno_universe()
-    data = {'nifty5': fetch(k, NIFTY, '5minute', days + 20, 95), 'niftyD': fetch(k, NIFTY, 'day', days + 120, 1500), 'stocks': {}}
+    return E.Kite(key, tok)
+
+
+def cached(name, getter):
+    """Small server (512 MB): keep every stock in its own file, load one at a time."""
+    CACHE.mkdir(exist_ok=True)
+    f = CACHE / f'{name}.json'
+    if f.exists() and time.time() - f.stat().st_mtime < 12 * 3600:
+        return json.loads(f.read_text())
+    data = getter()
+    f.write_text(json.dumps(data, separators=(',', ':')))
+    return data
+
+
+def stocks(days):
+    """Yields (symbol, candles) one stock at a time (downloads on first run)."""
+    import os
+    if os.environ.get('AIT_DATA'):
+        d = json.loads(Path(os.environ['AIT_DATA']).read_text())
+        for s, c in d['stocks'].items():
+            yield s, c
+        return
+    k = kite()
+    uni = cached('universe', lambda: {s: v['nse_token'] for s, v in k.fno_universe().items()})
     for n, s in enumerate(sorted(uni)):
         try:
-            data['stocks'][s] = fetch(k, uni[s]['nse_token'], '5minute', days + 20, 95)
+            yield s, cached('s_' + s, lambda: fetch(k, uni[s], '5minute', days + 20, 95))
         except Exception as e:
             print('skip', s, e)
-        if n % 20 == 0:
-            print(f'  {n}/{len(uni)} downloaded', flush=True)
-    f.write_text(json.dumps(data))
-    return data
+        if n % 25 == 0:
+            print(f'  {n}/{len(uni)} stocks', flush=True)
+
+
+def nifty_data(days):
+    import os
+    if os.environ.get('AIT_DATA'):
+        d = json.loads(Path(os.environ['AIT_DATA']).read_text())
+        return d['nifty5'], d['niftyD']
+    k = kite()
+    return (cached('nifty5', lambda: fetch(k, NIFTY, '5minute', days + 20, 95)),
+            cached('niftyD', lambda: fetch(k, NIFTY, 'day', days + 120, 1500)))
 
 
 def clean(c):
@@ -224,6 +246,97 @@ def scan(sym, c, NF, first_day):
     return rows
 
 
+def levels(piv, t_now, price, tol=0.0025):
+    ps = sorted(p for ct, p in piv if ct <= t_now)
+    out, i = [], 0
+    while i < len(ps):
+        j = i
+        while j + 1 < len(ps) and ps[j + 1] - ps[i] <= 2 * tol * price:
+            j += 1
+        if j > i:
+            out.append(sum(ps[i:j + 1]) / (j - i + 1))
+        i = j + 1
+    return out
+
+
+def scan_disp(sym, c, NF, first_day):
+    """Displacement OB (5m, break body >= 1.5 ATR) -> user's candle at a 1h S/R level (>=2 swings)."""
+    import bisect
+    c = clean(c)
+    days = {}
+    for n, r in enumerate(c):
+        days.setdefault(E._day_key(r[0]), []).append(n)
+    keys = sorted(days)
+    cum = {}
+    for dk in keys:
+        v = [0.0] * 75
+        s = 0
+        for n in days[dk]:
+            m = E._minutes_from_open(c[n][0]) // 5
+            if 0 <= m < 75:
+                s += c[n][5]
+                v[m] = s
+        for m in range(1, 75):
+            if v[m] == 0:
+                v[m] = v[m - 1]
+        cum[dk] = v
+    rows = []
+    for di, dk in enumerate(keys):
+        if di < 11 or dk < first_day or len(days[dk]) < 70:
+            continue
+        full = c[days[keys[di - 10]][0]: days[dk][-1] + 1]
+        day = full[len(full) - len(days[dk]):]
+        off = len(full) - len(day)
+        prevs = [cum[keys[di - q]] for q in range(1, 11)]
+        at = E.atr(full)
+        H = E.to_tf(full, 60)
+        hend = [b[0] + (900 if E._minutes_from_open(b[0]) >= 360 else 3600) for b in H]
+        lows, highs = [], []
+        for p in range(2, len(H) - 2):
+            if H[p][3] <= min(H[q][3] for q in range(p - 2, p + 3)):
+                lows.append((hend[p + 2], H[p][3]))
+            if H[p][2] >= max(H[q][2] for q in range(p - 2, p + 3)):
+                highs.append((hend[p + 2], H[p][2]))
+        for d in (1, -1):
+            for s in E.find_setups(day, d):
+                i = s['i']
+                if mn(day[i][0]) >= 14 * 60 + 45:
+                    continue
+                a = at[off + i] or 1e-9
+                if abs(day[i][4] - day[i][1]) / a < 1.5:
+                    continue
+                far = s['bottom'] if d > 0 else s['top']
+                for k in range(i + 1, len(day) - 1):
+                    cc = day[k][4]
+                    end = day[k][0] + 300
+                    if mn(day[k][0]) + 5 > LAST_OLD or (cc - far) * d < 0:
+                        break
+                    pats = [p for p in P.patterns(day, k, d, cc) if p in PATS + ('star', 'motherbaby')]
+                    if not pats:
+                        continue
+                    lo3 = min(x[3] for x in day[max(i + 1, k - 2):k + 1])
+                    hi3 = max(x[2] for x in day[max(i + 1, k - 2):k + 1])
+                    band = 0.0025 * cc
+                    stop = None
+                    for L in levels(lows if d > 0 else highs, end, cc):
+                        if d > 0 and lo3 <= L + band and lo3 >= L - 3 * band and cc > L:
+                            stop = min(lo3, L - band) - 0.5 * (at[off + k] or a)
+                            break
+                        if d < 0 and hi3 >= L - band and hi3 <= L + 3 * band and cc < L:
+                            stop = max(hi3, L + band) + 0.5 * (at[off + k] or a)
+                            break
+                    if stop is None or (cc - stop) * d <= 0:
+                        continue
+                    m = min(74, max(0, (E._minutes_from_open(end) - 5) // 5))
+                    base = sum(q[m] for q in prevs) / len(prevs)
+                    rv = cum[dk][m] / base if base > 0 else 0
+                    ok = rv >= 2 and NF.intraday(end) == d and NF.reg.get(dk, 0) == d
+                    rows.append(dict(sym=sym, date=str(dk), side=d, t=mn(end), entry=cc, sl_pct=(cc - stop) * d / cc * 100,
+                                     r=walk(day, k + 1, d, cc, stop), ok=ok))
+                    break                       # first S/R candle per displacement OB
+    return rows
+
+
 def money(rows, cap, risk_rs):
     out = []
     for x in rows:
@@ -267,14 +380,18 @@ def caps(rows):
 
 def main():
     days = 365
-    data = load(days)
-    NF = Nifty(clean(data['nifty5']), data['niftyD'])
+    n5, nd = nifty_data(days)
+    NF = Nifty(clean(n5), nd)
     first = (datetime.now(IST) - timedelta(days=days)).date()
-    rows = []
-    for s, c in data['stocks'].items():
+    rows, drows, ns = [], [], 0
+    for s, c in stocks(days):
         rows += scan(s, c, NF, first)
+        drows += scan_disp(s, c, NF, first)
+        ns += 1
     rows.sort(key=lambda x: (x['date'], x['t']))
-    print(f"Kite data: {len(data['stocks'])} F&O stocks, {rows[0]['date'] if rows else '-'} .. {rows[-1]['date'] if rows else '-'}")
+    drows.sort(key=lambda x: (x['date'], x['t']))
+    print(f"Kite data: {ns} F&O stocks, {rows[0]['date'] if rows else '-'} .. {rows[-1]['date'] if rows else '-'}")
+    print('=== SETUP A: 15m OB + In play + Nifty + 1h S/R + Engulfing/Hammer/InvHammer ===')
     base = rows
     reg = [x for x in base if x['reg'] == x['side']]
     big = [x for x in reg if x['sl_pct'] >= 0.5]
@@ -284,22 +401,30 @@ def main():
     stats('2 + Nifty trend 20+50', reg)
     stats('3 + SL >= 0.5%', big)
     stats('4 + entry 9:30-14:45', win)
-    stats('5 + din ka max -2R / 2 SL (FINAL)', final)
-    half = sorted({x['date'] for x in final})
-    if half:
-        mid = half[len(half) // 2]
-        stats('  FINAL pehla aadha saal', [x for x in final if x['date'] < mid])
-        stats('  FINAL doosra aadha saal', [x for x in final if x['date'] >= mid])
-    print('Mahine (FINAL, Rs10k / Rs250 risk):')
+    stats('5 + din ka max -2R / 2 SL', final)
+    for nm, rr in (('2 (trend) pehla aadha', reg), ('2 (trend) doosra aadha', reg)):
+        ds = sorted({x['date'] for x in rr})
+        if ds:
+            mid = ds[len(ds) // 2]
+            stats('  ' + nm, [x for x in rr if (x['date'] < mid) == ('pehla' in nm)])
+    print('=== SETUP B: 5m Displacement OB -> candle at 1h S/R ===')
+    stats('B bina filter', drows)
+    ok = [x for x in drows if x['ok']]
+    stats('B + trend + in play + Nifty aaj', ok)
+    ds = sorted({x['date'] for x in ok})
+    if ds:
+        mid = ds[len(ds) // 2]
+        stats('  B pehla aadha', [x for x in ok if x['date'] < mid])
+        stats('  B doosra aadha', [x for x in ok if x['date'] >= mid])
+    print('Mahine (A step 2, Rs10k / Rs250):')
     mon = {}
-    for x, p in zip(final, money(final, 10000, 250)):
-        k = x['date'][:7]
-        mon.setdefault(k, [0, 0.0])
-        mon[k][0] += 1
-        mon[k][1] += p
+    for x, p in zip(reg, money(reg, 10000, 250)):
+        mon.setdefault(x['date'][:7], [0, 0.0])
+        mon[x['date'][:7]][0] += 1
+        mon[x['date'][:7]][1] += p
     print('  ' + '  '.join(f'{k[2:]}:{v[0]}/{v[1]:+.0f}' for k, v in sorted(mon.items())))
     CACHE.mkdir(exist_ok=True)
-    (CACHE / 'report.json').write_text(json.dumps(final))
+    (CACHE / 'report.json').write_text(json.dumps({'A': reg, 'B': ok}))
 
 
 if __name__ == '__main__':

@@ -61,3 +61,38 @@ closing on the right side of VWAP with volume ≥ 1.2× the previous 20 fifteen-
 345 trades, 50.4% accuracy, +0.074R after costs, positive in both periods, 77% of weeks,
 +0.25R better than random (t = 4.8). Absolute profit not yet statistically proven (p ≈ 0.10).
 Engine replay of the same rule (`aplus_setup`): 538 trades, 50.6%, +0.043R, positive in both periods.
+
+---
+
+# Part 3 — A+ v2: stricter order block + live scorecard (10 Dec 2026)
+
+**Why:** on 10 Dec the board drew a zone on 143 of 218 stocks (114 of them grade B/C, which Part 1 already
+showed lose money). The order block itself was too loose: every small 5-minute swing break made a new one.
+
+**Data:** 216 F&O stocks, Yahoo 5-minute candles, 11 Sep – 10 Dec 2026 (60 sessions), 0.05% cost per trade.
+Same split: rules picked on the first 65% of days, last 35% only checked. One trade at a time per stock and side.
+
+| A+ variant (15m) | Trades | Win % (net) | Net / trade | First 65% | Last 35% |
+|---|---|---|---|---|---|
+| v1 (old A+, entries till 15:00) | 568 | 53.2% | +0.063R | +0.067R | +0.055R |
+| + only the day's **first** break | 379 | 55.9% | +0.090R | +0.098R | +0.076R |
+| + break closes **≥1 ATR** past the zone | 410 | 53.7% | +0.076R | +0.082R | +0.062R |
+| first break + ≥1 ATR (both) | 270 | 57.4% | +0.116R | +0.130R | +0.089R |
+| **v2 = both + no entry after 14:15** | **122** | **56.6%** | **+0.181R** | +0.263R | +0.071R |
+
+Tried and dropped (did not hold in the last 35%): FVG required (too few trades), fresh-zone touch count,
+zone width limits, volume ≥1.5×, trade only with the day's direction.
+
+**Entry cutoff 14:15:** in v1, 82 of 267 trades were entered on the 15:00 bar and closed 15 minutes later —
+not tradeable in practice. The cutoff was set for that reason (time to act), not tuned for profit.
+
+**Honest limits**
+- 122 trades in 60 sessions (~2.5 per day across all F&O stocks). t ≈ 2.4 — promising, not proven.
+- The edge shrank in the last 35% (+0.26R → +0.07R). Expect live numbers closer to the lower one.
+- 80% of trades end at the 15:15 time exit; the 2R level is reached only ~5% of the time.
+  The result comes from small, mostly positive afternoon moves, not big wins.
+
+**Board change:** only A+ v2 zones are drawn (both sides). No grade B/C zones, no "earlier setups" boxes.
+**Scorecard:** every A+ trade the live engine finds is written to `/ob/scorecard/<date>` and shown on
+`ob-scorecard.html` with its outcome; the BACKTEST tab shows every trade above
+(`python3 scripts/ob_scorecard_backtest.py` regenerates `data/ob-backtest-trades.json`).

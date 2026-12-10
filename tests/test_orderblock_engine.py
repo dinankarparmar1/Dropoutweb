@@ -276,18 +276,70 @@ def _session(day, moves, start_px=100.0):
     return out
 
 
-def test_bullish_break_of_structure_gives_zone_stop_and_targets():
-    prev = _session(4, [0.3, -0.3] * 37 + [0.2])                 # quiet day, range ~ 0.8%
-    prev[-30][2] = 104.0                                            # an untaken high from yesterday
-    # today: opening range, red candle (the order block), then a rally through the OR high
+def _m15(day, bars):
+    """15-minute bars (o, h, l, c, v) -> three 5-minute bars each (o->h, h->l, l->c)."""
+    t0 = int(_dt.datetime(2026, 12, day, 9, 15, tzinfo=ob.IST).timestamp())
+    out = []
+    for k, (o, h, l, c, v) in enumerate(bars):
+        t = t0 + 900 * k
+        out += [[t, o, h, o, h, v / 3], [t + 300, h, h, l, l, v / 3], [t + 600, l, max(l, c), l, c, v / 3]]
+    return out
+
+
+def _quiet15(day):
+    bars, px = [], 100.0
+    for k in range(25):
+        c = px + (0.5 if k % 2 == 0 else -0.5)
+        bars.append((px, max(px, c) + 0.1, min(px, c) - 0.1, c, 1000))
+        px = c
+    return _m15(day, bars)
+
+
+APLUS_DAY = [(100.0, 100.5, 99.9, 100.3, 1000),     # opening range
+             (100.3, 100.4, 99.9, 100.1, 1000),
+             (100.1, 100.2, 99.6, 99.7, 1000),       # last red candle = order block
+             (99.7, 101.5, 99.7, 101.4, 1000),       # first break of the OR high, ~2 ATR displacement
+             (101.4, 101.6, 100.8, 101.0, 1000),
+             (101.0, 101.1, 100.1, 100.3, 1000),     # back into the zone
+             (100.4, 101.4, 100.35, 100.7, 3000)]    # inverted hammer above VWAP, 3x volume
+
+
+def _aplus_candles(day=9):
+    return _quiet15(day - 2) + _quiet15(day - 1) + _m15(day, APLUS_DAY)
+
+
+def test_aplus_v2_confirmed_trade():
+    c = _aplus_candles()
+    r = ob.score_stock(c, prev_close=100.0, oi_change_pct=5)
+    s = r["setup"]
+    assert s is not None and s["grade"] == "A+" and s["side"] == 1 and s["status"] == "confirmed"
+    assert s["zone_hi"] == 100.2 and s["zone_lo"] == 99.6 and s["entry"] == 100.7
+    assert s["stop"] < s["zone_lo"] < s["entry"] < s["t1"] < s["t2"]
+    assert r["gate"] == "A+ setup" and r["setups"] == []
+    assert len(r["aplus_today"]) == 1 and r["aplus_today"][0]["status"] == "confirmed"
+
+
+def test_aplus_needs_displacement():
+    weak = list(APLUS_DAY)
+    weak[2] = (100.1, 100.2, 99.95, 100.0, 1000)
+    weak[3] = (100.0, 100.6, 100.0, 100.55, 1000)    # breaks the OR high, but only ~0.8 ATR past the OB
+    c = _quiet15(7) + _quiet15(8) + _m15(9, weak)
+    assert ob.aplus_trades(c, 1) == []
+
+
+def test_aplus_trade_hits_target():
+    tr = ob.aplus_trades(_aplus_candles(), 1)[0]
+    tgt = tr["target"]
+    more = _m15(9, APLUS_DAY + [(100.7, tgt + 0.2, 100.6, tgt, 1000)])
+    tr2 = ob.aplus_trades(_quiet15(7) + _quiet15(8) + more, 1)[0]
+    assert tr2["status"] == "target hit" and tr2["r"] == 2.0 and tr2["r_net"] < 2.0
+
+
+def test_no_aplus_means_no_zone_on_board():
+    prev = _session(4, [0.3, -0.3] * 37 + [0.2])
     today = _session(7, [0.2, 0.1, -0.1, -0.4, 0.8, 0.7, 0.6, 0.5, -0.2, 0.4, 0.3], 100.2)
     r = ob.score_stock(prev + today, prev_close=100.2, oi_change_pct=5)
-    s = r["setup"]
-    assert r["direction"] == 1 and s is not None
-    ob_bar = today[3]                                               # the -0.4 candle
-    assert s["zone_hi"] == round(ob_bar[2], 2) and s["zone_lo"] == round(ob_bar[3], 2)
-    assert s["stop"] < s["zone_lo"] < s["zone"] < s["t1"] <= s["t2"]
-    assert s["rr"] and s["rr"] > 0
+    assert r["setup"] is None and r["setups"] == [] and "no" in r["gate"]
 
 
 def test_finished_candles_only():
@@ -297,18 +349,14 @@ def test_finished_candles_only():
     assert len(ob.finished(today, last_start + 300)) == 3
 
 
-def test_picks_respect_sector_cap_and_event_risk():
-    def row(sym, pc_move, sector_idx):
-        prev = _session(4, [0.2, -0.2] * 37 + [0.1])
-        moves = [0.2, 0.1, -0.1, -0.4] + [pc_move] * 10
-        return sym, prev + _session(7, moves, 100.1), 100.1, 5.0
-    rows = [row(s, 0.5, 0) for s in ("SBIN", "PNB", "CANBK", "BANKBARODA")] + [row("TCS", 0.45, 1)]
+def test_picks_only_open_aplus_with_sector_cap():
+    rows = [(s, _aplus_candles(), 100.0, 5.0) for s in ("SBIN", "PNB", "CANBK", "BANKBARODA", "TCS")]
+    prev = _session(4, [0.2, -0.2] * 37 + [0.1])
+    rows.append(("INFY", prev + _session(7, [0.2, 0.1, -0.1, -0.4] + [0.5] * 10, 100.1), 100.1, 5.0))
     out = ob.build(rows)
     picks = out["picks"]["bullish"]
-    psu = [p for p in picks if ob.SECTOR_OF[p] == "PSU Banks"]
-    assert len(psu) <= 2 and "TCS" in picks
-    capped = [s for s in out["board"]["bullish"] if out["stocks"][s]["rule"] == "NOT PICKED · sector cap"]
-    assert capped
+    psu = [p for p in picks if ob.SECTOR_OF[p] == "Financial Services" or p in ("SBIN", "PNB", "CANBK", "BANKBARODA")]
+    assert len(psu) <= 2 and "TCS" in picks and "INFY" not in picks
     for s in picks:
         assert out["stocks"][s]["rule"].startswith("PICK · BULLISH #")
 
@@ -373,3 +421,13 @@ def test_to_tf_groups_three_bars_and_drops_forming():
     bars = ob.to_tf(five, 15, now_ts=t0 + 300 * 7)
     assert len(bars) == 2                                       # 09:15 and 09:30 done, 09:45 still forming
     assert bars[0][1] == 100 and bars[0][2] == 103 and bars[0][3] == 99 and bars[0][4] == 102.5 and bars[0][5] == 30
+
+
+def test_scorecard_entries_from_payload():
+    c = _aplus_candles()
+    r = ob.score_stock(c, prev_close=100.0, oi_change_pct=5)
+    r["sector"] = "IT"
+    e = ob.FirebasePush.scorecard_entries({"stocks": {"TCS": r}})
+    assert len(e) == 1
+    (k, v), = e.items()
+    assert k.startswith("TCS_L_") and v["side"] == "LONG" and v["status"] == "confirmed" and v["entry"] == 100.7

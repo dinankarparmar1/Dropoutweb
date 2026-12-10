@@ -82,6 +82,13 @@ EMA_FAST, EMA_SLOW = 9, 15
 #     with volume >= 1.2x the previous 20 fifteen-minute bars -> enter at its close, SL zone + 0.5 ATR, 2R
 APLUS_TF = 15
 APLUS_VOL = 1.2
+# --- A+ v2 (Dec 2026 re-test, docs/ob-backtest.md part 3): only the day's first break + >= 1 ATR displacement
+APLUS_DISP = 1.0          # break bar must close >= 1 ATR beyond the OB far edge
+APLUS_FIRST_ONLY = True   # only the first break of the day per side (opening-range order block)
+APLUS_LAST_BREAK = 14 * 60 + 45 - 555   # no new order block after 14:45
+APLUS_LAST_ENTRY = 14 * 60 + 15 - 555   # no new entry after the 14:15 bar (later entries had no time to work)
+APLUS_EXIT = 15 * 60 - 555              # time exit at the close of the 15:00 bar (15:15)
+APLUS_COST = 0.0005       # 0.05% per round trip (brokerage + STT + slippage) for the scorecard
 
 # Sector map for common F&O names; anything missing shows as "Others".
 SECTORS = {
@@ -474,66 +481,102 @@ def inverted_hammer(o, h, l, c, d):
     return lo_w >= 2 * body and up_w <= 0.6 * body + 0.1 * rng_
 
 
-def aplus_setup(candles, d, now_ts=None):
-    """15-minute A+ trade plan for direction d, or None. Same rules as the Dec 2026 research run."""
+def aplus_trades(candles, d, now_ts=None, all_days=False):
+    """Every A+ trade for direction d (today only, or every day with all_days=True).
+
+    A+ rule v2 (research Dec 2026, docs/ob-backtest.md part 3, 216 F&O stocks, 60 sessions):
+      * 15-minute order block, and only the FIRST break of the day for that side
+        (the opening-range break) -- later re-breaks were mostly noise
+      * displacement: the break bar closes >= 1 ATR beyond the far edge of the order block
+      * price comes back to the zone, then an inverted hammer (bull: long upper wick, bear: long lower
+        wick) closes on the right side of VWAP with volume >= 1.2x the previous 20 bars
+      * confirm level = that close, invalid level = zone far edge +/- 0.5 ATR, 2R level, time exit 15:15
+    One trade at a time per stock and side. Each trade: status confirmed / target hit / stopped / time exit."""
     bars = to_tf(candles, APLUS_TF, now_ts)
     if len(bars) < 30 or d == 0:
-        return None
-    days = split_days(bars)
-    day = days[-1]
-    off = len(bars) - len(day)
-    if len(day) < 4:
-        return None
+        return []
     atrs = atr(bars)
     vols = [b[5] for b in bars]
-    pv = vv = 0.0
-    vwap = []
-    for b in day:
-        pv += (b[2] + b[3] + b[4]) / 3 * b[5]; vv += b[5]
-        vwap.append(pv / vv if vv else b[4])
-    best = None
-    for s in find_setups(day, d):
-        i = s["i"]
-        if _minutes_from_open(day[i][0]) >= 14 * 60 + 45 - 555:
+    days = split_days(bars)
+    out, pos = [], 0
+    for di, day in enumerate(days):
+        off = pos; pos += len(day)
+        if not all_days and di != len(days) - 1:
             continue
-        near, far = (s["top"], s["bottom"]) if d > 0 else (s["bottom"], s["top"])
-        stop = far - d * max(0.5 * (atrs[off + i] or 0), 0.05)
-        plan = None
-        for k in range(i + 1, len(day)):
-            o_, h_, l_, c_ = day[k][1], day[k][2], day[k][3], day[k][4]
-            if plan is None:
-                if _minutes_from_open(day[k][0]) > 15 * 60 - 555 or (c_ - far) * d < 0:
-                    break
-                lo_k = max(i + 1, k - 2)
-                touched = min(x[3] for x in day[lo_k:k + 1]) <= near if d > 0 else max(x[2] for x in day[lo_k:k + 1]) >= near
-                if not touched or not inverted_hammer(o_, h_, l_, c_, d):
-                    continue
-                g = off + k
-                prev = [x for x in vols[max(0, g - 20):g] if x > 0]
-                volr = vols[g] / (sum(prev) / len(prev)) if prev else 0
-                if (c_ - vwap[k]) * d < 0 or volr < APLUS_VOL or (c_ - stop) * d <= 0:
-                    continue
-                risk = (c_ - stop) * d
-                plan = {"k": k, "entry": c_, "stop": stop, "risk": risk, "vol_x": round(volr, 2), "status": "confirmed",
-                        "t": s["t"], "t_break": s["t_break"], "top": s["top"], "bottom": s["bottom"], "near": near}
-            else:
-                if (l_ <= plan["stop"]) if d > 0 else (h_ >= plan["stop"]):
-                    plan["status"] = "stopped"; break
-                if (h_ >= plan["entry"] + d * TARGET_R * plan["risk"]) if d > 0 else (l_ <= plan["entry"] + d * TARGET_R * plan["risk"]):
-                    plan["status"] = "target hit"; break
-        if plan:
-            best = plan                                  # newest qualifying setup wins
-    if not best:
+        if di == 0 or len(day) < 4:
+            continue
+        pv = vv = 0.0
+        vwap = []
+        for b in day:
+            pv += (b[2] + b[3] + b[4]) / 3 * b[5]; vv += b[5]
+            vwap.append(pv / vv if vv else b[4])
+        setups = find_setups(day, d)[:1] if APLUS_FIRST_ONLY else find_setups(day, d)
+        for s in setups:
+            i = s["i"]
+            if _minutes_from_open(day[i][0]) >= APLUS_LAST_BREAK:
+                continue
+            a = atrs[off + i] or 1e-9
+            near, far = (s["top"], s["bottom"]) if d > 0 else (s["bottom"], s["top"])
+            if (day[i][4] - far) * d < APLUS_DISP * a:
+                continue                                   # no real displacement = weak order block
+            stop = far - d * max(STOP_ATR * a, 0.05)
+            plan = None
+            for k in range(i + 1, len(day)):
+                o_, h_, l_, c_ = day[k][1], day[k][2], day[k][3], day[k][4]
+                if plan is None:
+                    if _minutes_from_open(day[k][0]) > APLUS_LAST_ENTRY or (c_ - far) * d < 0:
+                        break
+                    lo_k = max(i + 1, k - 2)
+                    touched = min(x[3] for x in day[lo_k:k + 1]) <= near if d > 0 else max(x[2] for x in day[lo_k:k + 1]) >= near
+                    if not touched or not inverted_hammer(o_, h_, l_, c_, d):
+                        continue
+                    g = off + k
+                    prev = [x for x in vols[max(0, g - 20):g] if x > 0]
+                    volr = vols[g] / (sum(prev) / len(prev)) if prev else 0
+                    if (c_ - vwap[k]) * d < 0 or volr < APLUS_VOL or (c_ - stop) * d <= 0:
+                        continue
+                    if out and out[-1]["side"] == d and _ts(day[k][0]) <= (out[-1]["t_exit"] or 10 ** 12):
+                        break                                  # already in a trade on this side
+                    risk = (c_ - stop) * d
+                    plan = {"side": d, "k": k, "entry": c_, "stop": stop, "risk": risk, "vol_x": round(volr, 2),
+                            "target": c_ + d * TARGET_R * risk, "status": "confirmed", "exit": None, "t_exit": None,
+                            "t": s["t"], "t_break": s["t_break"], "t_entry": _ts(day[k][0]),
+                            "top": s["top"], "bottom": s["bottom"], "near": near, "day": str(_day_key(day[k][0]))}
+                else:
+                    if (l_ <= plan["stop"]) if d > 0 else (h_ >= plan["stop"]):
+                        plan.update(status="stopped", exit=plan["stop"], t_exit=_ts(day[k][0])); break
+                    if (h_ >= plan["target"]) if d > 0 else (l_ <= plan["target"]):
+                        plan.update(status="target hit", exit=plan["target"], t_exit=_ts(day[k][0])); break
+                    if _minutes_from_open(day[k][0]) >= APLUS_EXIT:
+                        plan.update(status="time exit", exit=c_, t_exit=_ts(day[k][0])); break
+            if plan:
+                last = day[-1][4]
+                plan["last"] = last
+                ex = plan["exit"] if plan["exit"] is not None else last
+                plan["r"] = round((ex - plan["entry"]) * d / plan["risk"], 3)
+                plan["r_net"] = round(plan["r"] - APLUS_COST * plan["entry"] / plan["risk"], 3)
+                plan["pct_net"] = round((ex - plan["entry"]) * d / plan["entry"] * 100 - APLUS_COST * 100, 3)
+                out.append(plan)
+    return out
+
+
+def aplus_setup(candles, d, now_ts=None):
+    """Newest A+ trade plan today for direction d (board format), or None."""
+    tr = aplus_trades(candles, d, now_ts)
+    if not tr:
         return None
-    e, r = best["entry"], best["risk"]
+    b = tr[-1]
+    e, r = b["entry"], b["risk"]
     return {
-        "zone": _tick(best["near"]), "zone_lo": _tick(best["bottom"]), "zone_hi": _tick(best["top"]),
-        "entry": _tick(e), "stop": _tick(best["stop"]), "t1": _tick(e + d * TARGET_R * r), "t2": _tick(e + d * (TARGET_R + 1) * r),
+        "zone": _tick(b["near"]), "zone_lo": _tick(b["bottom"]), "zone_hi": _tick(b["top"]),
+        "entry": _tick(e), "stop": _tick(b["stop"]), "t1": _tick(e + d * TARGET_R * r), "t2": _tick(e + d * (TARGET_R + 1) * r),
         "target": _tick(e + d * TARGET_R * r), "stretch": _tick(e + d * (TARGET_R + 1) * r), "projected": False, "extra": [],
-        "rr": TARGET_R, "risk": round(r, 2), "status": best["status"], "grade": "A+", "pattern": "Inverted Hammer",
-        "tf": APLUS_TF, "vol_x": best["vol_x"], "sweep": False, "ema_ok": True, "day_ok": True, "vwap_ok": True,
-        "dist_pct": 0.0, "t": best["t"], "t_break": best["t_break"], "t_entry": _ts(day[best["k"]][0]),
+        "rr": TARGET_R, "risk": round(r, 2), "status": b["status"], "grade": "A+", "pattern": "Inverted Hammer",
+        "tf": APLUS_TF, "vol_x": b["vol_x"], "side": d, "r_now": b["r"],
+        "sweep": False, "ema_ok": True, "day_ok": True, "vwap_ok": True,
+        "dist_pct": 0.0, "t": b["t"], "t_break": b["t_break"], "t_entry": b["t_entry"], "t_exit": b["t_exit"],
     }
+
 
 
 # ============================================================ scoring
@@ -580,37 +623,34 @@ def score_stock(candles, prev_close, oi_change_pct=None, now_ts=None):
 
     event_risk = pchg < 0 and abs(pchg) >= max(EVENT_RISK_MIN, EVENT_RISK_X * rng)
 
-    # today's order-block setups (finished 5-min bars only)
-    setup, history = None, []
-    if not event_risk and direction:
-        found = find_setups(done, direction)
-        for s in found[-4:]:
-            history.append({"t": s["t"], "t_break": s["t_break"], "top": round(s["top"], 2),
-                            "bottom": round(s["bottom"], 2), "mitigated": s["mitigated"]})
-        off = len(candles) - len(today)
-        # newest setup that is still tradeable (not closed through, not already finished)
-        for cand in reversed(found):
-            g = grade_setup(cand, direction, done, off, ema_f, ema_s, atrs[-1] or 0, pchg)
-            if g and g["status"] not in ("invalid",):
-                setup = g
-                break
-        ap = aplus_setup(candles, direction, now_ts)
-        if ap and (ap["status"] == "confirmed" or not setup):
-            setup = ap
-        if setup:
+    # Board shows ONLY the backtested A+ rule (both sides). Grade B/C zones lost money in the backtest
+    # and are no longer drawn; no "earlier setups" boxes either.
+    setup, history, aplus_today = None, [], []
+    if not event_risk:
+        plans = []
+        for d_ in (1, -1):
+            ap = aplus_setup(candles, d_, now_ts)
+            if ap:
+                plans.append(ap)
+            for t in aplus_trades(candles, d_, now_ts):
+                aplus_today.append({k: (round(v, 2) if isinstance(v, float) else v) for k, v in t.items()
+                                    if k not in ("k", "near")})
+        if plans:
+            # an open (confirmed) trade first, the board's own side first, then the newest
+            plans.sort(key=lambda p: (p["status"] == "confirmed", p["side"] == direction, p["t_entry"] or 0))
+            setup = plans[-1]
             setup["dist_pct"] = round((price - setup["entry"]) / price * 100, 2) if price else 0
 
     rr = setup["rr"] if setup else None
     side_ok = (direction > 0 and price >= vwap) or (direction < 0 and price <= vwap)
-    good = bool(setup and setup["grade"] in ("A", "B") and setup["status"] in ("confirmed", "in zone", "waiting"))
-    if setup and setup.get("grade") == "A+" and setup["status"] == "confirmed":
-        gate = "A+ setup"                               # backtested rule stands on its own
+    if setup and setup["status"] == "confirmed":
+        gate = "A+ setup"                               # the only rule the board signals
+    elif setup:
+        gate = "A+ " + setup["status"]                  # today's A+ already finished: target hit / stopped / time exit
     elif choppy:
         gate = "choppy · no signal"
-    elif score >= SIGNAL_CUT and side_ok and good:
-        gate = "signal"
     else:
-        gate = ("above" if price >= vwap else "below") + " cut · no signal"
+        gate = "no A+ setup"
 
     return {
         "price": round(price, 2),
@@ -640,6 +680,7 @@ def score_stock(candles, prev_close, oi_change_pct=None, now_ts=None):
         "resistance": None if res is None else round(res, 2),
         "setup": setup,
         "setups": history,
+        "aplus_today": aplus_today,
         "liquidity": pools[-4:],
         "order_blocks": [
             {k: (round(v, 2) if isinstance(v, float) else v) for k, v in ob.items() if k != "index"}
@@ -929,13 +970,12 @@ DEPTH_EDGES = [1, 2, 3, 4, 5]
 
 
 def pick_side(order, stocks, label):
-    """Top-3 picks: live A+ setups first (board order), then walk the ranked side; skip event risk /
-    no setup, max 2 per sector."""
+    """Top-3 picks per side: only open (confirmed) A+ trades on that side, max 2 per sector."""
     picks, per_sector = [], {}
     d = 1 if label == "BULLISH" else -1
-    # A+ is the backtested rule: it qualifies even when the stock is outside the top 20 on its side
-    live_aplus = sorted((s for s, r in stocks.items() if r["direction"] == d and r.get("fno", True)
-                         and (r.get("setup") or {}).get("grade") == "A+" and r["setup"]["status"] == "confirmed"
+    # Only open A+ trades on this side can be picked (the one rule that held up in the backtest)
+    live_aplus = sorted((s for s, r in stocks.items() if r.get("fno", True)
+                         and (r.get("setup") or {}).get("side") == d and r["setup"]["status"] == "confirmed"
                          and not r["event_risk"]), key=lambda s: -stocks[s]["score"])
     order = live_aplus + [s for s in order if s not in live_aplus]
     for i, s in enumerate(order):
@@ -948,13 +988,13 @@ def pick_side(order, stocks, label):
             r["rule"] = "NOT PICKED · outside top 3"
             continue
         if not r["setup"]:
-            r["rule"] = "NOT PICKED · no live zone"
+            r["rule"] = "NOT PICKED · no A+ setup"
             continue
-        if r["setup"]["grade"] == "C":
-            r["rule"] = "NOT PICKED · weak zone (EMA/day against)"
+        if r["setup"]["side"] != d:
+            r["rule"] = "NOT PICKED · A+ is on the other side"
             continue
-        if r["setup"]["status"] in ("stopped", "target hit"):
-            r["rule"] = "NOT PICKED · today's zone already played out"
+        if r["setup"]["status"] != "confirmed":
+            r["rule"] = "NOT PICKED · today's A+ already played out"
             continue
         if per_sector.get(sec, 0) >= SECTOR_CAP:
             r["rule"] = "NOT PICKED · sector cap"
@@ -962,7 +1002,7 @@ def pick_side(order, stocks, label):
         picks.append(s)
         per_sector[sec] = per_sector.get(sec, 0) + 1
         r["pick"] = len(picks)
-        r["rule"] = f"PICK · {label} #{len(picks)}" + (" · A+" if r["setup"].get("grade") == "A+" else "")
+        r["rule"] = f"PICK · {label} #{len(picks)} · A+"
     return picks
 
 
@@ -1258,12 +1298,44 @@ class FirebasePush:
         slim.pop("_hist", None)
         # candles, liquidity and (except for board stocks) order blocks are fetched only when someone opens that stock
         slim["stocks"] = {k: {kk: vv for kk, vv in v.items()
-                              if kk not in ("candles", "liquidity") and (kk != "order_blocks" or v.get("rank"))}
+                              if kk not in ("candles", "liquidity", "aplus_today") and (kk != "order_blocks" or v.get("rank"))}
                           for k, v in payload["stocks"].items()}
         raw = json.dumps(slim, separators=(",", ":")).encode()
         return base64.b64encode(gzip.compress(raw, 6)).decode()
 
     hist_day = None
+    _score_sent = None
+
+    @staticmethod
+    def scorecard_entries(payload):
+        """Today's A+ trades from every stock -> {key: entry} for /ob/scorecard/<day>.
+        Keys never change, so a trade that was logged once stays logged (patched, never deleted)."""
+        out = {}
+        for sym, v in payload["stocks"].items():
+            for t in v.get("aplus_today") or []:
+                side = "L" if t["side"] > 0 else "S"
+                key = f"{sym.replace('.', '_')}_{side}_{t['t_entry']}"
+                out[key] = {
+                    "sym": sym, "sector": v.get("sector"), "side": "LONG" if t["side"] > 0 else "SHORT",
+                    "day": t["day"], "t_ob": t["t"], "t_entry": t["t_entry"], "t_exit": t.get("t_exit"),
+                    "zone_lo": t["bottom"], "zone_hi": t["top"], "entry": t["entry"], "stop": t["stop"],
+                    "target": t["target"], "exit": t.get("exit"), "last": t.get("last"), "status": t["status"],
+                    "vol_x": t.get("vol_x"), "r": t.get("r"), "r_net": t.get("r_net"), "pct_net": t.get("pct_net"),
+                }
+        return out
+
+    def push_scorecard(self, payload):
+        entries = self.scorecard_entries(payload)
+        if not entries or entries == self._score_sent:
+            return
+        by_day = {}
+        for k, e in entries.items():
+            by_day.setdefault(e["day"], {})[k] = e
+        for day, body in by_day.items():
+            r = self.r.patch(f"{self.db}/ob/scorecard/{day}.json", params={"auth": self._auth()},
+                             data=json.dumps(body, separators=(",", ":")), timeout=20)
+            r.raise_for_status()
+        self._score_sent = entries
 
     def push_bars(self, bars):
         """Forming candle of every stock. The page listens to one stock's child only."""
@@ -1287,6 +1359,10 @@ class FirebasePush:
         r = self.r.put(f"{self.db}/preview.json", params={"auth": tok},
                        data=json.dumps(self.pack(self.preview(payload))), timeout=30)
         r.raise_for_status()
+        try:
+            self.push_scorecard(payload)              # live A+ scorecard (never blocks the board)
+        except Exception as e:
+            print("scorecard push failed:", e, file=sys.stderr)
         if force_candles or time.time() - self.last_candles > self.CANDLE_PUSH_S:
             detail = {k.replace(".", "_"): {"c": v["candles"], "ob": v.get("order_blocks", []),
                                              "lq": v.get("liquidity", [])}

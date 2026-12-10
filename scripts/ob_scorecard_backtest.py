@@ -1,9 +1,11 @@
 """Replay the engine's own A+ rule (orderblock_engine.aplus_trades) over the last ~60 sessions of
-Yahoo 5-minute candles and write every trade to data/ob-backtest-trades.json (the scorecard page's
-BACKTEST tab).
+Yahoo 5-minute candles and upload every trade (the scorecard page's
+BACKTEST tab) to Firebase /scorecard/backtest, which only the admin can read. Nothing is written
+into the public website folder.
 
-    pip install yfinance pandas numpy
-    python3 scripts/ob_scorecard_backtest.py      # uses the /tmp/ob_5m.pkl cache made by ob_backtest.py
+Run it on the server (it has the writer login in .env.kite):
+    pip3 install --break-system-packages yfinance pandas numpy
+    python3 scripts/ob_scorecard_backtest.py
 """
 import sys, pickle, json
 from pathlib import Path
@@ -37,4 +39,12 @@ meta = dict(rule='A+ v2: 15m order block (first break of the day, >=1 ATR displa
                  'invalid level zone +/-0.5 ATR, 2R level, time exit 15:15',
             source='Yahoo Finance 5-minute candles', stocks=len(data), sessions=len(days), first_day=days[0], last_day=days[-1],
             cost_pct=E.APLUS_COST * 100, generated=E.datetime.now(E.IST).isoformat(timespec='seconds'))
-json.dump(dict(meta=meta, trades=rows), open(HERE.parent / 'data' / 'ob-backtest-trades.json', 'w'), separators=(',', ':'))
+import os, run_kite as rk
+for k, v in rk.env_values().items():
+    if v:
+        os.environ.setdefault(k, v)
+fb = E.FirebasePush.from_env()
+if not fb:
+    sys.exit("Firebase writer settings missing in .env.kite - run this on the server")
+fb.put("scorecard/backtest", dict(meta=meta, trades=rows))
+print("uploaded", len(rows), "trades to /scorecard/backtest (admin-only)")

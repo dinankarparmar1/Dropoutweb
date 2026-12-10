@@ -408,7 +408,7 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
       <a href="#flow" data-nav="flow" title="Order Block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M17 3v18"/><rect x="4" y="7" width="6" height="8" rx="1"/><rect x="14" y="10" width="6" height="6" rx="1"/></svg><span>Order Block</span><em class="slive">● LIVE</em><i class="slk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i></a>
       <div class="ssec">GROW</div>
       <a href="#journal" data-nav="journal" title="Trading Journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg><span>Trading Journal</span><i class="slk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i></a>
-      <a href="ob-scorecard.html" title="A+ Scorecard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>A+ Scorecard</span></a>
+      <a href="ob-scorecard.html" title="A+ Scorecard" id="nav-score" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>A+ Scorecard</span></a>
       <a href="courses.html" title="Learning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg><span>Learning Videos</span></a>
       <a href="calculators.html" title="Calculators"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg><span>Calculators</span></a>
       <div class="ssec">ACCOUNT</div>
@@ -1704,6 +1704,7 @@ function attachCandles(){
 
 // ---- admin: approve / revoke
 function adminPanel(){
+  if ($('nav-score')) $('nav-score').style.display = isAdmin() ? '' : 'none';   // scorecard: admin only
   if (!isAdmin()) { $('admchip').style.display = 'none'; return; }
   var chip = $('admchip'); chip.style.display = 'inline-flex';
   chip.onclick = function(){ $('adm').classList.add('on'); };
@@ -1775,7 +1776,7 @@ function fbInit(){
         FB.user = u; fbUnsubscribe(); FB.live = false; FB.allowed = false;
         if (FB.allowRef) { FB.allowRef.off(); FB.allowRef = null; }
         if (u) { fbAccess(); adminPanel(); }
-        else { setMode('preview'); famChip('MEMBER LOGIN'); $('admchip').style.display = 'none'; lockView('out'); load(); }
+        else { setMode('preview'); famChip('MEMBER LOGIN'); $('admchip').style.display = 'none'; if ($('nav-score')) $('nav-score').style.display = 'none'; lockView('out'); load(); }
       });
       document.addEventListener('visibilitychange', function(){ if (document.hidden) fbUnsubscribe(); else fbSubscribe(); });
     }).catch(function(){ lockView('wait', 'Login service load nahi hui — page refresh karo.'); });

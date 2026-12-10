@@ -93,6 +93,7 @@ not tradeable in practice. The cutoff was set for that reason (time to act), not
   The result comes from small, mostly positive afternoon moves, not big wins.
 
 **Board change:** only A+ v2 zones are drawn (both sides). No grade B/C zones, no "earlier setups" boxes.
-**Scorecard:** every A+ trade the live engine finds is written to `/ob/scorecard/<date>` and shown on
-`ob-scorecard.html` with its outcome; the BACKTEST tab shows every trade above
-(`python3 scripts/ob_scorecard_backtest.py` regenerates `data/ob-backtest-trades.json`).
+**Scorecard (admin only):** every A+ trade the live engine finds is written to Firebase `/scorecard/live/<date>`
+and shown on `ob-scorecard.html` with its outcome; the BACKTEST tab reads `/scorecard/backtest`, uploaded by
+`python3 scripts/ob_scorecard_backtest.py` on the server. Database rules let only the admin read `/scorecard`;
+the page and its sidebar link are hidden from everyone else and the page is `noindex`.

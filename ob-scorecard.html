@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050607">
 <title>A+ Scorecard — Order Block Results | Dropout Traders</title>
 <meta name="description" content="Every A+ order-block setup from the Dropout Traders terminal, with what happened next: 2R level, invalid level or 15:15 exit. Live results and the backtest, after costs.">
-<link rel="canonical" href="https://dropouttraders.in/ob-scorecard.html">
+<meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,6 +79,7 @@ td a{color:var(--w);border-bottom:1px dotted var(--md);}
     <span class="who" id="who">LOGIN</span>
   </div>
 
+  <div id="adm" style="display:none">
   <div class="rule"><b>A+ rule:</b> 15-minute order block from the day's <b>first</b> break, with the break candle closing ≥1 ATR past the zone →
     price comes back to the zone → <b>inverted hammer</b> on the right side of VWAP with volume ≥1.2×. Confirm level = that candle's close,
     invalid level = zone edge ± 0.5 ATR, <b>2R level</b> as the goal, otherwise <b>15:15 time exit</b>. No entries after 14:15.
@@ -89,6 +90,7 @@ td a{color:var(--w);border-bottom:1px dotted var(--md);}
     <label class="ctl">PERIOD <select id="period"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="0">All</option></select></label>
     <label class="ctl">SIDE <select id="side"><option value="all">Both</option><option value="LONG">Long ▲</option><option value="SHORT">Short ▼</option></select></label>
     <label class="ctl">RISK / TRADE ₹ <input id="risk" type="number" min="100" step="100" value="1000"></label>
+  </div>
   </div>
 
   <div id="body"></div>
@@ -104,7 +106,7 @@ td a{color:var(--w);border-bottom:1px dotted var(--md);}
 (function(){
 var CONFIG = window.OB_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
-var S = {mode: 'live', live: null, bt: null, user: null, allowed: false, liveErr: null};
+var S = {mode: 'live', live: null, bt: null, user: null, admin: false, liveErr: null};
 var IST = 'Asia/Kolkata';
 function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function f2(x){ return x == null ? '—' : Number(x).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
@@ -122,14 +124,18 @@ var STATUS = {
 };
 
 // ---------------------------------------------------------------- data
+// everything lives under /scorecard in Firebase, which the database rules let ONLY the admin read
 function loadBacktest(){
-  if (S.bt) return Promise.resolve(S.bt);
-  return fetch('data/ob-backtest-trades.json?v=' + Date.now()).then(function(r){ return r.json(); })
-    .then(function(j){ S.bt = j; return j; });
+  if (S.bt || !window.firebase || !S.admin) return Promise.resolve(S.bt);
+  return firebase.database().ref('scorecard/backtest').once('value').then(function(snap){
+    var v = snap.val();
+    S.bt = v ? {meta: v.meta || {}, trades: v.trades || []} : {meta: null, trades: []};
+    return S.bt;
+  }).catch(function(e){ S.liveErr = String(e && e.message || e); return null; });
 }
 function loadLive(){
-  if (!window.firebase || !S.user || !S.allowed) return Promise.resolve(null);
-  return firebase.database().ref('ob/scorecard').orderByKey().limitToLast(120).once('value').then(function(snap){
+  if (!window.firebase || !S.user || !S.admin) return Promise.resolve(null);
+  return firebase.database().ref('scorecard/live').orderByKey().limitToLast(120).once('value').then(function(snap){
     var v = snap.val() || {}, out = [];
     Object.keys(v).forEach(function(day){ Object.keys(v[day] || {}).forEach(function(k){ out.push(v[day][k]); }); });
     out.sort(function(a, b){ return (a.t_entry - b.t_entry) || (a.sym < b.sym ? -1 : 1); });
@@ -206,15 +212,17 @@ function tradeTable(rows, risk, live){
 }
 function render(){
   var live = S.mode === 'live', body = $('body'), risk = riskAmt();
-  if (live && !S.user) { body.innerHTML = lockHTML('Live scorecard members ke liye hai', 'Google se login karo. Backtest sabke liye khula hai — upar BACKTEST dabao.', true); bindLogin(); return; }
-  if (live && !S.allowed) { body.innerHTML = lockHTML('Access abhi approve nahi hua', 'Terminal par access request bhejo; approve hote hi yahan live results dikhenge. Backtest abhi dekh sakte ho.', false); return; }
+  $('adm').style.display = S.admin ? '' : 'none';
+  if (!S.user) { body.innerHTML = lockHTML('Private page', 'Ye page sirf admin ke liye hai. Admin Google account se login karo.', true); bindLogin(); return; }
+  if (!S.admin) { body.innerHTML = lockHTML('Private page', 'Ye page private hai.', false); return; }
   var all = live ? S.live : (S.bt && S.bt.trades);
-  if (!all) { body.innerHTML = '<div class="empty">' + (S.liveErr ? 'Live data load nahi hua: ' + esc(S.liveErr) : 'Loading…') + '</div>'; return; }
+  if (!all) { body.innerHTML = '<div class="empty">' + (S.liveErr ? 'Data load nahi hua: ' + esc(S.liveErr) : 'Loading…') + '</div>'; return; }
+  if (!live && !all.length) { body.innerHTML = '<div class="empty">Backtest abhi upload nahi hua.<br>Server par chalao: <code>python3 scripts/ob_scorecard_backtest.py</code></div>'; return; }
   if (live && !all.length) { body.innerHTML = '<div class="empty">Abhi tak koi live A+ trade record nahi hua.<br>Engine har A+ setup ko yahan apne aap likhega — confirm hote hi, aur phir 2R / invalid level / 15:15 exit ka result.</div>'; return; }
   var rows = filtered(all), s = stats(rows), wr = s.n ? s.wins / s.n * 100 : 0, avg = s.n ? s.sum / s.n : 0;
   var pf = s.gl ? (s.gw / -s.gl) : null, days = {};
   rows.forEach(function(t){ days[t.day] = 1; });
-  var meta = live ? 'Live engine · Kite candles' : (S.bt.meta.stocks + ' F&O stocks · ' + dfmt(S.bt.meta.first_day) + ' → ' + dfmt(S.bt.meta.last_day) + ' · ' + S.bt.meta.source);
+  var meta = live ? 'Live engine · Kite candles' : !S.bt.meta ? '' : (S.bt.meta.stocks + ' F&O stocks · ' + dfmt(S.bt.meta.first_day) + ' → ' + dfmt(S.bt.meta.last_day) + ' · ' + S.bt.meta.source);
   body.innerHTML =
     '<div class="kpis">' +
       kpi('NET P&amp;L', rs(s.sum * risk), cls(s.sum), sr(s.sum) + ' · ' + s.n + ' closed trades') +
@@ -248,10 +256,8 @@ $('risk').oninput = function(){ try { localStorage.setItem('obsc-risk', $('risk'
 $('who').onclick = function(){ if (!window.firebase) return; if (S.user) firebase.auth().signOut(); else login(); };
 
 function loadScript(src){ return new Promise(function(res, rej){ var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-function ekey(e){ return String(e || '').toLowerCase().replace(/\./g, ','); }
 
 if (location.hash === '#bt') document.querySelector('#mode button[data-m="bt"]').click(); else render();
-loadBacktest().then(function(){ if (S.mode === 'bt') render(); });
 
 if (CONFIG.firebase && CONFIG.firebase.apiKey) {
   var base = 'https://www.gstatic.com/firebasejs/10.12.2/';
@@ -260,18 +266,16 @@ if (CONFIG.firebase && CONFIG.firebase.apiKey) {
     .then(function(){
       firebase.initializeApp(CONFIG.firebase);
       firebase.auth().onAuthStateChanged(function(u){
-        S.user = u; S.allowed = false; S.live = null;
+        S.user = u; S.live = null; S.bt = null;
+        S.admin = !!(u && u.emailVerified && (CONFIG.adminEmails || []).map(function(x){ return x.toLowerCase(); }).indexOf((u.email || '').toLowerCase()) > -1);
         $('who').textContent = u ? (u.displayName || u.email).split(' ')[0].toUpperCase() + ' · LOGOUT' : 'LOGIN';
-        if (!u) { render(); return; }
-        firebase.database().ref('allowed/' + ekey(u.email)).once('value').then(function(s){
-          S.allowed = s.val() === true; render();
-          if (S.allowed) loadLive().then(render);
-        }).catch(function(){ render(); });
+        render();
+        if (S.admin) { loadLive().then(render); loadBacktest().then(render); }
       });
     }).catch(function(){ render(); });
 }
 // live trades update during market hours
-setInterval(function(){ if (S.mode === 'live' && S.allowed && !document.hidden) loadLive().then(render); }, 60000);
+setInterval(function(){ if (S.mode === 'live' && S.admin && !document.hidden) loadLive().then(render); }, 60000);
 })();
 </script>
 </body>

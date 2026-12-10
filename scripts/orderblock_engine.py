@@ -1308,7 +1308,7 @@ class FirebasePush:
 
     @staticmethod
     def scorecard_entries(payload):
-        """Today's A+ trades from every stock -> {key: entry} for /ob/scorecard/<day>.
+        """Today's A+ trades from every stock -> {key: entry} for /scorecard/live/<day> (admin-only path).
         Keys never change, so a trade that was logged once stays logged (patched, never deleted)."""
         out = {}
         for sym, v in payload["stocks"].items():
@@ -1332,7 +1332,7 @@ class FirebasePush:
         for k, e in entries.items():
             by_day.setdefault(e["day"], {})[k] = e
         for day, body in by_day.items():
-            r = self.r.patch(f"{self.db}/ob/scorecard/{day}.json", params={"auth": self._auth()},
+            r = self.r.patch(f"{self.db}/scorecard/live/{day}.json", params={"auth": self._auth()},
                              data=json.dumps(body, separators=(",", ":")), timeout=20)
             r.raise_for_status()
         self._score_sent = entries

@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-11T03:22:28.527197Z",
+  "updated": "2026-12-11T06:34:53.202497Z",
   "sources": {
     "NSE": {
       "ok": true,
-      "ipos": 9
+      "ipos": 10
     },
     "BSE": {
       "ok": true,
@@ -11,7 +11,7 @@
     },
     "SEBI": {
       "ok": true,
-      "ipos": 5
+      "ipos": 6
     }
   },
   "holidays": [
@@ -88,11 +88,11 @@
       ],
       "subscriptionOfferedMissing": true,
       "subscription": {
-        "asOf": "2026-12-10T17:00:00+05:30",
+        "asOf": "2026-12-11T12:00:00+05:30",
         "total": {
           "times": null,
           "offered": null,
-          "bid": 2194800
+          "bid": 2281200
         },
         "categories": [
           {
@@ -107,21 +107,21 @@
             "label": "NII",
             "times": null,
             "offered": null,
-            "bid": 1394400
+            "bid": 1480800
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
             "times": null,
             "offered": null,
-            "bid": 1244400
+            "bid": 1311600
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
             "times": null,
             "offered": null,
-            "bid": 150000
+            "bid": 169200
           }
         ],
         "offeredMissing": true,
@@ -155,6 +155,21 @@
               "snii": 150000,
               "total": 2194800
             }
+          },
+          {
+            "date": "2026-12-11",
+            "total": null,
+            "qib": null,
+            "nii": null,
+            "bnii": null,
+            "snii": null,
+            "bids": {
+              "qib": 800400,
+              "nii": 1480800,
+              "bnii": 1311600,
+              "snii": 169200,
+              "total": 2281200
+            }
           }
         ]
       },
@@ -175,7 +190,7 @@
       "open": "2026-12-09",
       "close": "2026-12-11",
       "listing": "2026-12-16",
-      "subscriptionTimes": 0.69,
+      "subscriptionTimes": 1.05,
       "exchanges": [
         "NSE",
         "BSE"
@@ -185,54 +200,54 @@
         "BSE"
       ],
       "subscription": {
-        "asOf": "2026-12-10T17:00:00+05:30",
+        "asOf": "2026-12-11T12:00:00+05:30",
         "total": {
-          "times": 0.69,
+          "times": 1.05,
           "offered": 82101740,
-          "bid": 56931670
+          "bid": 86411690
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 2.19,
+            "times": 3.23,
             "offered": 22502257,
-            "bid": 49308435
+            "bid": 72756820
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 0.14,
+            "times": 0.28,
             "offered": 17609575,
-            "bid": 2491705
+            "bid": 4997555
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 0.14,
+            "times": 0.3,
             "offered": 11739717,
-            "bid": 1656575
+            "bid": 3486915
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 0.14,
+            "times": 0.26,
             "offered": 5869858,
-            "bid": 835130
+            "bid": 1510640
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 0.12,
+            "times": 0.2,
             "offered": 41089008,
-            "bid": 4877725
+            "bid": 8228825
           },
           {
             "key": "employee",
             "label": "Employee",
-            "times": 0.28,
+            "times": 0.48,
             "offered": 900900,
-            "bid": 253805
+            "bid": 428490
           }
         ],
         "history": [
@@ -255,6 +270,16 @@
             "snii": 0.14,
             "retail": 0.12,
             "employee": 0.28
+          },
+          {
+            "date": "2026-12-11",
+            "total": 1.05,
+            "qib": 3.23,
+            "nii": 0.28,
+            "bnii": 0.3,
+            "snii": 0.26,
+            "retail": 0.2,
+            "employee": 0.48
           }
         ]
       },
@@ -275,7 +300,7 @@
       "open": "2026-12-09",
       "close": "2026-12-11",
       "listing": "2026-12-16",
-      "subscriptionTimes": 0.31,
+      "subscriptionTimes": 0.47,
       "exchanges": [
         "NSE",
         "BSE"
@@ -284,48 +309,50 @@
         "NSE",
         "BSE"
       ],
+      "rhpDate": "2026-12-11",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/veritas-finance-limited-rhp_106210.html",
       "subscription": {
-        "asOf": "2026-12-10T17:00:00+05:30",
+        "asOf": "2026-12-11T12:00:00+05:30",
         "total": {
-          "times": 0.31,
+          "times": 0.47,
           "offered": 24443185,
-          "bid": 7607334
+          "bid": 11388090
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 0.98,
+            "times": 1.45,
             "offered": 6890188,
-            "bid": 6728568
+            "bid": 10004904
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 0.04,
+            "times": 0.06,
             "offered": 5265899,
-            "bid": 216132
+            "bid": 334950
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 0.04,
+            "times": 0.06,
             "offered": 3510600,
-            "bid": 143388
+            "bid": 204540
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 0.04,
+            "times": 0.07,
             "offered": 1755299,
-            "bid": 72744
+            "bid": 130410
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 0.05,
+            "times": 0.09,
             "offered": 12287098,
-            "bid": 662634
+            "bid": 1048236
           }
         ],
         "history": [
@@ -346,6 +373,15 @@
             "bnii": 0.04,
             "snii": 0.04,
             "retail": 0.05
+          },
+          {
+            "date": "2026-12-11",
+            "total": 0.47,
+            "qib": 1.45,
+            "nii": 0.06,
+            "bnii": 0.06,
+            "snii": 0.07,
+            "retail": 0.09
           }
         ]
       },
@@ -366,7 +402,7 @@
       "open": "2026-12-10",
       "close": "2026-12-14",
       "listing": "2026-12-17",
-      "subscriptionTimes": 0.39,
+      "subscriptionTimes": 0.74,
       "exchanges": [
         "NSE",
         "BSE"
@@ -376,47 +412,47 @@
         "BSE"
       ],
       "subscription": {
-        "asOf": "2026-12-10T17:00:00+05:30",
+        "asOf": "2026-12-11T12:00:00+05:30",
         "total": {
-          "times": 0.39,
+          "times": 0.74,
           "offered": 16922502,
-          "bid": 6609365
+          "bid": 12542320
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 0.06,
+            "times": 0.07,
             "offered": 4835002,
-            "bid": 312340
+            "bid": 318955
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 0.61,
+            "times": 1.11,
             "offered": 3626250,
-            "bid": 2219105
+            "bid": 4021500
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 0.51,
+            "times": 0.89,
             "offered": 2417500,
-            "bid": 1233785
+            "bid": 2161495
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 0.82,
+            "times": 1.54,
             "offered": 1208750,
-            "bid": 985320
+            "bid": 1860005
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 0.48,
+            "times": 0.97,
             "offered": 8461250,
-            "bid": 4077920
+            "bid": 8201865
           }
         ],
         "history": [
@@ -428,6 +464,15 @@
             "bnii": 0.51,
             "snii": 0.82,
             "retail": 0.48
+          },
+          {
+            "date": "2026-12-11",
+            "total": 0.74,
+            "qib": 0.07,
+            "nii": 1.11,
+            "bnii": 0.89,
+            "snii": 1.54,
+            "retail": 0.97
           }
         ]
       },
@@ -448,7 +493,7 @@
       "open": "2026-12-10",
       "close": "2026-12-14",
       "listing": "2026-12-17",
-      "subscriptionTimes": 0.31,
+      "subscriptionTimes": 0.33,
       "exchanges": [
         "NSE",
         "BSE"
@@ -460,11 +505,11 @@
       "rhpDate": "2026-12-08",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/social-worth-technologies-limited-rhp_106126.html",
       "subscription": {
-        "asOf": "2026-12-10T17:00:00+05:30",
+        "asOf": "2026-12-11T12:00:00+05:30",
         "total": {
-          "times": 0.31,
+          "times": 0.33,
           "offered": 56524311,
-          "bid": 17782833
+          "bid": 18603537
         },
         "categories": [
           {
@@ -477,37 +522,37 @@
           {
             "key": "nii",
             "label": "NII",
-            "times": 0.01,
+            "times": 0.04,
             "offered": 12183413,
-            "bid": 159775
+            "bid": 474926
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 0.01,
+            "times": 0.04,
             "offered": 8122276,
-            "bid": 61918
+            "bid": 311416
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 0.02,
+            "times": 0.04,
             "offered": 4061137,
-            "bid": 97857
+            "bid": 163510
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 0.03,
+            "times": 0.05,
             "offered": 28427964,
-            "bid": 935327
+            "bid": 1391246
           },
           {
             "key": "employee",
             "label": "Employee",
-            "times": 0.79,
+            "times": 0.98,
             "offered": 261437,
-            "bid": 206753
+            "bid": 256387
           }
         ],
         "history": [
@@ -520,6 +565,16 @@
             "snii": 0.02,
             "retail": 0.03,
             "employee": 0.79
+          },
+          {
+            "date": "2026-12-11",
+            "total": 0.33,
+            "qib": 1.05,
+            "nii": 0.04,
+            "bnii": 0.04,
+            "snii": 0.04,
+            "retail": 0.05,
+            "employee": 0.98
           }
         ]
       },
@@ -540,7 +595,7 @@
       "open": "2026-12-11",
       "close": "2026-12-15",
       "listing": "2026-12-18",
-      "subscriptionTimes": 0.0,
+      "subscriptionTimes": 0.54,
       "exchanges": [
         "NSE",
         "BSE"
@@ -552,17 +607,66 @@
       "rhpDate": "2026-12-07",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/atomberg-technologies-limited-rhp_91873.html",
       "subscription": {
-        "asOf": null,
+        "asOf": "2026-12-11T12:00:00+05:30",
         "total": {
-          "times": 0.0,
-          "offered": null,
-          "bid": 0
+          "times": 0.54,
+          "offered": 57736392,
+          "bid": 30916000
         },
-        "categories": [],
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 0.0,
+            "offered": 31307679,
+            "bid": 8260
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 0.68,
+            "offered": 15653838,
+            "bid": 10607138
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 0.43,
+            "offered": 10435892,
+            "bid": 4528840
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 1.16,
+            "offered": 5217946,
+            "bid": 6078298
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 1.93,
+            "offered": 10435892,
+            "bid": 20146848
+          },
+          {
+            "key": "employee",
+            "label": "Employee",
+            "times": 0.45,
+            "offered": 338983,
+            "bid": 153754
+          }
+        ],
         "history": [
           {
             "date": "2026-12-11",
-            "total": 0.0
+            "total": 0.54,
+            "qib": 0.0,
+            "nii": 0.68,
+            "bnii": 0.43,
+            "snii": 1.16,
+            "retail": 1.93,
+            "employee": 0.45
           }
         ]
       },
@@ -607,7 +711,7 @@
       "open": "2026-12-11",
       "close": "2026-12-15",
       "listing": "2026-12-18",
-      "subscriptionTimes": 0.0,
+      "subscriptionTimes": 0.15,
       "exchanges": [
         "NSE",
         "BSE"
@@ -619,22 +723,95 @@
       "rhpDate": "2026-12-06",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oravel-stays-limited-rhp_106105.html",
       "subscription": {
-        "asOf": null,
+        "asOf": "2026-12-11T12:00:00+05:30",
         "total": {
-          "times": 0.0,
-          "offered": null,
-          "bid": 0
+          "times": 0.15,
+          "offered": 1535867422,
+          "bid": 233506713
         },
-        "categories": [],
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 0.18,
+            "offered": 837250000,
+            "bid": 149926896
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 0.02,
+            "offered": 418624999,
+            "bid": 9131760
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 0.01,
+            "offered": 279083333,
+            "bid": 1932428
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 0.05,
+            "offered": 139541666,
+            "bid": 7199332
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 0.26,
+            "offered": 279083333,
+            "bid": 72837316
+          },
+          {
+            "key": "employee",
+            "label": "Employee",
+            "times": 1.77,
+            "offered": 909090,
+            "bid": 1610741
+          }
+        ],
         "history": [
           {
             "date": "2026-12-11",
-            "total": 0.0
+            "total": 0.15,
+            "qib": 0.18,
+            "nii": 0.02,
+            "bnii": 0.01,
+            "snii": 0.05,
+            "retail": 0.26,
+            "employee": 1.77
           }
         ]
       },
       "listingEstimated": true,
       "status": "Open"
+    },
+    {
+      "key": "ADD",
+      "symbol": "ADD",
+      "bseCode": null,
+      "name": "Alps Digital Devices Limited",
+      "type": "SME",
+      "series": "SME",
+      "priceLow": 112,
+      "priceHigh": 118,
+      "lotSize": 1200,
+      "issueSizeCr": null,
+      "open": "2026-12-15",
+      "close": "2026-12-17",
+      "listing": "2026-12-22",
+      "subscriptionTimes": null,
+      "exchanges": [
+        "NSE"
+      ],
+      "sources": [
+        "NSE"
+      ],
+      "listingEstimated": true,
+      "status": "Upcoming"
     },
     {
       "key": "DASRA",

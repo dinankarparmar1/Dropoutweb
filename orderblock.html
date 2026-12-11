@@ -408,6 +408,7 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
       <a href="#flow" data-nav="flow" title="Order Block"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M17 3v18"/><rect x="4" y="7" width="6" height="8" rx="1"/><rect x="14" y="10" width="6" height="6" rx="1"/></svg><span>Order Block</span><em class="slive">● LIVE</em><i class="slk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i></a>
       <div class="ssec">GROW</div>
       <a href="#journal" data-nav="journal" title="Trading Journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg><span>Trading Journal</span><i class="slk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i></a>
+      <a href="ob-scorecard.html" title="A+ Scorecard" id="nav-score" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>A+ Scorecard</span></a>
       <a href="courses.html" title="Learning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg><span>Learning Videos</span></a>
       <a href="calculators.html" title="Calculators"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg><span>Calculators</span></a>
       <div class="ssec">ACCOUNT</div>
@@ -502,7 +503,7 @@ body.v-home #home{display:block;} body.v-home .stage{display:none;}
     <div id="m-risk"></div>
     <div class="mtop"><div class="mtag" id="m-tag">—</div><div class="mrows" id="m-rows"></div></div>
     <div class="ctool" id="ctool"></div><div class="cwrap"><div id="obc"></div><div class="clegend" id="cleg"></div></div>
-    <div class="legend"><span class="lg1" id="lg-ob">Order block</span><span class="lg3">Confirm level</span><span class="lg2" id="lg-stop">Invalid level</span><span class="lg4" style="--c:#39ff7a">2R / 3R level</span><span class="lgE9">EMA 9</span><span class="lgE15">EMA 15</span><span class="lgVW">VWAP</span><span class="lg6">Earlier setups</span><span style="margin-left:auto">Chart: TradingView Lightweight Charts™</span></div>
+    <div class="legend"><span class="lg1" id="lg-ob">Order block</span><span class="lg3">Confirm level</span><span class="lg2" id="lg-stop">Invalid level</span><span class="lg4" style="--c:#39ff7a">2R / 3R level</span><span class="lgE9">EMA 9</span><span class="lgE15">EMA 15</span><span class="lgVW">VWAP</span><span style="margin-left:auto">Chart: TradingView Lightweight Charts™</span></div>
     <div class="mgrid" id="m-grid"></div>
     <div class="check" id="m-check"></div>
     <div class="mlist" id="m-list"></div>
@@ -582,7 +583,7 @@ function strength(sc){ var n = Math.max(1, Math.min(5, Math.round(sc / 20))); re
 function LB(s){ return {stop: 'INVALID', t1: '2R LVL', t2: '3R LVL', ex: []}; }
 function gradeText(z){ return z && z.grade ? z.grade + (z.grade === 'A+' ? ' ★★' : z.grade === 'A' ? ' ★' : '') : '—'; }
 function gradeCls(z){ return !z ? '' : z.grade === 'A+' || z.grade === 'A' ? 'g' : z.grade === 'B' ? 'a' : 'r'; }
-var STATUS_TXT = {'waiting': 'retest ka wait', 'in zone': 'zone mein · confirm ka wait', 'confirmed': 'zone confirmed', 'target hit': '2R level choo liya', 'stopped': 'invalid level toota', 'invalid': 'zone toot gaya'};
+var STATUS_TXT = {'waiting': 'retest ka wait', 'in zone': 'zone mein · confirm ka wait', 'confirmed': 'zone confirmed', 'target hit': '2R level choo liya', 'stopped': 'invalid level toota', 'time exit': '15:15 time exit', 'invalid': 'zone toot gaya'};
 function zone(s){ var z = s.setup; return z ? f0(z.zone_lo) + '–' + f0(z.zone_hi) : '—'; }
 function rrText(z){ return z && z.rr != null ? '1:' + z.rr.toFixed(1) : '—'; }
 function delta(s){ var d = s.rank_delta; if (!d) return ''; return '<span class="dl ' + (d > 0 ? 'u' : 'd') + '">' + (d > 0 ? '▲' : '▼') + Math.abs(d) + '</span>'; }
@@ -1158,7 +1159,7 @@ window.addEventListener('hashchange', function(){ var h = decodeURIComponent(loc
 $('m-x').onclick = closeDetail;
 $('modal').addEventListener('click', function(e){ if (e.target === this) closeDetail(); });
 function drawDetail(){
-  var s = D.stocks[CUR], cs = s.candles, z = s.setup, lb = LB(s), bull = s.direction > 0;
+  var s = D.stocks[CUR], cs = s.candles, z = s.setup, lb = LB(s), bull = z && z.side ? z.side > 0 : s.direction > 0;
   var sideTxt = s.event_risk ? 'EVENT RISK' : s.direction > 0 ? 'BULLISH' : s.direction < 0 ? 'BEARISH' : 'FLAT';
   $('m-sym').innerHTML = logoHTML(CUR, 'big') + esc(CUR);
   $('m-sub').innerHTML = esc(s.sector) + ' · ₹' + f2(s.price) + ' <span class="' + (s.pChange >= 0 ? 'up' : 'dn') + '">' + pc(s.pChange) + '</span> · ' + esc(sectorAvgText(s.sector)) + ' · ' + INT_MIN + 'm';
@@ -1169,7 +1170,7 @@ function drawDetail(){
   $('m-rows').innerHTML =
     '<div><span>RANK</span><b>' + rank + delta(s) + '</b></div>' +
     '<div><span>RULE</span><b style="color:' + (/^PICK/.test(rule) ? (bull ? G : R) : '#8a948f') + '">' + esc(rule) + '</b></div>' +
-    '<div><span>OB · ORDER BLOCK</span><b>' + (z ? f2(z.zone_lo) + ' – ' + f2(z.zone_hi) : 'no live zone') + '</b></div>';
+    '<div><span>OB · ORDER BLOCK</span><b>' + (z ? (z.side > 0 ? '▲ ' : '▼ ') + f2(z.zone_lo) + ' – ' + f2(z.zone_hi) : 'aaj A+ zone nahi') + '</b></div>';
   var g6 = [
     ['CONFIRM LEVEL' + (z && z.status === 'confirmed' ? ' ✓' : ''), z ? f2(z.entry) : '—', ''],
     ['INVALID LEVEL', z ? f2(z.stop) : '—', 'r'],
@@ -1189,10 +1190,10 @@ function drawDetail(){
     ['RANK & RULE', !!s.rank && /^PICK/.test(rule), s.rank ? 'board #' + s.rank + (s.pick ? ' · pick' : ' · not a pick') : 'not in top 20'],
     ['ZONE CONFIRMED', !!(z && z.status === 'confirmed'), z ? (STATUS_TXT[z.status] || z.status) : 'no zone'],
     ['ZONE RANGE', !!z, z ? 'confirm → invalid level = ₹' + f2(z.risk) + ' (' + (z.risk / s.price * 100).toFixed(2) + '%)' : '—'],
-    ['EMA 9 / 15', !!(z && z.ema_ok), (s.ema_trend || 0) > 0 ? 'EMA 9 upar (bullish)' : 'EMA 9 neeche (bearish)'],
-    ['A+ PATTERN', !!(z && z.grade === 'A+'), z && z.grade === 'A+' ? 'Inverted Hammer · 15m · VWAP ✓ · vol ' + (z.vol_x || '—') + 'x' : '15m zone par Inverted Hammer + VWAP + vol ≥1.2x nahi'],
-    ['LIQUIDITY SWEEP', !!(z && z.sweep), z && z.sweep ? 'OB candle ne liquidity li' : 'sweep nahi'],
-    ['VWAP SIDE', (dir > 0 && s.vs_vwap_pct >= 0) || (dir < 0 && s.vs_vwap_pct <= 0), (s.vs_vwap_pct >= 0 ? 'above' : 'below') + ' VWAP']
+    ['FIRST BREAK + DISPLACEMENT', !!z, z ? 'din ka pehla 15m break · ≥1 ATR move' : 'aaj ka pehla break kamzor tha ya hua nahi'],
+    ['A+ PATTERN', !!z, z ? 'Inverted Hammer · 15m · VWAP ✓ · vol ' + (z.vol_x || '—') + 'x' : '15m zone par Inverted Hammer + VWAP + vol ≥1.2x nahi'],
+    ['EMA 9 / 15', (s.ema_trend || 0) * (z ? z.side : dir) > 0, (s.ema_trend || 0) > 0 ? 'EMA 9 upar (bullish)' : 'EMA 9 neeche (bearish)'],
+    ['VWAP SIDE', ((z ? z.side : dir) > 0 && s.vs_vwap_pct >= 0) || ((z ? z.side : dir) < 0 && s.vs_vwap_pct <= 0), (s.vs_vwap_pct >= 0 ? 'above' : 'below') + ' VWAP']
   ];
   var al = [
     ['STOCK', !!s.rank, s.rank ? 'top 20 on its side' : 'outside top 20'],
@@ -1703,6 +1704,7 @@ function attachCandles(){
 
 // ---- admin: approve / revoke
 function adminPanel(){
+  if ($('nav-score')) $('nav-score').style.display = isAdmin() ? '' : 'none';   // scorecard: admin only
   if (!isAdmin()) { $('admchip').style.display = 'none'; return; }
   var chip = $('admchip'); chip.style.display = 'inline-flex';
   chip.onclick = function(){ $('adm').classList.add('on'); };
@@ -1774,7 +1776,7 @@ function fbInit(){
         FB.user = u; fbUnsubscribe(); FB.live = false; FB.allowed = false;
         if (FB.allowRef) { FB.allowRef.off(); FB.allowRef = null; }
         if (u) { fbAccess(); adminPanel(); }
-        else { setMode('preview'); famChip('MEMBER LOGIN'); $('admchip').style.display = 'none'; lockView('out'); load(); }
+        else { setMode('preview'); famChip('MEMBER LOGIN'); $('admchip').style.display = 'none'; if ($('nav-score')) $('nav-score').style.display = 'none'; lockView('out'); load(); }
       });
       document.addEventListener('visibilitychange', function(){ if (document.hidden) fbUnsubscribe(); else fbSubscribe(); });
     }).catch(function(){ lockView('wait', 'Login service load nahi hui — page refresh karo.'); });

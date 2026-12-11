@@ -27,7 +27,7 @@ def download():
     if CACHE.exists():
         return pickle.load(open(CACHE, 'rb'))
     import yfinance as yf
-    syms = sorted(E.SECTOR_OF)
+    syms = E.FNO_SAMPLE
     out = {}
     for i in range(0, len(syms), 40):
         chunk = syms[i:i + 40]

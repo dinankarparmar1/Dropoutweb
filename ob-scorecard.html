@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050607">
+<title>A+ Scorecard — Order Block Results | Dropout Traders</title>
+<meta name="description" content="Every A+ order-block setup from the Dropout Traders terminal, with what happened next: 2R level, invalid level or 15:15 exit. Live results and the backtest, after costs.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050607; --bg2:#0a0c0d; --card:#0b0e0f; --line:rgba(255,255,255,.07);
+  --g:#39ff7a; --gd:rgba(57,255,122,.10); --r:#ff3b5c; --rd:rgba(255,59,92,.10);
+  --w:#eef2f0; --m:#8a948f; --md:#4d5551; --gold:#d4af37;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;background:var(--bg);color:var(--w);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+a{color:inherit;text-decoration:none;}
+button,input,select{font-family:inherit;}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 18px 60px;}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+.top .back{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--m);border:1px solid var(--line);border-radius:100px;padding:6px 12px;}
+.top .back:hover{color:var(--w);}
+.top h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em;}
+.top h1 b{color:var(--gold);}
+.top .who{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--m);letter-spacing:.06em;cursor:pointer;border:1px solid var(--line);border-radius:100px;padding:6px 12px;}
+.rule{font-size:12.5px;color:var(--m);line-height:1.6;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg2);margin-bottom:16px;}
+.rule b{color:var(--w);font-weight:600;}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+.seg button{background:transparent;border:0;color:var(--m);font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:8px 14px;cursor:pointer;}
+.seg button.on{background:var(--gd);color:var(--g);}
+.ctl{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;color:var(--m);letter-spacing:.06em;}
+.ctl select,.ctl input{background:#0d1011;border:1px solid var(--line);color:var(--w);border-radius:8px;padding:7px 9px;font-size:12px;font-family:var(--mono);}
+.ctl input{width:90px;}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px;}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;}
+.kpi span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--m);margin-bottom:6px;}
+.kpi b{font-family:var(--mono);font-size:20px;font-weight:700;}
+.kpi small{display:block;font-family:var(--mono);font-size:10px;color:var(--md);margin-top:4px;}
+.g{color:var(--g);} .r{color:var(--r);} .m{color:var(--m);} .gold{color:var(--gold);}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;}
+.panel h3{margin:0 0 10px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--m);font-weight:600;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+#eq{width:100%;height:220px;display:block;}
+.two{display:grid;grid-template-columns:1fr;gap:0;}
+.two>.panel{min-width:0;}
+.tw{overflow:auto;max-height:520px;}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;}
+th{position:sticky;top:0;background:var(--card);text-align:right;color:var(--m);font-weight:600;font-size:9.5px;letter-spacing:.1em;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;}
+td{text-align:right;padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.035);white-space:nowrap;}
+th:first-child,td:first-child,th.l,td.l{text-align:left;}
+tr.open td{background:rgba(212,175,55,.05);}
+td a{color:var(--w);border-bottom:1px dotted var(--md);}
+.pill{display:inline-block;font-size:9.5px;letter-spacing:.08em;padding:2px 7px;border-radius:100px;border:1px solid var(--line);}
+.pill.tg{color:var(--g);border-color:rgba(57,255,122,.35);}
+.pill.sl{color:var(--r);border-color:rgba(255,59,92,.35);}
+.pill.tx{color:var(--m);}
+.pill.op{color:var(--gold);border-color:rgba(212,175,55,.4);}
+.empty{color:var(--m);font-size:13px;padding:26px 10px;text-align:center;line-height:1.7;}
+.lock{max-width:460px;margin:60px auto;text-align:center;border:1px solid var(--line);border-radius:14px;padding:28px;background:var(--bg2);}
+.lock h2{margin:0 0 8px;font-size:18px;}
+.lock p{color:var(--m);font-size:13px;line-height:1.6;}
+.btn{display:inline-block;background:var(--g);color:#04140a;border:0;border-radius:10px;padding:10px 18px;font-weight:700;font-size:13px;cursor:pointer;margin-top:6px;}
+.foot{color:var(--md);font-size:11px;line-height:1.6;margin-top:22px;}
+@media (max-width:900px){ .kpis{grid-template-columns:repeat(3,1fr);} }
+@media (max-width:520px){ .kpis{grid-template-columns:repeat(2,1fr);} .kpi b{font-size:17px;} .wrap{padding:14px 12px 50px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="orderblock.html#flow">← TERMINAL</a>
+    <h1><b>A+</b> Scorecard</h1>
+    <span class="who" id="who">LOGIN</span>
+  </div>
+
+  <div id="adm" style="display:none">
+  <div class="rule"><b>A+ rule:</b> 15-minute order block from the day's <b>first</b> break, with the break candle closing ≥1 ATR past the zone →
+    price comes back to the zone → <b>inverted hammer</b> on the right side of VWAP with volume ≥1.2×. Confirm level = that candle's close,
+    invalid level = zone edge ± 0.5 ATR, <b>2R level</b> as the goal, otherwise <b>15:15 time exit</b>. No entries after 14:15.
+    Every result below is <b>after 0.05% costs</b> (brokerage + STT + slippage). ₹ figures assume the same fixed risk on every trade.</div>
+
+  <div class="bar">
+    <div class="seg" id="mode"><button data-m="live" class="on">LIVE</button><button data-m="bt">BACKTEST</button></div>
+    <label class="ctl">PERIOD <select id="period"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="0">All</option></select></label>
+    <label class="ctl">SIDE <select id="side"><option value="all">Both</option><option value="LONG">Long ▲</option><option value="SHORT">Short ▼</option></select></label>
+    <label class="ctl">RISK / TRADE ₹ <input id="risk" type="number" min="100" step="100" value="1000"></label>
+  </div>
+  </div>
+
+  <div id="body"></div>
+
+  <div class="foot"><b>Analytics, not advice.</b> This page records what a mechanical rule did — it is not a recommendation to buy or sell.
+    Past and backtested results don't promise future results. Backtest uses Yahoo Finance 5-minute candles; live uses Kite candles,
+    so small differences are normal. Dropout Traders is not a SEBI-registered Investment Adviser or Research Analyst.
+    F&amp;O trading carries a high risk of loss — SEBI's 2023 study found ~9 in 10 individual F&amp;O traders lost money.</div>
+</div>
+
+<script src="assets/js/ob-config.js"></script>
+<script>
+(function(){
+var CONFIG = window.OB_CONFIG || {};
+var $ = function(id){ return document.getElementById(id); };
+var S = {mode: 'live', live: null, bt: null, user: null, admin: false, liveErr: null};
+var IST = 'Asia/Kolkata';
+function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function f2(x){ return x == null ? '—' : Number(x).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function rs(x){ var v = Math.round(x); return (v < 0 ? '−₹' : '₹') + Math.abs(v).toLocaleString('en-IN'); }
+function sr(x){ return (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(2) + 'R'; }
+function cls(x){ return x > 0 ? 'g' : x < 0 ? 'r' : 'm'; }
+function tm(t){ return t ? new Date(t * 1000).toLocaleTimeString('en-IN', {timeZone: IST, hour: '2-digit', minute: '2-digit', hour12: false}) : '—'; }
+function dfmt(d){ var p = d.split('-'); return p[2] + '/' + p[1] + '/' + p[0].slice(2); }
+function riskAmt(){ var v = +$('risk').value; return v > 0 ? v : 1000; }
+try { var saved = localStorage.getItem('obsc-risk'); if (saved) $('risk').value = saved; } catch(e) {}
+
+var STATUS = {
+  'target hit': ['2R LEVEL', 'tg'], 'stopped': ['INVALID LVL', 'sl'],
+  'time exit': ['15:15 EXIT', 'tx'], 'confirmed': ['OPEN', 'op']
+};
+
+// ---------------------------------------------------------------- data
+// everything lives under /scorecard in Firebase, which the database rules let ONLY the admin read
+function loadBacktest(){
+  if (S.bt || !window.firebase || !S.admin) return Promise.resolve(S.bt);
+  return firebase.database().ref('scorecard/backtest').once('value').then(function(snap){
+    var v = snap.val();
+    S.bt = v ? {meta: v.meta || {}, trades: v.trades || []} : {meta: null, trades: []};
+    return S.bt;
+  }).catch(function(e){ S.liveErr = String(e && e.message || e); return null; });
+}
+function loadLive(){
+  if (!window.firebase || !S.user || !S.admin) return Promise.resolve(null);
+  return firebase.database().ref('scorecard/live').orderByKey().limitToLast(120).once('value').then(function(snap){
+    var v = snap.val() || {}, out = [];
+    Object.keys(v).forEach(function(day){ Object.keys(v[day] || {}).forEach(function(k){ out.push(v[day][k]); }); });
+    out.sort(function(a, b){ return (a.t_entry - b.t_entry) || (a.sym < b.sym ? -1 : 1); });
+    S.live = out; S.liveErr = null; return out;
+  }).catch(function(e){ S.liveErr = String(e && e.message || e); return null; });
+}
+
+// ---------------------------------------------------------------- stats
+function rOf(t){
+  // open trades are marked to the last price, costs included, and counted separately
+  if (t.r_net != null) return t.r_net;
+  return 0;
+}
+function filtered(rows){
+  var p = +$('period').value, side = $('side').value, days = {};
+  rows.forEach(function(t){ days[t.day] = 1; });
+  var dl = Object.keys(days).sort(), keep = p ? dl.slice(-p) : dl, ks = {};
+  keep.forEach(function(d){ ks[d] = 1; });
+  return rows.filter(function(t){ return ks[t.day] && (side === 'all' || t.side === side); });
+}
+function stats(rows){
+  var closed = rows.filter(function(t){ return t.status !== 'confirmed'; });
+  var open = rows.filter(function(t){ return t.status === 'confirmed'; });
+  var wins = closed.filter(function(t){ return rOf(t) > 0; }).length;
+  var sum = 0, peak = 0, dd = 0, curve = [];
+  closed.forEach(function(t){ sum += rOf(t); peak = Math.max(peak, sum); dd = Math.min(dd, sum - peak); curve.push([t.t_exit || t.t_entry, sum]); });
+  var gw = closed.filter(function(t){ return rOf(t) > 0; }).reduce(function(a, t){ return a + rOf(t); }, 0);
+  var gl = closed.filter(function(t){ return rOf(t) < 0; }).reduce(function(a, t){ return a + rOf(t); }, 0);
+  var by = {};
+  closed.forEach(function(t){ by[t.status] = (by[t.status] || 0) + 1; });
+  return {n: closed.length, open: open, wins: wins, sum: sum, dd: dd, curve: curve, gw: gw, gl: gl, by: by,
+          openR: open.reduce(function(a, t){ return a + rOf(t); }, 0)};
+}
+
+// ---------------------------------------------------------------- render
+function kpi(label, val, c, sub){ return '<div class="kpi"><span>' + label + '</span><b class="' + (c || '') + '">' + val + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
+function curveSVG(curve, risk){
+  if (curve.length < 2) return '<div class="empty">Equity curve ke liye kam se kam 2 closed trades chahiye.</div>';
+  var W = 1000, H = 220, pad = 4, ys = curve.map(function(p){ return p[1]; }).concat([0]);
+  var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys); if (hi === lo) hi = lo + 1;
+  function X(i){ return pad + (W - pad - 8) * i / (curve.length - 1); }
+  function Y(v){ return 10 + (H - 30) * (hi - v) / (hi - lo); }
+  var d = curve.map(function(p, i){ return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' ');
+  var last = curve[curve.length - 1][1], col = last >= 0 ? 'var(--g)' : 'var(--r)';
+  var area = d + ' L' + X(curve.length - 1).toFixed(1) + ' ' + Y(0).toFixed(1) + ' L' + X(0).toFixed(1) + ' ' + Y(0).toFixed(1) + ' Z';
+  var ticks = '';
+  return '<svg id="eq" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+    '<line x1="' + pad + '" x2="' + W + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="rgba(255,255,255,.15)" stroke-dasharray="3 4"/>' +
+    '<path d="' + area + '" fill="' + (last >= 0 ? 'rgba(57,255,122,.08)' : 'rgba(255,59,92,.08)') + '"/>' +
+    '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2" vector-effect="non-scaling-stroke"/>' + ticks + '</svg>';
+}
+function dayTable(rows, risk){
+  var by = {};
+  rows.forEach(function(t){ var d = by[t.day] || (by[t.day] = {n: 0, w: 0, r: 0, open: 0}); if (t.status === 'confirmed') { d.open++; return; } d.n++; d.r += rOf(t); if (rOf(t) > 0) d.w++; });
+  var days = Object.keys(by).sort().reverse();
+  if (!days.length) return '<div class="empty">—</div>';
+  return '<div class="tw"><table><thead><tr><th>DATE</th><th>TRADES</th><th>WIN</th><th>NET R</th><th>NET ₹</th></tr></thead><tbody>' +
+    days.map(function(d){ var x = by[d]; return '<tr><td>' + dfmt(d) + '</td><td>' + x.n + (x.open ? ' <span class="gold">+' + x.open + ' open</span>' : '') + '</td><td>' + x.w + '/' + x.n + '</td><td class="' + cls(x.r) + '">' + sr(x.r) + '</td><td class="' + cls(x.r) + '">' + rs(x.r * risk) + '</td></tr>'; }).join('') +
+    '</tbody></table></div>';
+}
+function tradeTable(rows, risk, live){
+  if (!rows.length) return '<div class="empty">—</div>';
+  return '<div class="tw"><table><thead><tr><th>DATE</th><th class="l">STOCK</th><th class="l">SIDE</th><th>ZONE</th><th>IN</th><th>CONFIRM</th><th>INVALID</th><th>2R LVL</th><th>OUT</th><th>EXIT PX</th><th class="l">RESULT</th><th>R</th><th>₹</th></tr></thead><tbody>' +
+    rows.slice().reverse().map(function(t){
+      var st = STATUS[t.status] || [t.status, 'tx'], r = rOf(t), open = t.status === 'confirmed';
+      var sym = live ? '<a href="orderblock.html#' + encodeURIComponent(t.sym) + '">' + esc(t.sym) + '</a>' : esc(t.sym);
+      return '<tr class="' + (open ? 'open' : '') + '"><td>' + dfmt(t.day) + '</td><td class="l">' + sym + '</td>' +
+        '<td class="l ' + (t.side === 'LONG' ? 'g' : 'r') + '">' + (t.side === 'LONG' ? '▲ LONG' : '▼ SHORT') + '</td>' +
+        '<td>' + f2(t.zone_lo) + '–' + f2(t.zone_hi) + '</td><td>' + tm(t.t_entry) + '</td><td>' + f2(t.entry) + '</td>' +
+        '<td class="r">' + f2(t.stop) + '</td><td class="g">' + f2(t.target) + '</td><td>' + (open ? 'live' : tm(t.status === 'time exit' ? t.t_exit + 900 : t.t_exit)) + '</td>' +
+        '<td>' + f2(open ? t.last : t.exit) + '</td><td class="l"><span class="pill ' + st[1] + '">' + st[0] + '</span></td>' +
+        '<td class="' + cls(r) + '">' + sr(r) + '</td><td class="' + cls(r) + '">' + rs(r * risk) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+function render(){
+  var live = S.mode === 'live', body = $('body'), risk = riskAmt();
+  $('adm').style.display = S.admin ? '' : 'none';
+  if (!S.user) { body.innerHTML = lockHTML('Private page', 'Ye page sirf admin ke liye hai. Admin Google account se login karo.', true); bindLogin(); return; }
+  if (!S.admin) { body.innerHTML = lockHTML('Private page', 'Ye page private hai.', false); return; }
+  var all = live ? S.live : (S.bt && S.bt.trades);
+  if (!all) { body.innerHTML = '<div class="empty">' + (S.liveErr ? 'Data load nahi hua: ' + esc(S.liveErr) : 'Loading…') + '</div>'; return; }
+  if (!live && !all.length) { body.innerHTML = '<div class="empty">Backtest abhi upload nahi hua.<br>Server par chalao: <code>python3 scripts/ob_scorecard_backtest.py</code></div>'; return; }
+  if (live && !all.length) { body.innerHTML = '<div class="empty">Abhi tak koi live A+ trade record nahi hua.<br>Engine har A+ setup ko yahan apne aap likhega — confirm hote hi, aur phir 2R / invalid level / 15:15 exit ka result.</div>'; return; }
+  var rows = filtered(all), s = stats(rows), wr = s.n ? s.wins / s.n * 100 : 0, avg = s.n ? s.sum / s.n : 0;
+  var pf = s.gl ? (s.gw / -s.gl) : null, days = {};
+  rows.forEach(function(t){ days[t.day] = 1; });
+  var meta = live ? 'Live engine · Kite candles' : !S.bt.meta ? '' : (S.bt.meta.stocks + ' F&O stocks · ' + dfmt(S.bt.meta.first_day) + ' → ' + dfmt(S.bt.meta.last_day) + ' · ' + S.bt.meta.source);
+  body.innerHTML =
+    '<div class="kpis">' +
+      kpi('NET P&amp;L', rs(s.sum * risk), cls(s.sum), sr(s.sum) + ' · ' + s.n + ' closed trades') +
+      kpi('WIN RATE', wr.toFixed(1) + '%', wr >= 50 ? 'g' : 'r', s.wins + ' profit · ' + (s.n - s.wins) + ' loss') +
+      kpi('AVG / TRADE', sr(avg), cls(avg), rs(avg * risk) + ' per trade') +
+      kpi('PROFIT FACTOR', pf == null ? '—' : pf.toFixed(2), pf != null && pf >= 1 ? 'g' : 'r', 'gross profit ÷ gross loss') +
+      kpi('MAX DRAWDOWN', rs(s.dd * risk), s.dd < 0 ? 'r' : 'm', sr(s.dd)) +
+      kpi('OUTCOMES', (s.by['target hit'] || 0) + ' / ' + (s.by['stopped'] || 0) + ' / ' + (s.by['time exit'] || 0), '', '2R lvl / invalid / 15:15 exit') +
+    '</div>' +
+    (s.open.length ? '<div class="rule"><b class="gold">' + s.open.length + ' open A+ trade' + (s.open.length > 1 ? 's' : '') + '</b> abhi chal rahe hain · mark-to-market ' +
+      '<b class="' + cls(s.openR) + '">' + sr(s.openR) + ' (' + rs(s.openR * risk) + ')</b> — closed totals mein tab judenge jab result aayega.</div>' : '') +
+    '<div class="panel"><h3><span>EQUITY CURVE · CLOSED TRADES · ' + rs(risk) + ' RISK EACH · PEAK ' + rs(Math.max.apply(null, [0].concat(s.curve.map(function(p){ return p[1]; }))) * risk) + '</span><span>' + esc(meta) + ' · ' + Object.keys(days).length + ' sessions</span></h3>' + curveSVG(s.curve, risk) + '</div>' +
+    '<div class="two"><div class="panel"><h3><span>EVERY TRADE · KAHA KYA HUA</span><span>' + rows.length + '</span></h3>' + tradeTable(rows, risk, live) + '</div>' +
+    '<div class="panel"><h3><span>DAY BY DAY</span></h3>' + dayTable(rows, risk) + '</div></div>';
+}
+function lockHTML(h, p, btn){ return '<div class="lock"><h2>' + h + '</h2><p>' + p + '</p>' + (btn ? '<button class="btn" id="lg">Google se login</button>' : '') + '</div>'; }
+function bindLogin(){ var b = $('lg'); if (b) b.onclick = login; }
+function login(){ if (window.firebase) firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(){}); }
+
+// ---------------------------------------------------------------- wiring
+document.querySelectorAll('#mode button').forEach(function(b){
+  b.onclick = function(){
+    S.mode = b.dataset.m;
+    document.querySelectorAll('#mode button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    if (S.mode === 'bt') { $('period').value = '0'; loadBacktest().then(render); } else render();
+    try { history.replaceState(null, '', '#' + S.mode); } catch(e) {}
+  };
+});
+['period', 'side'].forEach(function(id){ $(id).onchange = render; });
+$('risk').oninput = function(){ try { localStorage.setItem('obsc-risk', $('risk').value); } catch(e) {} render(); };
+$('who').onclick = function(){ if (!window.firebase) return; if (S.user) firebase.auth().signOut(); else login(); };
+
+function loadScript(src){ return new Promise(function(res, rej){ var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+
+if (location.hash === '#bt') document.querySelector('#mode button[data-m="bt"]').click(); else render();
+
+if (CONFIG.firebase && CONFIG.firebase.apiKey) {
+  var base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  loadScript(base + 'firebase-app-compat.js')
+    .then(function(){ return Promise.all([loadScript(base + 'firebase-auth-compat.js'), loadScript(base + 'firebase-database-compat.js')]); })
+    .then(function(){
+      firebase.initializeApp(CONFIG.firebase);
+      firebase.auth().onAuthStateChanged(function(u){
+        S.user = u; S.live = null; S.bt = null;
+        S.admin = !!(u && u.emailVerified && (CONFIG.adminEmails || []).map(function(x){ return x.toLowerCase(); }).indexOf((u.email || '').toLowerCase()) > -1);
+        $('who').textContent = u ? (u.displayName || u.email).split(' ')[0].toUpperCase() + ' · LOGOUT' : 'LOGIN';
+        render();
+        if (S.admin) { loadLive().then(render); loadBacktest().then(render); }
+      });
+    }).catch(function(){ render(); });
+}
+// live trades update during market hours
+setInterval(function(){ if (S.mode === 'live' && S.admin && !document.hidden) loadLive().then(render); }, 60000);
+})();
+</script>
+</body>
+</html>

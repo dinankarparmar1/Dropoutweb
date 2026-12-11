@@ -68,6 +68,7 @@ def print_rules():
     """
     Realtime Database rules:
       ob/        live board  - read: approved members (allowed/<email>) ; write: the laptop writer
+      scorecard/ A+ scorecard (live + backtest) - read: admin only ; write: the server writer
       allowed/   approvals   - read own entry (or admin) ; write: admin or writer
       requests/  access asks - each signed-in user writes only their own ; admin reads all
       journal/   trading journal - each user reads/writes only their own
@@ -92,6 +93,10 @@ def print_rules():
         "preview": {".read": True, ".write": f"auth != null && auth.token.email === '{writer}'"},
         "ob": {
             ".read": f"{verified} && root.child('allowed').child({me}).val() === true",
+            ".write": f"auth != null && auth.token.email === '{writer}'"},
+        # A+ scorecard: only the admin can read it (live results written by the server, backtest by the server too)
+        "scorecard": {
+            ".read": f"{verified} && {admin}",
             ".write": f"auth != null && auth.token.email === '{writer}'"},
         "allowed": {
             ".read": f"{verified} && {admin}",

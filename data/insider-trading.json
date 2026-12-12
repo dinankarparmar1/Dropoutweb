@@ -1,68 +1,23 @@
 {
-  "updated": "2026-12-11T06:33:45.698582Z",
+  "updated": "2026-12-12T06:31:04.749050Z",
   "rows": [
     {
-      "date": "11-Dec-2026 11:53:20",
-      "company": "TOKYO PLAST INTERNATIONAL LIMITED",
-      "symbol": "TOKYOPLAST",
+      "date": "12-Dec-2026 11:48:37",
+      "company": "Swan Corp Limited",
+      "symbol": "SWANCORP",
       "personCategory": "\u2014",
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_653_WebXMLFile_20261211_115320686.xml"
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_5939_WebXMLFile_20261212_114836943.xml"
     },
     {
-      "date": "11-Dec-2026 11:49:43",
-      "company": "Infosys Limited",
-      "symbol": "INFY",
+      "date": "12-Dec-2026 11:35:35",
+      "company": "JARO INSTITUTE OF TECHNOLOGY MANAGEMENT AND RESEARCH LIMITED",
+      "symbol": "JARO",
       "personCategory": "\u2014",
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_180_WebXMLFile_20261211_114943050.xml"
-    },
-    {
-      "date": "11-Dec-2026 11:06:38",
-      "company": "Gujarat Ambuja Exports Limited",
-      "symbol": "GAEL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_1937_WebXMLFile_20261211_110638869.xml"
-    },
-    {
-      "date": "11-Dec-2026 11:04:08",
-      "company": "VASCON ENGINEERS LIMITED",
-      "symbol": "VASCONEQ",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_3064_WebXMLFile_20261211_110408525.xml"
-    },
-    {
-      "date": "11-Dec-2026 11:03:35",
-      "company": "VASCON ENGINEERS LIMITED",
-      "symbol": "VASCONEQ",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_3064_WebXMLFile_20261211_110335329.xml"
-    },
-    {
-      "date": "11-Dec-2026 10:22:37",
-      "company": "KPIT TECHNOLOGIES LIMITED",
-      "symbol": "KPITTECH",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17417_WebXMLFile_20261211_102237502.xml"
-    },
-    {
-      "date": "11-Dec-2026 09:43:15",
-      "company": "MADHAV MARBLES AND GRANITES LIMITED",
-      "symbol": "MADHAV",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2694_WebXMLFile_20261211_094315760.xml"
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_24645_WebXMLFile_20261212_113534893.xml"
     }
   ],
   "source": "rss"

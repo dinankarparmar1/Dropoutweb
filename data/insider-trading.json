@@ -1,6 +1,96 @@
 {
-  "updated": "2026-12-15T07:35:22.074699Z",
+  "updated": "2026-12-15T10:46:50.071838Z",
   "rows": [
+    {
+      "date": "15-Dec-2026 16:03:22",
+      "company": "BlackBuck Limited",
+      "symbol": "BLACKBUCK",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_24066_WebXMLFile_20261215_160322102.xml"
+    },
+    {
+      "date": "15-Dec-2026 15:53:50",
+      "company": "RUBICON RESEARCH LIMITED",
+      "symbol": "RUBICON",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_24193_WebXMLFile_20261215_155350185.xml"
+    },
+    {
+      "date": "15-Dec-2026 15:37:44",
+      "company": "ETHOS LIMITED",
+      "symbol": "ETHOSLTD",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_20398_WebXMLFile_20261215_153744839.xml"
+    },
+    {
+      "date": "15-Dec-2026 15:28:14",
+      "company": "Rachana Infrastructure Limited",
+      "symbol": "RILINFRA",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_20549_WebXMLFile_20261215_152814585.xml"
+    },
+    {
+      "date": "15-Dec-2026 14:47:00",
+      "company": "Nippon Life India Asset Management Limited",
+      "symbol": "NAM-INDIA",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15552_WebXMLFile_20261215_144700632.xml"
+    },
+    {
+      "date": "15-Dec-2026 14:08:20",
+      "company": "LOTUS EYE HOSPITAL AND INSTITUTE LIMITED",
+      "symbol": "LOTUSEYE",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2768_WebXMLFile_20261215_140820454.xml"
+    },
+    {
+      "date": "15-Dec-2026 13:59:42",
+      "company": "GANESHA ECOSPHERE LIMITED",
+      "symbol": "GANECOS",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_11601_WebXMLFile_20261215_135942340.xml"
+    },
+    {
+      "date": "15-Dec-2026 13:34:23",
+      "company": "KPIT TECHNOLOGIES LIMITED",
+      "symbol": "KPITTECH",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17417_WebXMLFile_20261215_133422986.xml"
+    },
+    {
+      "date": "15-Dec-2026 13:33:46",
+      "company": "STEEL AUTHORITY OF INDIA LIMITED",
+      "symbol": "SAIL",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_746_WebXMLFile_20261215_133345964.xml"
+    },
+    {
+      "date": "15-Dec-2026 13:30:13",
+      "company": "SS RETAIL LIMITED",
+      "symbol": "SSRETAIL",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_27588_WebXMLFile_20261215_133013037.xml"
+    },
     {
       "date": "15-Dec-2026 12:09:01",
       "company": "MILTON INDUSTRIES LIMITED",

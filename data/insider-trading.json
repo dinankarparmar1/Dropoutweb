@@ -1,23 +1,50 @@
 {
-  "updated": "2026-12-12T06:31:04.749050Z",
+  "updated": "2026-12-15T07:35:22.074699Z",
   "rows": [
     {
-      "date": "12-Dec-2026 11:48:37",
-      "company": "Swan Corp Limited",
-      "symbol": "SWANCORP",
+      "date": "15-Dec-2026 12:09:01",
+      "company": "MILTON INDUSTRIES LIMITED",
+      "symbol": "MILTON",
       "personCategory": "\u2014",
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_5939_WebXMLFile_20261212_114836943.xml"
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15536_WebXMLFile_20261215_120901798.xml"
     },
     {
-      "date": "12-Dec-2026 11:35:35",
-      "company": "JARO INSTITUTE OF TECHNOLOGY MANAGEMENT AND RESEARCH LIMITED",
-      "symbol": "JARO",
+      "date": "15-Dec-2026 11:47:19",
+      "company": "Divi's Laboratories Limited",
+      "symbol": "DIVISLAB",
       "personCategory": "\u2014",
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_24645_WebXMLFile_20261212_113534893.xml"
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2132_WebXMLFile_20261215_114719718.xml"
+    },
+    {
+      "date": "15-Dec-2026 11:33:22",
+      "company": "Fujiyama Power Systems Limited",
+      "symbol": "UTLSOLAR",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_25131_WebXMLFile_20261215_113322846.xml"
+    },
+    {
+      "date": "15-Dec-2026 11:11:37",
+      "company": "eClerx Services Ltd",
+      "symbol": "ECLERX",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2698_WebXMLFile_20261215_111137656.xml"
+    },
+    {
+      "date": "15-Dec-2026 11:08:21",
+      "company": "Sasken Technologies Limited",
+      "symbol": "SASKEN",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2320_WebXMLFile_20261215_110821320.xml"
     }
   ],
   "source": "rss"

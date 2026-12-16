@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T04:45:06.738462Z",
+  "updated": "2026-12-16T06:30:36.354893Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -41,11 +41,11 @@
       ],
       "subscriptionOfferedMissing": true,
       "subscription": {
-        "asOf": "2026-12-16T10:12:00+05:30",
+        "asOf": "2026-12-16T11:57:00+05:30",
         "total": {
           "times": null,
           "offered": null,
-          "bid": 4497600
+          "bid": 4501200
         },
         "categories": [
           {
@@ -60,7 +60,7 @@
             "label": "NII",
             "times": null,
             "offered": null,
-            "bid": 382800
+            "bid": 386400
           },
           {
             "key": "bnii",
@@ -74,7 +74,7 @@
             "label": "sNII (\u20b92\u201310L)",
             "times": null,
             "offered": null,
-            "bid": 31200
+            "bid": 34800
           }
         ],
         "offeredMissing": true,
@@ -103,10 +103,10 @@
             "snii": null,
             "bids": {
               "qib": 4114800,
-              "nii": 382800,
+              "nii": 386400,
               "bnii": 351600,
-              "snii": 31200,
-              "total": 4497600
+              "snii": 34800,
+              "total": 4501200
             }
           }
         ]
@@ -137,11 +137,11 @@
       ],
       "subscriptionOfferedMissing": true,
       "subscription": {
-        "asOf": "2026-12-16T10:12:00+05:30",
+        "asOf": "2026-12-16T11:57:00+05:30",
         "total": {
           "times": null,
           "offered": null,
-          "bid": 1052400
+          "bid": 1066800
         },
         "categories": [
           {
@@ -156,21 +156,21 @@
             "label": "NII",
             "times": null,
             "offered": null,
-            "bid": 910200
+            "bid": 924600
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
             "times": null,
             "offered": null,
-            "bid": 597000
+            "bid": 602400
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
             "times": null,
             "offered": null,
-            "bid": 313200
+            "bid": 322200
           }
         ],
         "offeredMissing": true,
@@ -199,10 +199,10 @@
             "snii": null,
             "bids": {
               "qib": 142200,
-              "nii": 910200,
-              "bnii": 597000,
-              "snii": 313200,
-              "total": 1052400
+              "nii": 924600,
+              "bnii": 602400,
+              "snii": 322200,
+              "total": 1066800
             }
           }
         ]
@@ -249,7 +249,7 @@
       "open": "2026-12-16",
       "close": "2026-12-18",
       "listing": "2026-12-23",
-      "subscriptionTimes": 0.04,
+      "subscriptionTimes": 0.29,
       "exchanges": [
         "NSE",
         "BSE"
@@ -261,58 +261,58 @@
       "rhpDate": "2026-12-11",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/sillverton-industries-limited-rhp_106247.html",
       "subscription": {
-        "asOf": "2026-12-16T10:12:00+05:30",
+        "asOf": "2026-12-16T11:57:00+05:30",
         "total": {
-          "times": 0.04,
+          "times": 0.29,
           "offered": 42367648,
-          "bid": 1728480
+          "bid": 12079184
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 0.0,
+            "times": 0.03,
             "offered": 11808823,
-            "bid": 10400
+            "bid": 304928
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 0.12,
+            "times": 0.67,
             "offered": 9167648,
-            "bid": 1089088
+            "bid": 6149728
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 0.16,
+            "times": 0.85,
             "offered": 6111766,
-            "bid": 1003392
+            "bid": 5213312
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 0.03,
+            "times": 0.31,
             "offered": 3055882,
-            "bid": 85696
+            "bid": 936416
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 0.03,
+            "times": 0.26,
             "offered": 21391177,
-            "bid": 628992
+            "bid": 5624528
           }
         ],
         "history": [
           {
             "date": "2026-12-16",
-            "total": 0.04,
-            "qib": 0.0,
-            "nii": 0.12,
-            "bnii": 0.16,
-            "snii": 0.03,
-            "retail": 0.03
+            "total": 0.29,
+            "qib": 0.03,
+            "nii": 0.67,
+            "bnii": 0.85,
+            "snii": 0.31,
+            "retail": 0.26
           }
         ]
       },
@@ -333,7 +333,7 @@
       "open": "2026-12-16",
       "close": "2026-12-18",
       "listing": "2026-12-23",
-      "subscriptionTimes": 0.01,
+      "subscriptionTimes": 0.04,
       "exchanges": [
         "NSE",
         "BSE"
@@ -345,11 +345,11 @@
       "rhpDate": "2026-12-11",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/svatantra-microfin-limited-rhp_106218.html",
       "subscription": {
-        "asOf": "2026-12-16T10:12:00+05:30",
+        "asOf": "2026-12-16T11:57:00+05:30",
         "total": {
-          "times": 0.01,
+          "times": 0.04,
           "offered": 142828578,
-          "bid": 753576
+          "bid": 5448160
         },
         "categories": [
           {
@@ -362,49 +362,49 @@
           {
             "key": "nii",
             "label": "NII",
-            "times": 0.0,
+            "times": 0.02,
             "offered": 30330288,
-            "bid": 121856
+            "bid": 743512
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 0.0,
+            "times": 0.01,
             "offered": 20220192,
-            "bid": 47328
+            "bid": 297976
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 0.01,
+            "times": 0.04,
             "offered": 10110096,
-            "bid": 74528
+            "bid": 445536
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 0.01,
+            "times": 0.06,
             "offered": 70770672,
-            "bid": 605880
+            "bid": 4413744
           },
           {
             "key": "employee",
             "label": "Employee",
-            "times": 0.02,
+            "times": 0.23,
             "offered": 1287234,
-            "bid": 25840
+            "bid": 290904
           }
         ],
         "history": [
           {
             "date": "2026-12-16",
-            "total": 0.01,
+            "total": 0.04,
             "qib": 0.0,
-            "nii": 0.0,
-            "bnii": 0.0,
-            "snii": 0.01,
-            "retail": 0.01,
-            "employee": 0.02
+            "nii": 0.02,
+            "bnii": 0.01,
+            "snii": 0.04,
+            "retail": 0.06,
+            "employee": 0.23
           }
         ]
       },

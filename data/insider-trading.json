@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-16T14:56:43.788634Z",
+  "updated": "2026-12-16T15:17:48.357680Z",
   "rows": [
+    {
+      "date": "16-Dec-2026 20:38:42",
+      "company": "Aurum PropTech Limited",
+      "symbol": "AURUM",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_12987_WebXMLFile_20261216_203842342.xml"
+    },
     {
       "date": "16-Dec-2026 19:37:11",
       "company": "PRIME CABLE INDUSTRIES LIMITED",
@@ -198,15 +207,6 @@
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
       "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_19191_WebXMLFile_20261216_163614800.xml"
-    },
-    {
-      "date": "16-Dec-2026 16:35:03",
-      "company": "Focus Lighting And Fixtures Limited",
-      "symbol": "FOCUS",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_14891_WebXMLFile_20261216_163503802.xml"
     },
     {
       "date": "16-Dec-2026 16:35:03",

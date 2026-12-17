@@ -1,6 +1,33 @@
 {
-  "updated": "2026-12-17T10:38:26.783245Z",
+  "updated": "2026-12-17T10:54:20.563782Z",
   "rows": [
+    {
+      "date": "17-Dec-2026 16:22:51",
+      "company": "DHRUV CONSULTANCY SERVICES LIMITED",
+      "symbol": "DHRUV",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_20205_WebXMLFile_20261217_162250897.xml"
+    },
+    {
+      "date": "17-Dec-2026 16:17:58",
+      "company": "DIAMINES & CHEMICALS LIMITED",
+      "symbol": "DIAMINESQ",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_22360_WebXMLFile_20261217_161758156.xml"
+    },
+    {
+      "date": "17-Dec-2026 16:09:02",
+      "company": "Newjaisa Technologies Limited",
+      "symbol": "NEWJAISA",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure (revision)",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_22325_WebXMLFile_20261217_160902362.xml"
+    },
     {
       "date": "17-Dec-2026 15:15:01",
       "company": "SHANKAR LAL RAMPAL DYE-CHEM LIMITED",

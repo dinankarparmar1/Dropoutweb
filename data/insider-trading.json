@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-18T16:12:35.376198Z",
+  "updated": "2026-12-18T18:04:50.070008Z",
   "rows": [
+    {
+      "date": "18-Dec-2026 22:34:57",
+      "company": "SANGANI HOSPITALS LIMITED",
+      "symbol": "SANGANI",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_21981_WebXMLFile_20261218_223456873.xml"
+    },
     {
       "date": "18-Dec-2026 20:49:00",
       "company": "Fusion CX Limited",
@@ -99,15 +108,6 @@
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
       "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_20525_WebXMLFile_20261218_183424385.xml"
-    },
-    {
-      "date": "18-Dec-2026 18:30:36",
-      "company": "Focus Lighting And Fixtures Limited",
-      "symbol": "FOCUS",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_14891_WebXMLFile_20261218_183036824.xml"
     },
     {
       "date": "18-Dec-2026 18:30:36",

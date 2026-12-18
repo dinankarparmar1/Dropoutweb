@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T16:13:53.249590Z",
+  "updated": "2026-12-18T18:06:18.517755Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -7,7 +7,7 @@
     },
     "BSE": {
       "ok": true,
-      "ipos": 11
+      "ipos": 12
     },
     "SEBI": {
       "ok": true,
@@ -952,7 +952,7 @@
     {
       "key": "SUPREET-CHEMICALS",
       "symbol": "SUPREET",
-      "bseCode": null,
+      "bseCode": "SUPREET CHEMICALS LIMITED",
       "name": "Supreet Chemicals Limited",
       "type": "Mainboard",
       "series": "EQ",
@@ -965,10 +965,12 @@
       "listing": "2026-12-30",
       "subscriptionTimes": null,
       "exchanges": [
-        "NSE"
+        "NSE",
+        "BSE"
       ],
       "sources": [
-        "NSE"
+        "NSE",
+        "BSE"
       ],
       "rhpDate": "2026-12-16",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/supreet-chemicals-limited-rhp_106294.html",

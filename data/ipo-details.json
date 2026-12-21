@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T11:16:25.995087Z",
+  "updated": "2026-12-21T11:43:51.791185Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -32,7 +32,7 @@
       "open": "2026-12-17",
       "close": "2026-12-21",
       "listing": "2026-12-24",
-      "subscriptionTimes": 8.5,
+      "subscriptionTimes": 8.55,
       "exchanges": [
         "NSE",
         "BSE"
@@ -44,11 +44,11 @@
       "rhpDate": "2026-12-11",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/appl-containers-limited-rhp_106220.html",
       "subscription": {
-        "asOf": "2026-12-21T16:42:00+05:30",
+        "asOf": "2026-12-21T17:09:00+05:30",
         "total": {
-          "times": 8.5,
+          "times": 8.55,
           "offered": 2621500,
-          "bid": 22270230
+          "bid": 22404834
         },
         "categories": [
           {
@@ -61,9 +61,9 @@
           {
             "key": "nii",
             "label": "NII",
-            "times": 11.84,
+            "times": 11.86,
             "offered": 561750,
-            "bid": 6648912
+            "bid": 6659874
           },
           {
             "key": "bnii",
@@ -75,16 +75,16 @@
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 11.17,
+            "times": 11.23,
             "offered": 187250,
-            "bid": 2091942
+            "bid": 2102904
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 4.81,
+            "times": 4.91,
             "offered": 1310750,
-            "bid": 6310044
+            "bid": 6433686
           }
         ],
         "history": [
@@ -108,12 +108,12 @@
           },
           {
             "date": "2026-12-21",
-            "total": 8.5,
+            "total": 8.55,
             "qib": 12.43,
-            "nii": 11.84,
+            "nii": 11.86,
             "bnii": 12.17,
-            "snii": 11.17,
-            "retail": 4.81
+            "snii": 11.23,
+            "retail": 4.91
           }
         ]
       },
@@ -134,7 +134,7 @@
       "open": "2026-12-17",
       "close": "2026-12-21",
       "listing": "2026-12-24",
-      "subscriptionTimes": 64.69,
+      "subscriptionTimes": 64.75,
       "exchanges": [
         "NSE",
         "BSE"
@@ -146,11 +146,11 @@
       "rhpDate": "2026-12-14",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/carlsberg-india-limited-rhp_106262.html",
       "subscription": {
-        "asOf": "2026-12-21T16:42:00+05:30",
+        "asOf": "2026-12-21T17:09:00+05:30",
         "total": {
-          "times": 64.69,
+          "times": 64.75,
           "offered": 60493222,
-          "bid": 3913585235
+          "bid": 3917200315
         },
         "categories": [
           {
@@ -163,9 +163,9 @@
           {
             "key": "nii",
             "label": "NII",
-            "times": 46.55,
+            "times": 46.57,
             "offered": 12962834,
-            "bid": 603373715
+            "bid": 603680875
           },
           {
             "key": "bnii",
@@ -177,16 +177,16 @@
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 32.22,
+            "times": 32.29,
             "offered": 4320944,
-            "bid": 139201825
+            "bid": 139508985
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 7.73,
+            "times": 7.84,
             "offered": 30246611,
-            "bid": 233700390
+            "bid": 237008310
           }
         ],
         "history": [
@@ -210,12 +210,12 @@
           },
           {
             "date": "2026-12-21",
-            "total": 64.69,
+            "total": 64.75,
             "qib": 178.0,
-            "nii": 46.55,
+            "nii": 46.57,
             "bnii": 53.71,
-            "snii": 32.22,
-            "retail": 7.73
+            "snii": 32.29,
+            "retail": 7.84
           }
         ]
       },
@@ -245,7 +245,7 @@
       ],
       "subscriptionOfferedMissing": true,
       "subscription": {
-        "asOf": "2026-12-21T16:42:00+05:30",
+        "asOf": "2026-12-21T17:09:00+05:30",
         "total": {
           "times": null,
           "offered": null,
@@ -359,11 +359,11 @@
       "rhpDate": "2026-12-14",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/hotel-polo-towers-limited-rhp_106258.html",
       "subscription": {
-        "asOf": "2026-12-21T16:42:00+05:30",
+        "asOf": "2026-12-21T17:09:00+05:30",
         "total": {
           "times": 1.09,
           "offered": 11154928,
-          "bid": 12121615
+          "bid": 12204610
         },
         "categories": [
           {
@@ -378,7 +378,7 @@
             "label": "NII",
             "times": 1.48,
             "offered": 2410886,
-            "bid": 3566145
+            "bid": 3569995
           },
           {
             "key": "bnii",
@@ -390,16 +390,16 @@
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 0.21,
+            "times": 0.22,
             "offered": 803628,
-            "bid": 170115
+            "bid": 173965
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 0.34,
+            "times": 0.35,
             "offered": 5625401,
-            "bid": 1892880
+            "bid": 1972025
           }
         ],
         "history": [
@@ -427,8 +427,8 @@
             "qib": 2.14,
             "nii": 1.48,
             "bnii": 2.11,
-            "snii": 0.21,
-            "retail": 0.34
+            "snii": 0.22,
+            "retail": 0.35
           }
         ]
       },
@@ -449,7 +449,7 @@
       "open": "2026-12-17",
       "close": "2026-12-21",
       "listing": "2026-12-24",
-      "subscriptionTimes": 9.59,
+      "subscriptionTimes": 9.69,
       "exchanges": [
         "NSE",
         "BSE"
@@ -461,11 +461,11 @@
       "rhpDate": "2026-12-11",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/ujin-pharma-limited-rhp_106261.html",
       "subscription": {
-        "asOf": "2026-12-21T16:42:00+05:30",
+        "asOf": "2026-12-21T17:09:00+05:30",
         "total": {
-          "times": 9.59,
+          "times": 9.69,
           "offered": 13405980,
-          "bid": 128505240
+          "bid": 129886560
         },
         "categories": [
           {
@@ -478,9 +478,9 @@
           {
             "key": "nii",
             "label": "NII",
-            "times": 16.33,
+            "times": 16.35,
             "offered": 2872710,
-            "bid": 46898640
+            "bid": 46974240
           },
           {
             "key": "bnii",
@@ -492,16 +492,16 @@
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 15.14,
+            "times": 15.22,
             "offered": 957570,
-            "bid": 14496390
+            "bid": 14571990
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 3.96,
+            "times": 4.15,
             "offered": 6702990,
-            "bid": 26521110
+            "bid": 27826830
           }
         ],
         "history": [
@@ -525,12 +525,12 @@
           },
           {
             "date": "2026-12-21",
-            "total": 9.59,
+            "total": 9.69,
             "qib": 14.38,
-            "nii": 16.33,
+            "nii": 16.35,
             "bnii": 16.92,
-            "snii": 15.14,
-            "retail": 3.96
+            "snii": 15.22,
+            "retail": 4.15
           }
         ]
       },
@@ -551,7 +551,7 @@
       "open": "2026-12-18",
       "close": "2026-12-22",
       "listing": "2026-12-28",
-      "subscriptionTimes": 14.9,
+      "subscriptionTimes": 15.05,
       "exchanges": [
         "NSE",
         "BSE"
@@ -563,11 +563,11 @@
       "rhpDate": "2026-12-15",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/anjali-labtech-limited-rhp_106285.html",
       "subscription": {
-        "asOf": "2026-12-21T16:42:00+05:30",
+        "asOf": "2026-12-21T17:00:00+05:30",
         "total": {
-          "times": 14.9,
+          "times": 15.05,
           "offered": 15039062,
-          "bid": 224121303
+          "bid": 226275471
         },
         "categories": [
           {
@@ -575,35 +575,35 @@
             "label": "QIB",
             "times": 0.22,
             "offered": 4296875,
-            "bid": 924723
+            "bid": 932553
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 43.02,
+            "times": 43.44,
             "offered": 3222656,
-            "bid": 138642867
+            "bid": 139988736
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 40.39,
+            "times": 40.79,
             "offered": 2148438,
-            "bid": 86772411
+            "bid": 87640866
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 48.29,
+            "times": 48.73,
             "offered": 1074218,
-            "bid": 51870456
+            "bid": 52347870
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 11.24,
+            "times": 11.35,
             "offered": 7519531,
-            "bid": 84553713
+            "bid": 85354182
           }
         ],
         "history": [
@@ -618,12 +618,12 @@
           },
           {
             "date": "2026-12-21",
-            "total": 14.9,
+            "total": 15.05,
             "qib": 0.22,
-            "nii": 43.02,
-            "bnii": 40.39,
-            "snii": 48.29,
-            "retail": 11.24
+            "nii": 43.44,
+            "bnii": 40.79,
+            "snii": 48.73,
+            "retail": 11.35
           }
         ]
       },
@@ -720,11 +720,11 @@
       ],
       "subscriptionOfferedMissing": true,
       "subscription": {
-        "asOf": "2026-12-21T16:42:00+05:30",
+        "asOf": "2026-12-21T17:00:00+05:30",
         "total": {
           "times": null,
           "offered": null,
-          "bid": 2109600
+          "bid": 2126400
         },
         "categories": [
           {
@@ -739,7 +739,7 @@
             "label": "NII",
             "times": null,
             "offered": null,
-            "bid": 1914000
+            "bid": 1930800
           },
           {
             "key": "bnii",
@@ -753,7 +753,7 @@
             "label": "sNII (\u20b92\u201310L)",
             "times": null,
             "offered": null,
-            "bid": 620400
+            "bid": 637200
           }
         ],
         "offeredMissing": true,
@@ -767,10 +767,10 @@
             "snii": null,
             "bids": {
               "qib": 195600,
-              "nii": 1914000,
+              "nii": 1930800,
               "bnii": 1293600,
-              "snii": 620400,
-              "total": 2109600
+              "snii": 637200,
+              "total": 2126400
             }
           }
         ]

@@ -1,6 +1,6 @@
 {
   "_howto": "GMP is filled in by hand. Every IPO card on ipo-gmp.html shows an ID (e.g. ID: SAMPINFRA). Under 'gmp' write that ID and the GMP in rupees: \"SAMPINFRA\": 38 or \"DEMOFOOD\": -12 (use null if there is no GMP yet). If the page shows 'Lot Size: TBA', you can also give the lot: \"MOCK-TEXTILES\": {\"gmp\": 9, \"lotSize\": 2000}. Change 'updated' (IST time) every time you edit GMP. IPOs whose RHP is filed with SEBI appear on their own (tag: RHP filed). If the company has announced dates/price band before NSE/BSE list it, add the same company name under 'extraIpos' with open, close, priceLow, priceHigh, lotSize -- they fill in that card and are ignored once NSE/BSE list it. For an IPO not yet filed anywhere, an 'extraIpos' entry with \"tentative\": true and an \"expected\" text shows a Tentative card.",
-  "updated": "2026-12-18T18:50:57+05:30",
+  "updated": "2026-12-21T18:50:00+05:30",
   "gmp": {
     "CRYSTAL-CROP-PROTECTION": 17,
     "MAHANADI-COALFIELDS": 0,
@@ -38,17 +38,19 @@
     "PAPTECH CORP LIMITED": 0,
     "SILLVERTON-INDUSTRIES": 6,
     "SVATANTRA-MICROFIN": 1,
-    "APPL-CONTAINERS": 26,
-    "CARLSBERG-INDIA": 90,
+    "APPL-CONTAINERS": 28,
+    "CARLSBERG-INDIA": 92,
     "HOTEL-POLO-TOWERS": 0,
-    "UJIN-PHARMA": 5,
+    "UJIN-PHARMA": 7,
     "HARITIND": 0,
-    "ANJALI-LABTECH": 303,
-    "APAR ADVERTISERS LIMITED": 0,
+    "ANJALI-LABTECH": 258,
+    "APAR ADVERTISERS LIMITED": 1,
     "NDRINVIT": 0,
-    "ECOFUEL": 0,
+    "ECOFUEL": 10,
     "NEPTUNE HOLIDAYS LIMITED": 0,
-    "SUPREET-CHEMICALS": 0
+    "SUPREET-CHEMICALS": 11,
+    "KRISHNA-BUILDSPACE": 7,
+    "SDE": 4
   },
   "extraIpos": [
     {
@@ -725,505 +727,287 @@
       ]
     },
     "ADD": {
-      "gmp": 0,
+      "gmp": null,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
+      "checked": "2026-12-21T18:50:00+05:30",
       "sources": [
         {
-          "site": "ipotrack.in",
-          "gmp": 2,
-          "asOf": "2026-12-18 10:15 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 16:45 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 0,
-          "asOf": "2026-12-17 IST"
-        },
-        {
           "site": "ipogyani.com",
-          "gmp": 0,
-          "asOf": "2026-12-18 09:04 IST"
+          "gmp": 2,
+          "asOf": "2026-12-21T17:31:00+05:30"
         }
       ],
-      "note": "ipotrack 2; others 0"
+      "note": "only 1 fresh site (ipogyani 2); gmp not changed"
     },
     "DASRA": {
-      "gmp": 35,
+      "gmp": null,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
+      "checked": "2026-12-21T18:50:00+05:30",
       "sources": [
         {
-          "site": "ipotrack.in",
-          "gmp": 35,
-          "asOf": "2026-12-18 10:15 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 35,
-          "asOf": "2026-12-18 16:45 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 35,
-          "asOf": "2026-12-17 IST"
+          "site": "ipogyani.com",
+          "gmp": 2,
+          "asOf": "2026-12-21T17:31:00+05:30"
         }
-      ]
+      ],
+      "note": "only 1 fresh site (ipogyani 2); gmpipowatch 25 has no date, ignored; gmp not changed"
     },
     "PAPTECH CORP LIMITED": {
-      "gmp": 0,
+      "gmp": null,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
+      "checked": "2026-12-21T18:50:00+05:30",
       "sources": [
-        {
-          "site": "ipotrack.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 10:15 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 16:45 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 0,
-          "asOf": "2026-12-17 IST"
-        },
         {
           "site": "ipogyani.com",
           "gmp": 0,
-          "asOf": "2026-12-18 09:04 IST"
+          "asOf": "2026-12-21T17:31:00+05:30"
+        }
+      ],
+      "note": "only 1 fresh site (ipogyani 0); gmp not changed"
+    },
+    "SILLVERTON-INDUSTRIES": {
+      "gmp": null,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-21T18:50:00+05:30",
+      "sources": [
+        {
+          "site": "ipogyani.com",
+          "gmp": 2,
+          "asOf": "2026-12-21T17:31:00+05:30"
+        }
+      ],
+      "note": "only 1 fresh site (ipogyani 2); gmp not changed"
+    },
+    "SVATANTRA-MICROFIN": {
+      "gmp": null,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-21T18:50:00+05:30",
+      "sources": [
+        {
+          "site": "ipogyani.com",
+          "gmp": 1.5,
+          "asOf": "2026-12-21T17:31:00+05:30"
+        }
+      ],
+      "note": "only 1 fresh site (ipogyani 1.5); gmp not changed"
+    },
+    "APPL-CONTAINERS": {
+      "gmp": 28,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-21T18:50:00+05:30",
+      "sources": [
+        {
+          "site": "ipomarket.in",
+          "gmp": 30,
+          "asOf": "2026-12-21T08:32:00+05:30"
+        },
+        {
+          "site": "ipogyani.com",
+          "gmp": 25,
+          "asOf": "2026-12-21T17:31:00+05:30"
         }
       ]
     },
-    "SILLVERTON-INDUSTRIES": {
-      "gmp": 6,
-      "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
-      "sources": [
-        {
-          "site": "ipomarket.in",
-          "gmp": 6,
-          "asOf": "2026-12-18 08:32 IST"
-        },
-        {
-          "site": "ipotrack.in",
-          "gmp": 6,
-          "asOf": "2026-12-17 10:00 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 6,
-          "asOf": "2026-12-18 16:45 IST"
-        },
-        {
-          "site": "gmptoday.in",
-          "gmp": 6,
-          "asOf": "2026-12-18 14:00 IST"
-        },
-        {
-          "site": "ipowiz.in",
-          "gmp": 3,
-          "asOf": "2026-12-18 13:01 IST"
-        },
-        {
-          "site": "ipogyani.com",
-          "gmp": 3,
-          "asOf": "2026-12-18 09:04 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 6,
-          "asOf": "2026-12-17 IST"
-        },
-        {
-          "site": "ipogmptrack.in",
-          "gmp": 6,
-          "asOf": "2026-12-18"
-        }
-      ],
-      "note": "ipowiz and ipogyani show 3; most other sites 6"
-    },
-    "SVATANTRA-MICROFIN": {
-      "gmp": 1,
-      "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
-      "sources": [
-        {
-          "site": "ipomarket.in",
-          "gmp": 1,
-          "asOf": "2026-12-18 08:32 IST"
-        },
-        {
-          "site": "ipotrack.in",
-          "gmp": 3,
-          "asOf": "2026-12-18 10:15 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 1,
-          "asOf": "2026-12-18 16:45 IST"
-        },
-        {
-          "site": "ipogyani.com",
-          "gmp": 1,
-          "asOf": "2026-12-18 09:04 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 1,
-          "asOf": "2026-12-17 IST"
-        },
-        {
-          "site": "ipogmptrack.in",
-          "gmp": 1,
-          "asOf": "2026-12-18"
-        }
-      ],
-      "note": "ipotrack shows 3; other sites 1"
-    },
-    "APPL-CONTAINERS": {
-      "gmp": 26,
-      "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
-      "sources": [
-        {
-          "site": "ipomarket.in",
-          "gmp": 26,
-          "asOf": "2026-12-18 08:32 IST"
-        },
-        {
-          "site": "ipotrack.in",
-          "gmp": 24,
-          "asOf": "2026-12-17 10:00 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 26,
-          "asOf": "2026-12-18 16:45 IST"
-        },
-        {
-          "site": "ipogyani.com",
-          "gmp": 24,
-          "asOf": "2026-12-18 09:04 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 26,
-          "asOf": "2026-12-17 IST"
-        },
-        {
-          "site": "ipogmptrack.in",
-          "gmp": 26,
-          "asOf": "2026-12-18"
-        }
-      ],
-      "note": "ipotrack and ipogyani show 24; others 26"
-    },
     "CARLSBERG-INDIA": {
-      "gmp": 90,
+      "gmp": 92,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
+      "checked": "2026-12-21T18:50:00+05:30",
       "sources": [
         {
           "site": "ipomarket.in",
-          "gmp": 90,
-          "asOf": "2026-12-18 08:32 IST"
-        },
-        {
-          "site": "ipotrack.in",
-          "gmp": 98,
-          "asOf": "2026-12-18 10:15 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 90,
-          "asOf": "2026-12-18 16:45 IST"
+          "gmp": 88,
+          "asOf": "2026-12-21T08:32:00+05:30"
         },
         {
           "site": "ipogyani.com",
-          "gmp": 106,
-          "asOf": "2026-12-18 09:04 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 90,
-          "asOf": "2026-12-17 IST"
-        },
-        {
-          "site": "ipogmptrack.in",
-          "gmp": 90,
-          "asOf": "2026-12-18"
+          "gmp": 96,
+          "asOf": "2026-12-21T17:31:00+05:30"
         }
-      ],
-      "note": "ipogyani 106, ipotrack 98; others 90"
+      ]
     },
     "HOTEL-POLO-TOWERS": {
       "gmp": 0,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
+      "checked": "2026-12-21T18:50:00+05:30",
       "sources": [
         {
           "site": "ipomarket.in",
           "gmp": 0,
-          "asOf": "2026-12-18 08:32 IST"
-        },
-        {
-          "site": "ipotrack.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 10:15 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 16:45 IST"
+          "asOf": "2026-12-21T08:32:00+05:30"
         },
         {
           "site": "ipogyani.com",
           "gmp": 0,
-          "asOf": "2026-12-18 09:04 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 0,
-          "asOf": "2026-12-17 IST"
+          "asOf": "2026-12-21T17:31:00+05:30"
         }
       ]
     },
     "UJIN-PHARMA": {
-      "gmp": 5,
+      "gmp": 7,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
+      "checked": "2026-12-21T18:50:00+05:30",
       "sources": [
         {
           "site": "ipomarket.in",
-          "gmp": 5,
-          "asOf": "2026-12-18 08:32 IST"
-        },
-        {
-          "site": "ipotrack.in",
-          "gmp": 5,
-          "asOf": "2026-12-17 10:00 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 5,
-          "asOf": "2026-12-18 16:45 IST"
+          "gmp": 6,
+          "asOf": "2026-12-21T08:32:00+05:30"
         },
         {
           "site": "ipogyani.com",
-          "gmp": 5.25,
-          "asOf": "2026-12-18 09:04 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 5,
-          "asOf": "2026-12-17 IST"
-        },
-        {
-          "site": "ipogmptrack.in",
-          "gmp": 5,
-          "asOf": "2026-12-18"
+          "gmp": 7,
+          "asOf": "2026-12-21T17:31:00+05:30"
         }
       ]
     },
     "HARITIND": {
       "gmp": 0,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
+      "checked": "2026-12-21T18:50:00+05:30",
       "sources": [
         {
           "site": "ipomarket.in",
           "gmp": 0,
-          "asOf": "2026-12-18 08:32 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 16:45 IST"
-        },
-        {
-          "site": "ipoguru.in",
-          "gmp": 0,
-          "asOf": "2026-12-17 09:00 IST"
+          "asOf": "2026-12-21T08:32:00+05:30"
         },
         {
           "site": "ipogyani.com",
           "gmp": 0,
-          "asOf": "2026-12-18 09:04 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 0,
-          "asOf": "2026-12-17 IST"
+          "asOf": "2026-12-21T17:31:00+05:30"
         }
       ]
     },
     "ANJALI-LABTECH": {
-      "gmp": 303,
+      "gmp": 258,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
+      "checked": "2026-12-21T18:50:00+05:30",
       "sources": [
         {
           "site": "ipomarket.in",
-          "gmp": 303,
-          "asOf": "2026-12-18 08:32 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 303,
-          "asOf": "2026-12-18 16:45 IST"
+          "gmp": 266,
+          "asOf": "2026-12-21T08:32:00+05:30"
         },
         {
           "site": "ipogyani.com",
-          "gmp": 307,
-          "asOf": "2026-12-18 09:04 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 303,
-          "asOf": "2026-12-18 IST"
-        },
-        {
-          "site": "ipogmptrack.in",
-          "gmp": 303,
-          "asOf": "2026-12-18"
+          "gmp": 249,
+          "asOf": "2026-12-21T17:31:00+05:30"
         }
       ]
     },
     "APAR ADVERTISERS LIMITED": {
-      "gmp": 0,
+      "gmp": 1,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
+      "checked": "2026-12-21T18:50:00+05:30",
       "sources": [
         {
           "site": "ipomarket.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 08:32 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 16:45 IST"
-        },
-        {
-          "site": "ipoguru.in",
-          "gmp": 0,
-          "asOf": "2026-12-17 09:00 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 0,
-          "asOf": "2026-12-18 IST"
-        }
-      ],
-      "note": "alphave shows no per-row time"
-    },
-    "NDRINVIT": {
-      "gmp": 0,
-      "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
-      "sources": [
-        {
-          "site": "alphave.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 16:45 IST"
+          "gmp": 1,
+          "asOf": "2026-12-21T08:32:00+05:30"
         },
         {
           "site": "ipogyani.com",
+          "gmp": 1,
+          "asOf": "2026-12-21T17:31:00+05:30"
+        }
+      ]
+    },
+    "NDRINVIT": {
+      "gmp": null,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-21T18:50:00+05:30",
+      "sources": [
+        {
+          "site": "ipogyani.com",
           "gmp": 0,
-          "asOf": "2026-12-18 09:04 IST"
+          "asOf": "2026-12-21T17:31:00+05:30"
         }
       ],
-      "note": "only 2 fresh sites; no GMP shown on ipomarket or ipotrack"
+      "note": "only 1 fresh site (ipogyani 0; ipomarket no value); gmp not changed"
     },
     "ECOFUEL": {
-      "gmp": 0,
+      "gmp": 10,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
+      "checked": "2026-12-21T18:50:00+05:30",
       "sources": [
         {
           "site": "ipomarket.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 08:32 IST"
+          "gmp": 10,
+          "asOf": "2026-12-21T08:32:00+05:30"
         },
         {
-          "site": "ipotrack.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 10:15 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 16:45 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 0,
-          "asOf": "2026-12-18 IST"
+          "site": "ipogyani.com",
+          "gmp": 10,
+          "asOf": "2026-12-21T17:31:00+05:30"
         }
       ],
-      "note": "listed as Ecofuel Systems India on ipomarket"
+      "note": "ipomarket lists it as 'Ecofuel Systems India'"
     },
     "NEPTUNE HOLIDAYS LIMITED": {
       "gmp": 0,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
+      "checked": "2026-12-21T18:50:00+05:30",
       "sources": [
         {
           "site": "ipomarket.in",
           "gmp": 0,
-          "asOf": "2026-12-18 08:32 IST"
-        },
-        {
-          "site": "ipotrack.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 10:15 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 16:45 IST"
-        },
-        {
-          "site": "gmponipo.com",
-          "gmp": 0,
-          "asOf": "2026-12-18 IST"
-        }
-      ]
-    },
-    "SUPREET-CHEMICALS": {
-      "gmp": 0,
-      "rule": "median of latest per-source values",
-      "checked": "2026-12-18T18:50:57+05:30",
-      "sources": [
-        {
-          "site": "ipotrack.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 10:15 IST"
-        },
-        {
-          "site": "alphave.in",
-          "gmp": 0,
-          "asOf": "2026-12-18 16:45 IST"
+          "asOf": "2026-12-21T08:32:00+05:30"
         },
         {
           "site": "ipogyani.com",
           "gmp": 0,
-          "asOf": "2026-12-18 09:04 IST"
+          "asOf": "2026-12-21T17:31:00+05:30"
+        }
+      ]
+    },
+    "SUPREET-CHEMICALS": {
+      "gmp": 11,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-21T18:50:00+05:30",
+      "sources": [
+        {
+          "site": "ipomarket.in",
+          "gmp": 10,
+          "asOf": "2026-12-21T08:32:00+05:30"
         },
         {
-          "site": "gmponipo.com",
-          "gmp": 3.25,
-          "asOf": "2026-12-18 IST"
+          "site": "ipogyani.com",
+          "gmp": 12,
+          "asOf": "2026-12-21T17:31:00+05:30"
         }
-      ],
-      "note": "gmponipo 3.25 vs 0 on ipogyani; median 0"
+      ]
+    },
+    "KRISHNA-BUILDSPACE": {
+      "gmp": 7,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-21T18:50:00+05:30",
+      "sources": [
+        {
+          "site": "ipomarket.in",
+          "gmp": 7,
+          "asOf": "2026-12-21T08:32:00+05:30"
+        },
+        {
+          "site": "ipogyani.com",
+          "gmp": 7,
+          "asOf": "2026-12-21T17:31:00+05:30"
+        }
+      ]
+    },
+    "SDE": {
+      "gmp": 4,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-21T18:50:00+05:30",
+      "sources": [
+        {
+          "site": "ipomarket.in",
+          "gmp": 4,
+          "asOf": "2026-12-21T08:32:00+05:30"
+        },
+        {
+          "site": "ipogyani.com",
+          "gmp": 3.75,
+          "asOf": "2026-12-21T17:31:00+05:30"
+        }
+      ]
     }
   }
 }

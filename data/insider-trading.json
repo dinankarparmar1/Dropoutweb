@@ -1,6 +1,42 @@
 {
-  "updated": "2026-12-22T10:52:28.711759Z",
+  "updated": "2026-12-22T11:22:04.470235Z",
   "rows": [
+    {
+      "date": "22-Dec-2026 16:37:43",
+      "company": "Affle 3i Limited",
+      "symbol": "AFFLE",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17565_WebXMLFile_20261222_163743263.xml"
+    },
+    {
+      "date": "22-Dec-2026 16:33:26",
+      "company": "NCL INDUSTRIES LIMITED",
+      "symbol": "NCLIND",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2568_WebXMLFile_20261222_163326419.xml"
+    },
+    {
+      "date": "22-Dec-2026 16:32:26",
+      "company": "TREJHARA SOLUTIONS LIMITED",
+      "symbol": "TREJHARA",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17085_WebXMLFile_20261222_163226792.xml"
+    },
+    {
+      "date": "22-Dec-2026 16:29:47",
+      "company": "DIAMINES & CHEMICALS LIMITED",
+      "symbol": "DIAMINESQ",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_22360_WebXMLFile_20261222_162947648.xml"
+    },
     {
       "date": "22-Dec-2026 16:21:45",
       "company": "JARO INSTITUTE OF TECHNOLOGY MANAGEMENT AND RESEARCH LIMITED",
@@ -108,42 +144,6 @@
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
       "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_19194_WebXMLFile_20261222_133753412.xml"
-    },
-    {
-      "date": "22-Dec-2026 13:37:00",
-      "company": "HI-TECH PIPES LIMITED",
-      "symbol": "HITECH",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_13489_WebXMLFile_20261222_133700692.xml"
-    },
-    {
-      "date": "22-Dec-2026 13:37:00",
-      "company": "HI-TECH PIPES LIMITED",
-      "symbol": "HITECH",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_13489_WebXMLFile_20261222_133700692.xml"
-    },
-    {
-      "date": "22-Dec-2026 13:37:00",
-      "company": "HI-TECH PIPES LIMITED",
-      "symbol": "HITECH",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_13489_WebXMLFile_20261222_133700692.xml"
-    },
-    {
-      "date": "22-Dec-2026 13:37:00",
-      "company": "HI-TECH PIPES LIMITED",
-      "symbol": "HITECH",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_13489_WebXMLFile_20261222_133700692.xml"
     },
     {
       "date": "22-Dec-2026 13:37:00",

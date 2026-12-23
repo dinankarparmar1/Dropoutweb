@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-23T11:00:02.067975Z",
+  "updated": "2026-12-23T17:13:35.757113Z",
   "sources": {
     "NSE": {
       "ok": true,
-      "ipos": 7
+      "ipos": 8
     },
     "BSE": {
       "ok": true,
-      "ipos": 5
+      "ipos": 7
     },
     "SEBI": {
       "ok": true,
@@ -41,11 +41,11 @@
       ],
       "subscriptionOfferedMissing": true,
       "subscription": {
-        "asOf": "2026-12-23T16:24:00+05:30",
+        "asOf": "2026-12-23T19:00:00+05:30",
         "total": {
           "times": null,
           "offered": null,
-          "bid": 6204000
+          "bid": 6218400
         },
         "categories": [
           {
@@ -60,7 +60,7 @@
             "label": "NII",
             "times": null,
             "offered": null,
-            "bid": 5948400
+            "bid": 5962800
           },
           {
             "key": "bnii",
@@ -74,7 +74,7 @@
             "label": "sNII (\u20b92\u201310L)",
             "times": null,
             "offered": null,
-            "bid": 2113200
+            "bid": 2127600
           }
         ],
         "offeredMissing": true,
@@ -118,10 +118,10 @@
             "snii": null,
             "bids": {
               "qib": 255600,
-              "nii": 5948400,
+              "nii": 5962800,
               "bnii": 3835200,
-              "snii": 2113200,
-              "total": 6204000
+              "snii": 2127600,
+              "total": 6218400
             }
           }
         ]
@@ -167,7 +167,7 @@
       "open": "2026-12-22",
       "close": "2026-12-24",
       "listing": "2026-12-30",
-      "subscriptionTimes": 0.98,
+      "subscriptionTimes": 1.01,
       "exchanges": [
         "NSE",
         "BSE"
@@ -179,11 +179,11 @@
       "rhpDate": "2026-12-16",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/krishna-buildspace-limited-rhp_106295.html",
       "subscription": {
-        "asOf": "2026-12-23T16:27:00+05:30",
+        "asOf": "2026-12-23T17:00:00+05:30",
         "total": {
-          "times": 0.98,
+          "times": 1.01,
           "offered": 6930000,
-          "bid": 6762580
+          "bid": 6982360
         },
         "categories": [
           {
@@ -196,30 +196,30 @@
           {
             "key": "nii",
             "label": "NII",
-            "times": 0.58,
+            "times": 0.61,
             "offered": 1485000,
-            "bid": 863720
+            "bid": 900460
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 0.55,
+            "times": 0.56,
             "offered": 990000,
-            "bid": 540650
+            "bid": 555390
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 0.65,
+            "times": 0.7,
             "offered": 495000,
-            "bid": 323070
+            "bid": 345070
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 1.13,
+            "times": 1.18,
             "offered": 3465000,
-            "bid": 3911160
+            "bid": 4094200
           }
         ],
         "history": [
@@ -234,12 +234,12 @@
           },
           {
             "date": "2026-12-23",
-            "total": 0.98,
+            "total": 1.01,
             "qib": 1.0,
-            "nii": 0.58,
-            "bnii": 0.55,
-            "snii": 0.65,
-            "retail": 1.13
+            "nii": 0.61,
+            "bnii": 0.56,
+            "snii": 0.7,
+            "retail": 1.18
           }
         ]
       },
@@ -270,11 +270,11 @@
         "BSE"
       ],
       "subscription": {
-        "asOf": "2026-12-23T16:27:00+05:30",
+        "asOf": "2026-12-23T17:00:00+05:30",
         "total": {
           "times": 0.25,
           "offered": 204458873,
-          "bid": 50234184
+          "bid": 51451146
         },
         "categories": [
           {
@@ -282,42 +282,42 @@
             "label": "QIB",
             "times": 0.0,
             "offered": 112598278,
-            "bid": 67014
+            "bid": 69156
           },
           {
             "key": "nii",
             "label": "NII",
             "times": 0.29,
             "offered": 54955643,
-            "bid": 15699024
+            "bid": 16195968
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 0.23,
+            "times": 0.24,
             "offered": 36637096,
-            "bid": 8391132
+            "bid": 8616654
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 0.4,
+            "times": 0.41,
             "offered": 18318547,
-            "bid": 7307892
+            "bid": 7579314
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 0.93,
+            "times": 0.94,
             "offered": 36637095,
-            "bid": 33894243
+            "bid": 34607223
           },
           {
             "key": "employee",
             "label": "Employee",
-            "times": 2.14,
+            "times": 2.16,
             "offered": 267857,
-            "bid": 573903
+            "bid": 578799
           }
         ],
         "history": [
@@ -336,10 +336,10 @@
             "total": 0.25,
             "qib": 0.0,
             "nii": 0.29,
-            "bnii": 0.23,
-            "snii": 0.4,
-            "retail": 0.93,
-            "employee": 2.14
+            "bnii": 0.24,
+            "snii": 0.41,
+            "retail": 0.94,
+            "employee": 2.16
           }
         ]
       },
@@ -360,7 +360,7 @@
       "open": "2026-12-22",
       "close": "2026-12-24",
       "listing": "2026-12-30",
-      "subscriptionTimes": 2.3,
+      "subscriptionTimes": 2.44,
       "exchanges": [
         "NSE",
         "BSE"
@@ -372,47 +372,47 @@
       "rhpDate": "2026-12-16",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/supreet-chemicals-limited-rhp_106294.html",
       "subscription": {
-        "asOf": "2026-12-23T16:27:00+05:30",
+        "asOf": "2026-12-23T17:00:00+05:30",
         "total": {
-          "times": 2.3,
+          "times": 2.44,
           "offered": 20895523,
-          "bid": 48078240
+          "bid": 51029475
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 1.84,
+            "times": 1.92,
             "offered": 5970149,
-            "bid": 10956750
+            "bid": 11458545
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 4.03,
+            "times": 4.39,
             "offered": 4477612,
-            "bid": 18023355
+            "bid": 19646445
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 4.78,
+            "times": 5.23,
             "offered": 2985075,
-            "bid": 14255955
+            "bid": 15622530
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 2.52,
+            "times": 2.7,
             "offered": 1492537,
-            "bid": 3767400
+            "bid": 4023915
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 1.83,
+            "times": 1.91,
             "offered": 10447762,
-            "bid": 19098135
+            "bid": 19924485
           }
         ],
         "history": [
@@ -427,12 +427,12 @@
           },
           {
             "date": "2026-12-23",
-            "total": 2.3,
-            "qib": 1.84,
-            "nii": 4.03,
-            "bnii": 4.78,
-            "snii": 2.52,
-            "retail": 1.83
+            "total": 2.44,
+            "qib": 1.92,
+            "nii": 4.39,
+            "bnii": 5.23,
+            "snii": 2.7,
+            "retail": 1.91
           }
         ]
       },
@@ -464,9 +464,37 @@
       "status": "Upcoming"
     },
     {
+      "key": "OSWAL-CABLES",
+      "symbol": "OSWALCABLE",
+      "bseCode": "OSWAL CABLES LIMITED",
+      "name": "Oswal Cables Limited",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": 100,
+      "priceHigh": 106,
+      "lotSize": 141,
+      "issueSizeCr": 300.0,
+      "open": "2026-12-28",
+      "close": "2026-12-30",
+      "listing": "2027-01-04",
+      "subscriptionTimes": null,
+      "exchanges": [
+        "NSE",
+        "BSE"
+      ],
+      "sources": [
+        "NSE",
+        "BSE"
+      ],
+      "rhpDate": "2026-12-21",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oswal-cables-limited-rhp_106412.html",
+      "listingEstimated": true,
+      "status": "Upcoming"
+    },
+    {
       "key": "SFIL",
       "symbol": "SFIL",
-      "bseCode": null,
+      "bseCode": "SHRIRAM FOOD INDUSTRY LIMITED",
       "name": "Shriram Food Industry Limited",
       "type": "Mainboard",
       "series": "EQ",
@@ -479,10 +507,12 @@
       "listing": "2027-01-04",
       "subscriptionTimes": null,
       "exchanges": [
-        "NSE"
+        "NSE",
+        "BSE"
       ],
       "sources": [
-        "NSE"
+        "NSE",
+        "BSE"
       ],
       "rhpDate": "2026-12-23",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/shriram-food-industry-limited-red-herring-prospectus_106436.html",
@@ -513,30 +543,6 @@
         "BSE"
       ],
       "listingEstimated": true,
-      "status": "Upcoming"
-    },
-    {
-      "key": "OSWAL-CABLES",
-      "symbol": null,
-      "bseCode": null,
-      "name": "Oswal Cables Limited",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": null,
-      "priceHigh": null,
-      "lotSize": null,
-      "issueSizeCr": null,
-      "open": null,
-      "close": null,
-      "listing": null,
-      "subscriptionTimes": null,
-      "exchanges": [],
-      "sources": [
-        "SEBI"
-      ],
-      "rhpDate": "2026-12-21",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oswal-cables-limited-rhp_106412.html",
-      "rhpOnly": true,
       "status": "Upcoming"
     },
     {

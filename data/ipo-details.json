@@ -1,337 +1,23 @@
 {
-  "updated": "2026-12-24T17:14:33.856229Z",
+  "updated": "2026-12-24T19:30:38.833279Z",
   "sources": {
     "NSE": {
       "ok": true,
-      "ipos": 7
+      "ipos": 4
     },
     "BSE": {
       "ok": true,
-      "ipos": 6
+      "ipos": 3
     },
     "SEBI": {
       "ok": true,
-      "ipos": 9
+      "ipos": 7
     }
   },
   "holidays": [
     "2026-12-25"
   ],
   "ipos": [
-    {
-      "key": "KRISHNA-BUILDSPACE",
-      "symbol": "KBUILD",
-      "bseCode": "KRISHNA BUILDSPACE LIMITED",
-      "name": "Krishna Buildspace Limited",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": 129,
-      "priceHigh": 136,
-      "lotSize": 110,
-      "issueSizeCr": null,
-      "open": "2026-12-22",
-      "close": "2026-12-24",
-      "listing": "2026-12-30",
-      "subscriptionTimes": 6.52,
-      "exchanges": [
-        "NSE",
-        "BSE"
-      ],
-      "sources": [
-        "NSE",
-        "BSE"
-      ],
-      "rhpDate": "2026-12-16",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/krishna-buildspace-limited-rhp_106295.html",
-      "subscription": {
-        "asOf": "2026-12-24T19:00:00+05:30",
-        "total": {
-          "times": 6.52,
-          "offered": 6930000,
-          "bid": 45167100
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": 1.9,
-            "offered": 1980000,
-            "bid": 3770800
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": 10.03,
-            "offered": 1485000,
-            "bid": 14896860
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": 7.95,
-            "offered": 990000,
-            "bid": 7865770
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": 14.2,
-            "offered": 495000,
-            "bid": 7031090
-          },
-          {
-            "key": "retail",
-            "label": "Retail",
-            "times": 7.65,
-            "offered": 3465000,
-            "bid": 26499440
-          }
-        ],
-        "history": [
-          {
-            "date": "2026-12-22",
-            "total": 0.53,
-            "qib": 0.74,
-            "nii": 0.27,
-            "bnii": 0.35,
-            "snii": 0.12,
-            "retail": 0.51
-          },
-          {
-            "date": "2026-12-23",
-            "total": 1.01,
-            "qib": 1.0,
-            "nii": 0.61,
-            "bnii": 0.56,
-            "snii": 0.7,
-            "retail": 1.18
-          },
-          {
-            "date": "2026-12-24",
-            "total": 6.52,
-            "qib": 1.9,
-            "nii": 10.03,
-            "bnii": 7.95,
-            "snii": 14.2,
-            "retail": 7.65
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Open"
-    },
-    {
-      "key": "SDE",
-      "symbol": "SDE",
-      "bseCode": "SAGAR DEFENCE ENGINEERING LIMITED",
-      "name": "Sagar Defence Engineering Limited",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": 93,
-      "priceHigh": 98,
-      "lotSize": 153,
-      "issueSizeCr": 1200.0,
-      "open": "2026-12-22",
-      "close": "2026-12-24",
-      "listing": "2026-12-30",
-      "subscriptionTimes": 1.74,
-      "exchanges": [
-        "NSE",
-        "BSE"
-      ],
-      "sources": [
-        "NSE",
-        "BSE"
-      ],
-      "subscription": {
-        "asOf": "2026-12-24T19:00:00+05:30",
-        "total": {
-          "times": 1.74,
-          "offered": 204458873,
-          "bid": 356170995
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": 1.4,
-            "offered": 112598278,
-            "bid": 157162365
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": 1.73,
-            "offered": 54955643,
-            "bid": 94932216
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": 1.35,
-            "offered": 36637096,
-            "bid": 49284513
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": 2.49,
-            "offered": 18318547,
-            "bid": 45647703
-          },
-          {
-            "key": "retail",
-            "label": "Retail",
-            "times": 2.81,
-            "offered": 36637095,
-            "bid": 103094154
-          },
-          {
-            "key": "employee",
-            "label": "Employee",
-            "times": 3.67,
-            "offered": 267857,
-            "bid": 982260
-          }
-        ],
-        "history": [
-          {
-            "date": "2026-12-22",
-            "total": 0.1,
-            "qib": 0.0,
-            "nii": 0.1,
-            "bnii": 0.07,
-            "snii": 0.15,
-            "retail": 0.4,
-            "employee": 1.54
-          },
-          {
-            "date": "2026-12-23",
-            "total": 0.25,
-            "qib": 0.0,
-            "nii": 0.29,
-            "bnii": 0.24,
-            "snii": 0.41,
-            "retail": 0.94,
-            "employee": 2.16
-          },
-          {
-            "date": "2026-12-24",
-            "total": 1.74,
-            "qib": 1.4,
-            "nii": 1.73,
-            "bnii": 1.35,
-            "snii": 2.49,
-            "retail": 2.81,
-            "employee": 3.67
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Open"
-    },
-    {
-      "key": "SUPREET-CHEMICALS",
-      "symbol": "SUPREET",
-      "bseCode": "SUPREET CHEMICALS LIMITED",
-      "name": "Supreet Chemicals Limited",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": 134,
-      "priceHigh": 142,
-      "lotSize": 105,
-      "issueSizeCr": 400.0,
-      "open": "2026-12-22",
-      "close": "2026-12-24",
-      "listing": "2026-12-30",
-      "subscriptionTimes": 42.69,
-      "exchanges": [
-        "NSE",
-        "BSE"
-      ],
-      "sources": [
-        "NSE",
-        "BSE"
-      ],
-      "rhpDate": "2026-12-16",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/supreet-chemicals-limited-rhp_106294.html",
-      "subscription": {
-        "asOf": "2026-12-24T19:00:00+05:30",
-        "total": {
-          "times": 42.69,
-          "offered": 20895523,
-          "bid": 891996840
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": 27.38,
-            "offered": 5970149,
-            "bid": 163460850
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": 118.52,
-            "offered": 4477612,
-            "bid": 530669055
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": 141.46,
-            "offered": 2985075,
-            "bid": 422260230
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": 72.63,
-            "offered": 1492537,
-            "bid": 108408825
-          },
-          {
-            "key": "retail",
-            "label": "Retail",
-            "times": 18.94,
-            "offered": 10447762,
-            "bid": 197866935
-          }
-        ],
-        "history": [
-          {
-            "date": "2026-12-22",
-            "total": 0.76,
-            "qib": 1.34,
-            "nii": 0.64,
-            "bnii": 0.75,
-            "snii": 0.41,
-            "retail": 0.48
-          },
-          {
-            "date": "2026-12-23",
-            "total": 2.44,
-            "qib": 1.92,
-            "nii": 4.39,
-            "bnii": 5.23,
-            "snii": 2.7,
-            "retail": 1.91
-          },
-          {
-            "date": "2026-12-24",
-            "total": 42.69,
-            "qib": 27.38,
-            "nii": 118.52,
-            "bnii": 141.46,
-            "snii": 72.63,
-            "retail": 18.94
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Open"
-    },
     {
       "key": "CONCEPTIA",
       "symbol": "CONCEPTIA",
@@ -771,20 +457,20 @@
       "status": "Closed"
     },
     {
-      "key": "SILLVERTON-INDUSTRIES",
-      "symbol": "SILLVERTON",
-      "bseCode": "SILLVERTON INDUSTRIES LIMITED",
-      "name": "Sillverton Industries Limited",
+      "key": "KRISHNA-BUILDSPACE",
+      "symbol": "KBUILD",
+      "bseCode": "KRISHNA BUILDSPACE LIMITED",
+      "name": "Krishna Buildspace Limited",
       "type": "Mainboard",
       "series": "EQ",
-      "priceLow": 68,
-      "priceHigh": 72,
-      "lotSize": 208,
-      "issueSizeCr": 255.8,
-      "open": "2026-12-16",
-      "close": "2026-12-18",
-      "listing": "2026-12-23",
-      "subscriptionTimes": 7.48,
+      "priceLow": 129,
+      "priceHigh": 136,
+      "lotSize": 110,
+      "issueSizeCr": null,
+      "open": "2026-12-22",
+      "close": "2026-12-24",
+      "listing": "2026-12-30",
+      "subscriptionTimes": 6.52,
       "exchanges": [
         "NSE",
         "BSE"
@@ -793,100 +479,100 @@
         "NSE",
         "BSE"
       ],
-      "rhpDate": "2026-12-11",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/sillverton-industries-limited-rhp_106247.html",
+      "rhpDate": "2026-12-16",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/krishna-buildspace-limited-rhp_106295.html",
       "subscription": {
-        "asOf": "2026-12-18T19:00:00+05:30",
+        "asOf": "2026-12-24T19:00:00+05:30",
         "total": {
-          "times": 7.48,
-          "offered": 42367648,
-          "bid": 316807088
+          "times": 6.52,
+          "offered": 6930000,
+          "bid": 45167100
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 3.23,
-            "offered": 11808823,
-            "bid": 38100400
+            "times": 1.9,
+            "offered": 1980000,
+            "bid": 3770800
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 16.18,
-            "offered": 9167648,
-            "bid": 148348512
+            "times": 10.03,
+            "offered": 1485000,
+            "bid": 14896860
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 17.55,
-            "offered": 6111766,
-            "bid": 107232944
+            "times": 7.95,
+            "offered": 990000,
+            "bid": 7865770
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 13.45,
-            "offered": 3055882,
-            "bid": 41115568
+            "times": 14.2,
+            "offered": 495000,
+            "bid": 7031090
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 6.09,
-            "offered": 21391177,
-            "bid": 130358176
+            "times": 7.65,
+            "offered": 3465000,
+            "bid": 26499440
           }
         ],
         "history": [
           {
-            "date": "2026-12-16",
-            "total": 1.06,
-            "qib": 0.75,
-            "nii": 2.47,
-            "bnii": 3.26,
-            "snii": 0.89,
-            "retail": 0.62
+            "date": "2026-12-22",
+            "total": 0.53,
+            "qib": 0.74,
+            "nii": 0.27,
+            "bnii": 0.35,
+            "snii": 0.12,
+            "retail": 0.51
           },
           {
-            "date": "2026-12-17",
-            "total": 2.21,
-            "qib": 1.64,
-            "nii": 3.78,
-            "bnii": 4.37,
-            "snii": 2.6,
-            "retail": 1.86
+            "date": "2026-12-23",
+            "total": 1.01,
+            "qib": 1.0,
+            "nii": 0.61,
+            "bnii": 0.56,
+            "snii": 0.7,
+            "retail": 1.18
           },
           {
-            "date": "2026-12-18",
-            "total": 7.48,
-            "qib": 3.23,
-            "nii": 16.18,
-            "bnii": 17.55,
-            "snii": 13.45,
-            "retail": 6.09
+            "date": "2026-12-24",
+            "total": 6.52,
+            "qib": 1.9,
+            "nii": 10.03,
+            "bnii": 7.95,
+            "snii": 14.2,
+            "retail": 7.65
           }
         ]
       },
       "listingEstimated": true,
-      "status": "Listed"
+      "status": "Closed"
     },
     {
-      "key": "SVATANTRA-MICROFIN",
-      "symbol": "SVATANTRA",
-      "bseCode": "SVATANTRA MICROFIN LIMITED",
-      "name": "Svatantra Microfin Limited",
+      "key": "SDE",
+      "symbol": "SDE",
+      "bseCode": "SAGAR DEFENCE ENGINEERING LIMITED",
+      "name": "Sagar Defence Engineering Limited",
       "type": "Mainboard",
       "series": "EQ",
-      "priceLow": 104,
-      "priceHigh": 110,
-      "lotSize": 136,
-      "issueSizeCr": 1365.0,
-      "open": "2026-12-16",
-      "close": "2026-12-18",
-      "listing": "2026-12-23",
-      "subscriptionTimes": 2.31,
+      "priceLow": 93,
+      "priceHigh": 98,
+      "lotSize": 153,
+      "issueSizeCr": 1200.0,
+      "open": "2026-12-22",
+      "close": "2026-12-24",
+      "listing": "2026-12-30",
+      "subscriptionTimes": 1.74,
       "exchanges": [
         "NSE",
         "BSE"
@@ -895,94 +581,194 @@
         "NSE",
         "BSE"
       ],
-      "rhpDate": "2026-12-11",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/svatantra-microfin-limited-rhp_106218.html",
       "subscription": {
-        "asOf": "2026-12-18T19:00:00+05:30",
+        "asOf": "2026-12-24T19:00:00+05:30",
         "total": {
-          "times": 2.31,
-          "offered": 142828578,
-          "bid": 330417576
+          "times": 1.74,
+          "offered": 204458873,
+          "bid": 356170995
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 5.06,
-            "offered": 40440384,
-            "bid": 204775744
+            "times": 1.4,
+            "offered": 112598278,
+            "bid": 157162365
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 1.59,
-            "offered": 30330288,
-            "bid": 48308696
+            "times": 1.73,
+            "offered": 54955643,
+            "bid": 94932216
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 1.52,
-            "offered": 20220192,
-            "bid": 30776800
+            "times": 1.35,
+            "offered": 36637096,
+            "bid": 49284513
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 1.73,
-            "offered": 10110096,
-            "bid": 17531896
+            "times": 2.49,
+            "offered": 18318547,
+            "bid": 45647703
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 1.07,
-            "offered": 70770672,
-            "bid": 75712968
+            "times": 2.81,
+            "offered": 36637095,
+            "bid": 103094154
           },
           {
             "key": "employee",
             "label": "Employee",
-            "times": 1.26,
-            "offered": 1287234,
-            "bid": 1620168
+            "times": 3.67,
+            "offered": 267857,
+            "bid": 982260
           }
         ],
         "history": [
           {
-            "date": "2026-12-16",
-            "total": 0.37,
-            "qib": 1.07,
-            "nii": 0.05,
-            "bnii": 0.03,
-            "snii": 0.09,
-            "retail": 0.11,
-            "employee": 0.37
+            "date": "2026-12-22",
+            "total": 0.1,
+            "qib": 0.0,
+            "nii": 0.1,
+            "bnii": 0.07,
+            "snii": 0.15,
+            "retail": 0.4,
+            "employee": 1.54
           },
           {
-            "date": "2026-12-17",
-            "total": 0.47,
-            "qib": 1.08,
-            "nii": 0.15,
-            "bnii": 0.11,
-            "snii": 0.24,
-            "retail": 0.25,
-            "employee": 0.68
+            "date": "2026-12-23",
+            "total": 0.25,
+            "qib": 0.0,
+            "nii": 0.29,
+            "bnii": 0.24,
+            "snii": 0.41,
+            "retail": 0.94,
+            "employee": 2.16
           },
           {
-            "date": "2026-12-18",
-            "total": 2.31,
-            "qib": 5.06,
-            "nii": 1.59,
-            "bnii": 1.52,
-            "snii": 1.73,
-            "retail": 1.07,
-            "employee": 1.26
+            "date": "2026-12-24",
+            "total": 1.74,
+            "qib": 1.4,
+            "nii": 1.73,
+            "bnii": 1.35,
+            "snii": 2.49,
+            "retail": 2.81,
+            "employee": 3.67
           }
         ]
       },
       "listingEstimated": true,
-      "status": "Listed"
+      "status": "Closed"
+    },
+    {
+      "key": "SUPREET-CHEMICALS",
+      "symbol": "SUPREET",
+      "bseCode": "SUPREET CHEMICALS LIMITED",
+      "name": "Supreet Chemicals Limited",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": 134,
+      "priceHigh": 142,
+      "lotSize": 105,
+      "issueSizeCr": 400.0,
+      "open": "2026-12-22",
+      "close": "2026-12-24",
+      "listing": "2026-12-30",
+      "subscriptionTimes": 42.69,
+      "exchanges": [
+        "NSE",
+        "BSE"
+      ],
+      "sources": [
+        "NSE",
+        "BSE"
+      ],
+      "rhpDate": "2026-12-16",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/supreet-chemicals-limited-rhp_106294.html",
+      "subscription": {
+        "asOf": "2026-12-24T19:00:00+05:30",
+        "total": {
+          "times": 42.69,
+          "offered": 20895523,
+          "bid": 891996840
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 27.38,
+            "offered": 5970149,
+            "bid": 163460850
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 118.52,
+            "offered": 4477612,
+            "bid": 530669055
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 141.46,
+            "offered": 2985075,
+            "bid": 422260230
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 72.63,
+            "offered": 1492537,
+            "bid": 108408825
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 18.94,
+            "offered": 10447762,
+            "bid": 197866935
+          }
+        ],
+        "history": [
+          {
+            "date": "2026-12-22",
+            "total": 0.76,
+            "qib": 1.34,
+            "nii": 0.64,
+            "bnii": 0.75,
+            "snii": 0.41,
+            "retail": 0.48
+          },
+          {
+            "date": "2026-12-23",
+            "total": 2.44,
+            "qib": 1.92,
+            "nii": 4.39,
+            "bnii": 5.23,
+            "snii": 2.7,
+            "retail": 1.91
+          },
+          {
+            "date": "2026-12-24",
+            "total": 42.69,
+            "qib": 27.38,
+            "nii": 118.52,
+            "bnii": 141.46,
+            "snii": 72.63,
+            "retail": 18.94
+          }
+        ]
+      },
+      "listingEstimated": true,
+      "status": "Closed"
     },
     {
       "key": "APPL-CONTAINERS",
@@ -1614,8 +1400,16 @@
       "date": "2026-12-16"
     },
     {
+      "name": "sillverton industries",
+      "date": "2026-12-25"
+    },
+    {
       "name": "social worth technologies",
       "date": "2026-12-21"
+    },
+    {
+      "name": "svatantra microfin",
+      "date": "2026-12-25"
     },
     {
       "name": "swara baby products",

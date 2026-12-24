@@ -1,6 +1,60 @@
 {
-  "updated": "2026-12-24T10:58:54.861718Z",
+  "updated": "2026-12-24T11:22:09.576587Z",
   "rows": [
+    {
+      "date": "24-Dec-2026 16:50:58",
+      "company": "PRANAV CONSTRUCTIONS LIMITED",
+      "symbol": "PRANAV",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_25529_WebXMLFile_20261224_165058289.xml"
+    },
+    {
+      "date": "24-Dec-2026 16:39:02",
+      "company": "Neogen Chemicals Limited",
+      "symbol": "NEOGEN",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17441_WebXMLFile_20261224_163902613.xml"
+    },
+    {
+      "date": "24-Dec-2026 16:37:09",
+      "company": "Neogen Chemicals Limited",
+      "symbol": "NEOGEN",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17441_WebXMLFile_20261224_163709609.xml"
+    },
+    {
+      "date": "24-Dec-2026 16:35:00",
+      "company": "MOTHERSON SUMI WIRING INDIA LIMITED",
+      "symbol": "MSUMI",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_20422_WebXMLFile_20261224_163500846.xml"
+    },
+    {
+      "date": "24-Dec-2026 16:33:26",
+      "company": "APCOTEX INDUSTRIES LIMITED",
+      "symbol": "APCOTEXIND",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_519_WebXMLFile_20261224_163326835.xml"
+    },
+    {
+      "date": "24-Dec-2026 16:30:55",
+      "company": "STAR CEMENT LIMITED",
+      "symbol": "STARCEMENT",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15239_WebXMLFile_20261224_163055806.xml"
+    },
     {
       "date": "24-Dec-2026 16:27:22",
       "company": "TOKYO PLAST INTERNATIONAL LIMITED",
@@ -117,60 +171,6 @@
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
       "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_23651_WebXMLFile_20261224_150545310.xml"
-    },
-    {
-      "date": "24-Dec-2026 14:46:37",
-      "company": "MANGALAM GLOBAL ENTERPRISE LIMITED",
-      "symbol": "MGEL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17639_WebXMLFile_20261224_144637719.xml"
-    },
-    {
-      "date": "24-Dec-2026 14:46:37",
-      "company": "MANGALAM GLOBAL ENTERPRISE LIMITED",
-      "symbol": "MGEL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17639_WebXMLFile_20261224_144637719.xml"
-    },
-    {
-      "date": "24-Dec-2026 14:46:37",
-      "company": "MANGALAM GLOBAL ENTERPRISE LIMITED",
-      "symbol": "MGEL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17639_WebXMLFile_20261224_144637719.xml"
-    },
-    {
-      "date": "24-Dec-2026 14:46:37",
-      "company": "MANGALAM GLOBAL ENTERPRISE LIMITED",
-      "symbol": "MGEL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17639_WebXMLFile_20261224_144637719.xml"
-    },
-    {
-      "date": "24-Dec-2026 14:46:37",
-      "company": "MANGALAM GLOBAL ENTERPRISE LIMITED",
-      "symbol": "MGEL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17639_WebXMLFile_20261224_144637719.xml"
-    },
-    {
-      "date": "24-Dec-2026 14:46:37",
-      "company": "MANGALAM GLOBAL ENTERPRISE LIMITED",
-      "symbol": "MGEL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17639_WebXMLFile_20261224_144637719.xml"
     },
     {
       "date": "24-Dec-2026 14:46:37",

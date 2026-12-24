@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T10:59:21.803263Z",
+  "updated": "2026-12-24T17:14:33.856229Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -32,7 +32,7 @@
       "open": "2026-12-22",
       "close": "2026-12-24",
       "listing": "2026-12-30",
-      "subscriptionTimes": 6.23,
+      "subscriptionTimes": 6.52,
       "exchanges": [
         "NSE",
         "BSE"
@@ -44,11 +44,11 @@
       "rhpDate": "2026-12-16",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/krishna-buildspace-limited-rhp_106295.html",
       "subscription": {
-        "asOf": "2026-12-24T16:27:00+05:30",
+        "asOf": "2026-12-24T19:00:00+05:30",
         "total": {
-          "times": 6.23,
+          "times": 6.52,
           "offered": 6930000,
-          "bid": 43157180
+          "bid": 45167100
         },
         "categories": [
           {
@@ -61,9 +61,9 @@
           {
             "key": "nii",
             "label": "NII",
-            "times": 9.94,
+            "times": 10.03,
             "offered": 1485000,
-            "bid": 14765960
+            "bid": 14896860
           },
           {
             "key": "bnii",
@@ -75,16 +75,16 @@
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 13.94,
+            "times": 14.2,
             "offered": 495000,
-            "bid": 6900190
+            "bid": 7031090
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 7.11,
+            "times": 7.65,
             "offered": 3465000,
-            "bid": 24620420
+            "bid": 26499440
           }
         ],
         "history": [
@@ -108,12 +108,12 @@
           },
           {
             "date": "2026-12-24",
-            "total": 6.23,
+            "total": 6.52,
             "qib": 1.9,
-            "nii": 9.94,
+            "nii": 10.03,
             "bnii": 7.95,
-            "snii": 13.94,
-            "retail": 7.11
+            "snii": 14.2,
+            "retail": 7.65
           }
         ]
       },
@@ -134,7 +134,7 @@
       "open": "2026-12-22",
       "close": "2026-12-24",
       "listing": "2026-12-30",
-      "subscriptionTimes": 1.71,
+      "subscriptionTimes": 1.74,
       "exchanges": [
         "NSE",
         "BSE"
@@ -144,11 +144,11 @@
         "BSE"
       ],
       "subscription": {
-        "asOf": "2026-12-24T16:27:00+05:30",
+        "asOf": "2026-12-24T19:00:00+05:30",
         "total": {
-          "times": 1.71,
+          "times": 1.74,
           "offered": 204458873,
-          "bid": 349241931
+          "bid": 356170995
         },
         "categories": [
           {
@@ -161,9 +161,9 @@
           {
             "key": "nii",
             "label": "NII",
-            "times": 1.7,
+            "times": 1.73,
             "offered": 54955643,
-            "bid": 93612132
+            "bid": 94932216
           },
           {
             "key": "bnii",
@@ -175,23 +175,23 @@
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 2.42,
+            "times": 2.49,
             "offered": 18318547,
-            "bid": 44327619
+            "bid": 45647703
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 2.66,
+            "times": 2.81,
             "offered": 36637095,
-            "bid": 97501698
+            "bid": 103094154
           },
           {
             "key": "employee",
             "label": "Employee",
-            "times": 3.61,
+            "times": 3.67,
             "offered": 267857,
-            "bid": 965736
+            "bid": 982260
           }
         ],
         "history": [
@@ -217,13 +217,13 @@
           },
           {
             "date": "2026-12-24",
-            "total": 1.71,
+            "total": 1.74,
             "qib": 1.4,
-            "nii": 1.7,
+            "nii": 1.73,
             "bnii": 1.35,
-            "snii": 2.42,
-            "retail": 2.66,
-            "employee": 3.61
+            "snii": 2.49,
+            "retail": 2.81,
+            "employee": 3.67
           }
         ]
       },
@@ -244,7 +244,7 @@
       "open": "2026-12-22",
       "close": "2026-12-24",
       "listing": "2026-12-30",
-      "subscriptionTimes": 41.84,
+      "subscriptionTimes": 42.69,
       "exchanges": [
         "NSE",
         "BSE"
@@ -256,11 +256,11 @@
       "rhpDate": "2026-12-16",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/supreet-chemicals-limited-rhp_106294.html",
       "subscription": {
-        "asOf": "2026-12-24T16:27:00+05:30",
+        "asOf": "2026-12-24T19:00:00+05:30",
         "total": {
-          "times": 41.84,
+          "times": 42.69,
           "offered": 20895523,
-          "bid": 874249425
+          "bid": 891996840
         },
         "categories": [
           {
@@ -273,9 +273,9 @@
           {
             "key": "nii",
             "label": "NII",
-            "times": 118.0,
+            "times": 118.52,
             "offered": 4477612,
-            "bid": 528365250
+            "bid": 530669055
           },
           {
             "key": "bnii",
@@ -287,16 +287,16 @@
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 71.09,
+            "times": 72.63,
             "offered": 1492537,
-            "bid": 106105020
+            "bid": 108408825
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 17.46,
+            "times": 18.94,
             "offered": 10447762,
-            "bid": 182423325
+            "bid": 197866935
           }
         ],
         "history": [
@@ -320,12 +320,12 @@
           },
           {
             "date": "2026-12-24",
-            "total": 41.84,
+            "total": 42.69,
             "qib": 27.38,
-            "nii": 118.0,
+            "nii": 118.52,
             "bnii": 141.46,
-            "snii": 71.09,
-            "retail": 17.46
+            "snii": 72.63,
+            "retail": 18.94
           }
         ]
       },

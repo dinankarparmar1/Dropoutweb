@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T19:35:02.699946Z",
+  "updated": "2026-12-24T10:59:21.803263Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -32,7 +32,7 @@
       "open": "2026-12-22",
       "close": "2026-12-24",
       "listing": "2026-12-30",
-      "subscriptionTimes": 1.01,
+      "subscriptionTimes": 6.23,
       "exchanges": [
         "NSE",
         "BSE"
@@ -44,47 +44,47 @@
       "rhpDate": "2026-12-16",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/krishna-buildspace-limited-rhp_106295.html",
       "subscription": {
-        "asOf": "2026-12-23T17:00:00+05:30",
+        "asOf": "2026-12-24T16:27:00+05:30",
         "total": {
-          "times": 1.01,
+          "times": 6.23,
           "offered": 6930000,
-          "bid": 6982360
+          "bid": 43157180
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 1.0,
+            "times": 1.9,
             "offered": 1980000,
-            "bid": 1987700
+            "bid": 3770800
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 0.61,
+            "times": 9.94,
             "offered": 1485000,
-            "bid": 900460
+            "bid": 14765960
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 0.56,
+            "times": 7.95,
             "offered": 990000,
-            "bid": 555390
+            "bid": 7865770
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 0.7,
+            "times": 13.94,
             "offered": 495000,
-            "bid": 345070
+            "bid": 6900190
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 1.18,
+            "times": 7.11,
             "offered": 3465000,
-            "bid": 4094200
+            "bid": 24620420
           }
         ],
         "history": [
@@ -105,6 +105,15 @@
             "bnii": 0.56,
             "snii": 0.7,
             "retail": 1.18
+          },
+          {
+            "date": "2026-12-24",
+            "total": 6.23,
+            "qib": 1.9,
+            "nii": 9.94,
+            "bnii": 7.95,
+            "snii": 13.94,
+            "retail": 7.11
           }
         ]
       },
@@ -125,7 +134,7 @@
       "open": "2026-12-22",
       "close": "2026-12-24",
       "listing": "2026-12-30",
-      "subscriptionTimes": 0.25,
+      "subscriptionTimes": 1.71,
       "exchanges": [
         "NSE",
         "BSE"
@@ -135,54 +144,54 @@
         "BSE"
       ],
       "subscription": {
-        "asOf": "2026-12-23T17:00:00+05:30",
+        "asOf": "2026-12-24T16:27:00+05:30",
         "total": {
-          "times": 0.25,
+          "times": 1.71,
           "offered": 204458873,
-          "bid": 51451146
+          "bid": 349241931
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 0.0,
+            "times": 1.4,
             "offered": 112598278,
-            "bid": 69156
+            "bid": 157162365
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 0.29,
+            "times": 1.7,
             "offered": 54955643,
-            "bid": 16195968
+            "bid": 93612132
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 0.24,
+            "times": 1.35,
             "offered": 36637096,
-            "bid": 8616654
+            "bid": 49284513
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 0.41,
+            "times": 2.42,
             "offered": 18318547,
-            "bid": 7579314
+            "bid": 44327619
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 0.94,
+            "times": 2.66,
             "offered": 36637095,
-            "bid": 34607223
+            "bid": 97501698
           },
           {
             "key": "employee",
             "label": "Employee",
-            "times": 2.16,
+            "times": 3.61,
             "offered": 267857,
-            "bid": 578799
+            "bid": 965736
           }
         ],
         "history": [
@@ -205,6 +214,16 @@
             "snii": 0.41,
             "retail": 0.94,
             "employee": 2.16
+          },
+          {
+            "date": "2026-12-24",
+            "total": 1.71,
+            "qib": 1.4,
+            "nii": 1.7,
+            "bnii": 1.35,
+            "snii": 2.42,
+            "retail": 2.66,
+            "employee": 3.61
           }
         ]
       },
@@ -225,7 +244,7 @@
       "open": "2026-12-22",
       "close": "2026-12-24",
       "listing": "2026-12-30",
-      "subscriptionTimes": 2.44,
+      "subscriptionTimes": 41.84,
       "exchanges": [
         "NSE",
         "BSE"
@@ -237,47 +256,47 @@
       "rhpDate": "2026-12-16",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/supreet-chemicals-limited-rhp_106294.html",
       "subscription": {
-        "asOf": "2026-12-23T17:00:00+05:30",
+        "asOf": "2026-12-24T16:27:00+05:30",
         "total": {
-          "times": 2.44,
+          "times": 41.84,
           "offered": 20895523,
-          "bid": 51029475
+          "bid": 874249425
         },
         "categories": [
           {
             "key": "qib",
             "label": "QIB",
-            "times": 1.92,
+            "times": 27.38,
             "offered": 5970149,
-            "bid": 11458545
+            "bid": 163460850
           },
           {
             "key": "nii",
             "label": "NII",
-            "times": 4.39,
+            "times": 118.0,
             "offered": 4477612,
-            "bid": 19646445
+            "bid": 528365250
           },
           {
             "key": "bnii",
             "label": "bNII (> \u20b910L)",
-            "times": 5.23,
+            "times": 141.46,
             "offered": 2985075,
-            "bid": 15622530
+            "bid": 422260230
           },
           {
             "key": "snii",
             "label": "sNII (\u20b92\u201310L)",
-            "times": 2.7,
+            "times": 71.09,
             "offered": 1492537,
-            "bid": 4023915
+            "bid": 106105020
           },
           {
             "key": "retail",
             "label": "Retail",
-            "times": 1.91,
+            "times": 17.46,
             "offered": 10447762,
-            "bid": 19924485
+            "bid": 182423325
           }
         ],
         "history": [
@@ -298,6 +317,15 @@
             "bnii": 5.23,
             "snii": 2.7,
             "retail": 1.91
+          },
+          {
+            "date": "2026-12-24",
+            "total": 41.84,
+            "qib": 27.38,
+            "nii": 118.0,
+            "bnii": 141.46,
+            "snii": 71.09,
+            "retail": 17.46
           }
         ]
       },

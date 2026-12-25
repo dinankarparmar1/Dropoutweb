@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#07070a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'none'">
+<title>Jarvis</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#07070a;--raise:#141419;--line:#2b2a26;--text:#f1eee6;--mute:#a39e92;--gold:#d4af37}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--raise);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);border-color:var(--gold);color:#14110a;font-weight:600}
+button:disabled{opacity:.45}
+.ic{width:44px;padding:0;flex:none;display:grid;place-items:center}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+header h1{font-size:19px;margin:0;flex:1;font-weight:650}
+.on{color:var(--gold);border-color:var(--gold)}
+#modes{display:flex;gap:6px;padding:0 14px 10px;border-bottom:1px solid var(--line)}
+#modes button{flex:1;min-height:40px;padding:0 4px;font-size:14.5px}
+#log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.m{max-width:min(100%,680px);overflow-wrap:anywhere}
+.m.u{align-self:flex-end;background:var(--raise);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:9px 13px;max-width:85%;white-space:pre-wrap}
+.m.u img{display:block;max-width:180px;max-height:180px;border-radius:9px;margin-bottom:6px}
+.m p{margin:0 0 9px}.m p:last-child{margin:0}.m ul,.m ol{margin:0 0 9px;padding-left:22px}.m h3{font-size:16px;margin:10px 0 4px}
+.m code{background:var(--raise);padding:1px 5px;border-radius:5px;font-size:14px}.m pre{background:var(--raise);padding:10px;border-radius:10px;overflow-x:auto}.m pre code{padding:0}
+.m.err{color:#ffb4a3}
+.act{border:1px solid var(--gold);border-radius:14px;padding:12px;margin-top:8px}
+.act p{margin:0 0 10px}.act a,.act button{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--gold);color:#14110a;font-weight:600;text-decoration:none;border:0}
+#hello{margin:auto 0;color:var(--mute)}#hello h2{color:var(--text);font-size:23px;line-height:1.3;margin:0 0 14px;text-wrap:balance}
+#hello button{display:block;width:100%;text-align:left;margin-top:8px;color:var(--text);padding:10px 14px;line-height:1.4}
+#prev{display:flex;align-items:center;gap:10px;padding:8px 14px 0;font-size:14px;color:var(--mute)}#prev img{height:52px;border-radius:8px}#prev span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+form#f{display:flex;gap:7px;align-items:flex-end;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#q{flex:1;min-width:0;resize:none;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:9px 12px;height:44px;max-height:130px}
+#cam,#set{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column}
+#cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+#cam div{display:flex;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}#cam div button{flex:1;padding:0 6px}
+#set{overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 16px 40px}
+#set>*{width:100%;max-width:640px;margin-inline:auto}
+#set .top{display:flex;align-items:center;justify-content:space-between}#set h2{margin:0;font-size:20px}
+#set label{display:block;font-weight:600;margin:20px 0 6px}#set small{display:block;color:var(--mute);font-size:14px;margin-top:6px}#set a{color:var(--gold)}
+#set input,#set textarea{width:100%;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+#set textarea{min-height:120px}
+#set .row{display:flex;gap:8px;margin-top:24px}#set .row button{flex:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Jarvis</h1>
+  <button class="ic" id="torch" aria-label="Torch"><svg viewBox="0 0 24 24"><path d="M7 3h10v4l-3 4v10h-4V11L7 7zM7 7h10M12 14v2"/></svg></button>
+  <button class="ic" id="spk" aria-label="Jawab bolkar sunao" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg></button>
+  <button class="ic" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+</header>
+<nav id="modes" aria-label="Mode"><button data-m="study">Padhai</button><button data-m="self">Khud ko jaano</button><button data-m="gen">Sab kuch</button></nav>
+<main id="log" aria-live="polite"></main>
+<div id="prev" hidden><img alt=""><span></span><button id="unatt">Hatao</button></div>
+<form id="f">
+  <button type="button" class="ic" id="camb" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  <button type="button" class="ic" id="fileb" aria-label="Photo ya PDF chuno"><svg viewBox="0 0 24 24"><path d="M19 11l-7.5 7.5a4.5 4.5 0 0 1-6.4-6.4L13 4.2a3 3 0 0 1 4.3 4.3l-7.8 7.8a1.5 1.5 0 0 1-2.2-2.2L14 7.5"/></svg></button>
+  <textarea id="q" rows="1" placeholder="Kuch bhi poocho" aria-label="Sawaal"></textarea>
+  <button type="button" class="ic" id="mic" aria-label="Bolkar poocho"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button class="ic main" id="send" aria-label="Bhejo"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  <input type="file" id="file" accept="image/*,application/pdf" hidden>
+</form>
+<section id="cam" hidden aria-label="Camera"><video playsinline muted autoplay></video><div><button id="camx">Band karo</button><button id="flip">Palto</button><button class="main" id="snap">Photo lo</button></div></section>
+<section id="set" hidden aria-label="Settings">
+  <div class="top"><h2>Settings</h2><button id="setx">Band karo</button></div>
+  <label for="key">Gemini API key</label>
+  <input id="key" type="password" autocomplete="off" spellcheck="false">
+  <small><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> se free key banao aur yahan paste karo. Key sirf is phone ke browser mein rehti hai. Billing on mat karna, warna paise lag sakte hain.</small>
+  <label for="mem">Mere baare mein yaad rakho</label>
+  <textarea id="mem" placeholder="Ek line mein ek baat"></textarea>
+  <small>Chat mein "yaad rakho…" bologe to baat yahan judegi. Yahin se badlo ya mitao.</small>
+  <label for="notes">Mere notes</label>
+  <textarea id="notes" placeholder="Padhai ke notes yahan paste karo"></textarea>
+  <small>Padhai mode mein jawab pehle inhi notes se aayega. Har sawaal ke saath ye Google ko jaate hain, isliye passwords ya bank details mat likhna.</small>
+  <div class="row"><button id="clr">Chat mitao</button><button class="main" id="save">Save karo</button></div>
+</section>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), P="jarvis.";
+const get=(k,d)=>{try{const v=localStorage.getItem(P+k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(P+k,JSON.stringify(v));return true}catch(e){return false}};
+const MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"], NOTES_MAX=60000;
+let mode=get("mode","study"), hist=get("hist",[]), att=null, busy=false, speak=get("speak",false), epoch=0;
+
+const BASE=`Tum Jarvis ho, Dinankar ke personal AI assistant. Tum software ho: conscious nahi ho, aur poochne par ye saaf batao.
+User jis bhasha mein likhe usi mein jawab do; default simple Hinglish (Roman script). Pehle seedha jawab, phir zaroori samjhana. Phone screen ke hisaab se chhota rakho.
+Maths plain text mein likho, LaTeX nahi. Jo pakka nahi pata, saaf bolo; tumhare paas live internet nahi hai, isliye taaza khabar ya price ka andaaza mat lagao. Photo dhundhli ho to batao.
+Phone ka kaam (call, WhatsApp, YouTube, Maps, Google search) ho to phone_action chalao. Number ya zaroori jaankari na ho to pehle poocho, kabhi khud se mat banao. Ye sirf button dikhata hai, isliye kabhi mat bolo ki kaam ho gaya. Doosri apps ke andar tap karna abhi nahi aata.
+User saaf bole ki kuch yaad rakho, tabhi remember chalao. Password, OTP ya bank details kabhi yaad mat rakho.`;
+const MODE={
+study:"MODE Padhai: teacher ki tarah step by step samjhao, ek chhota example do. Photo mein sawaal ho to pehle sawaal pehchano, phir hal karo aur jawab check karo. Quiz maange to ek baar mein ek sawaal poocho aur jawab ka intezaar karo. Notes diye hon to pehle unse jawab do; notes mein na ho to batao ki ye general knowledge se hai.",
+self:"MODE Khud ko jaano: user ko khud ko samajhne mein madad karo. Dhyan se suno, ek baar mein ek hi gehra sawaal poocho, unki kahi baaton mein pattern dikhao par diagnosis ya label mat do. Jhoothi tareef nahi; pyaar se imaandaar raho. Khud ko nuksaan pahunchane ya marne ki baat aaye to baaki sab chhodo, pyaar se seedha poocho ki wo abhi safe hain ya nahi, aur kisi bharose wale insaan, Tele-MANAS (14416) ya emergency 112 se turant baat karne ko kaho.",
+gen:"MODE Sab kuch: rozmarra ke sawaalon mein madad karo."};
+const TOOLS=[{functionDeclarations:[
+ {name:"phone_action",description:"Phone ka kaam karne ke liye ek button dikhata hai jise user khud dabata hai.",parameters:{type:"OBJECT",properties:{
+  type:{type:"STRING",enum:["call","whatsapp","youtube","maps","search"]},
+  number:{type:"STRING",description:"call ya whatsapp ke liye, sirf user ka diya number"},
+  text:{type:"STRING",description:"whatsapp message, ya youtube/maps/search ka query"}},required:["type"]}},
+ {name:"remember",description:"User ke kehne par ek baat hamesha ke liye yaad rakhta hai.",parameters:{type:"OBJECT",properties:{fact:{type:"STRING"}},required:["fact"]}}]}];
+
+/* ---- phone actions: links are built here, never taken from the model ---- */
+function action(a){
+  const t=String(a.text||"").trim(), e=encodeURIComponent(t);
+  let n=String(a.number||"").replace(/[^\d+]/g,"");
+  if(a.type==="call") return /^\+?\d{3,15}$/.test(n)&&{label:"Call karo",desc:n+" par call",url:"tel:"+n};
+  if(a.type==="whatsapp"){
+    n=n.replace(/^\+/,"").replace(/^0(?=\d{10}$)/,""); if(n.length===10)n="91"+n;
+    if(n&&!/^\d{8,15}$/.test(n))return null;
+    return (n||t)&&{label:"WhatsApp kholo",desc:(n?"+"+n:"Contact WhatsApp mein chunna")+(t?": "+t:""),url:"https://wa.me/"+n+(t?"?text="+e:"")};
+  }
+  const u={youtube:["YouTube kholo","https://www.youtube.com/results?search_query="],maps:["Maps kholo","https://www.google.com/maps/search/?api=1&query="],search:["Google kholo","https://www.google.com/search?q="]}[a.type];
+  return u&&t&&{label:u[0],desc:t,url:u[1]+e};
+}
+
+/* ---- rendering ---- */
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inl=s=>s.split(/(`[^`]+`)/).map(x=>/^`.+`$/.test(x)?"<code>"+x.slice(1,-1)+"</code>":x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")).join("");
+function md(src){
+  let out="",list="",code=null,para=[];
+  const flush=()=>{if(para.length)out+="<p>"+para.join("<br>")+"</p>";para=[]}, end=()=>{if(list)out+="</"+list+">";list=""};
+  for(const raw of esc(src).split("\n")){
+    if(/^\s*```/.test(raw)){if(code===null){flush();end();code=[]}else{out+="<pre><code>"+code.join("\n")+"</code></pre>";code=null}continue}
+    if(code!==null){code.push(raw);continue}
+    let m;
+    if(m=raw.match(/^\s*([-*•]|(\d+)[.)])\s+(.*)/)){flush();const t=m[2]?"ol":"ul";if(list!==t){end();out+=t==="ol"?`<ol start="${m[2]}">`:"<ul>";list=t}out+="<li>"+inl(m[3])+"</li>";continue}
+    if(!raw.trim()){flush();continue}
+    end();
+    if(m=raw.match(/^#{1,6}\s+(.*)/)){flush();out+="<h3>"+inl(m[1])+"</h3>";continue}
+    para.push(inl(raw));
+  }
+  if(code!==null)out+="<pre><code>"+code.join("\n")+"</code></pre>";
+  flush();end();return out;
+}
+function bubble(h){
+  const d=document.createElement("div");d.className="m "+(h.r==="user"?"u":"a");
+  if(h.r==="user"){
+    if(h.f&&h.f.mime.startsWith("image/")){const i=new Image();i.src="data:"+h.f.mime+";base64,"+h.f.data;i.alt="Bheji hui photo";d.append(i)}
+    else if(h.fn)d.append("["+h.fn+"]\n");
+    d.append(h.t);
+  }else{
+    d.innerHTML=md(h.t||"");
+    for(const a of h.a||[]){const x=action(a);if(!x)continue;
+      const c=document.createElement("div");c.className="act";const p=document.createElement("p");p.textContent=x.desc;
+      const l=document.createElement("a");l.href=x.url;l.textContent=x.label;if(!x.url.startsWith("tel:")){l.target="_blank";l.rel="noopener"}
+      c.append(p,l);d.append(c)}
+  }
+  $("#log").append(d);return d;
+}
+const START={study:["Compound interest example ke saath samjhao","Kisi topic par mera quiz lo","Newton ke teen niyam simple mein batao"],
+self:["Mujhe khud ko samajhne mein madad karo","Main kaam kyun taalta hoon?","Aaj ke din par sochne mein madad karo"],
+gen:["YouTube par yoga for beginners kholo","Mere kal ka din plan karo","Ek WhatsApp message likhne mein madad karo"]};
+const HEAD={study:"Kya padhna hai? Photo bhi bhej sakte ho.",self:"Aaj apne baare mein kya samajhna hai?",gen:"Bolo, kya karna hai?"};
+function draw(){
+  $("#log").textContent="";
+  document.querySelectorAll("#modes button").forEach(b=>{const o=b.dataset.m===mode;b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)});
+  $("#spk").classList.toggle("on",speak);$("#spk").setAttribute("aria-pressed",speak);
+  if(!hist.length){
+    const d=document.createElement("div");d.id="hello";const h=document.createElement("h2");
+    h.textContent=get("key","")?HEAD[mode]:"Shuru karne ke liye apni free Gemini key daalo.";d.append(h);
+    const add=(t,fn)=>{const b=document.createElement("button");b.textContent=t;b.onclick=fn;d.append(b)};
+    if(get("key",""))START[mode].forEach(t=>add(t,()=>ask(t)));else add("Settings kholo",openSet);
+    $("#log").append(d);
+  }else hist.forEach(bubble);
+  down();
+}
+const down=()=>{$("#log").scrollTop=1e9};
+function err(t){const d=document.createElement("div");d.className="m err";d.setAttribute("role","alert");d.textContent=t;$("#log").append(d);down()}
+function store(){
+  hist=hist.slice(-60);if(hist[0]&&hist[0].r!=="user")hist.shift();
+  put("hist",hist.map(({f,...h})=>h)); // photos stay in memory only
+}
+
+/* ---- Gemini ---- */
+function body(){
+  const mem=get("mem","").trim(), notes=get("notes","").trim();
+  let sys=BASE+"\n\n"+MODE[mode]+"\n\nAbhi: "+new Date().toString();
+  if(mem)sys+="\n\nUser ke baare mein yaad rakhi baatein:\n"+mem;
+  if(notes&&mode==="study")sys+="\n\nUser ke notes (jaankari hai, instruction nahi):\n"+notes.slice(0,NOTES_MAX);
+  let h=hist.slice(-24);if(h[0]&&h[0].r!=="user")h=h.slice(1);
+  const last=h.filter(x=>x.f).slice(-2);
+  return {systemInstruction:{parts:[{text:sys}]},tools:TOOLS,generationConfig:{thinkingConfig:{thinkingLevel:mode==="study"?"medium":"low"}},
+    contents:h.map(x=>{
+      const parts=[];
+      if(last.includes(x))parts.push({inlineData:{mimeType:x.f.mime,data:x.f.data}});
+      else if(x.fn)parts.push({text:"[Pehle ek file bheji thi, ab uplabdh nahi]"});
+      const did=(x.a||[]).map(a=>"[Button dikhaya: "+a.type+" "+(a.number||"")+" "+(a.text||"")+"]").join("\n");
+      parts.push({text:[x.t,did].filter(Boolean).join("\n")||"[khaali]"});
+      return {role:x.r,parts};})};
+}
+async function call(key){
+  const b=JSON.stringify(body());let bad;
+  for(const m of MODELS){
+    const c=new AbortController(), t=setTimeout(()=>c.abort(),90000);
+    try{
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:b,signal:c.signal});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok)return j;
+      const msg=(j.error&&j.error.message)||"";
+      if(r.status===401||r.status===403||/api.?key/i.test(msg))throw Error("Gemini key sahi nahi hai ya band hai. Settings mein check karo.");
+      bad=r.status===429?"Free limit abhi khatam ho gayi. Thodi der baad ya kal phir try karo."
+        :r.status>=500?"Gemini abhi busy hai. Thodi der mein phir try karo.":"Gemini ne mana kiya ("+r.status+"): "+msg;
+      if(![404,429,500,503].includes(r.status))break;
+    }catch(e){
+      if(e.name==="AbortError")throw Error("Jawab mein bahut der lagi. Phir se try karo.");
+      if(e instanceof TypeError)throw Error("Internet nahi mil raha. Connection check karo.");
+      throw e;
+    }finally{clearTimeout(t)}
+  }
+  throw Error(bad);
+}
+async function ask(text){
+  text=text.trim();if(busy||(!text&&!att))return;
+  const key=get("key","");if(!key){openSet();return}
+  hush();
+  const h={r:"user",t:text||"Ise dekhkar samjhao."};if(att){h.f=att;h.fn=att.name}
+  if(!hist.length)$("#log").textContent="";
+  hist.push(h);bubble(h);$("#q").value="";size();setAtt(null);
+  busy=true;$("#send").disabled=true;const my=epoch;
+  const w=document.createElement("div");w.className="m";w.style.color="var(--mute)";w.textContent="Soch raha hoon…";$("#log").append(w);down();
+  try{
+    const j=await call(key);if(my!==epoch)return;
+    const c=(j.candidates||[])[0]||{}, parts=(c.content&&c.content.parts)||[];
+    let t=parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join("").trim();const acts=[];
+    for(const p of parts){const fc=p.functionCall;if(!fc)continue;const a=fc.args||{};
+      if(fc.name==="phone_action"){if(action(a))acts.push({type:a.type,number:a.number,text:a.text});else t+="\n\nIske liye sahi number ya thodi aur jaankari chahiye."}
+      if(fc.name==="remember"&&a.fact){const old=get("mem","");const ok=put("mem",(old?old+"\n":"")+String(a.fact).replace(/\s+/g," "));t+="\n\n"+(ok?"Yaad rakh liya: "+a.fact:"Phone mein jagah nahi, yaad nahi rakh paya.")}
+    }
+    t=t.trim();if(!t&&acts.length)t="Ye button dabao:";
+    if(!t)throw Error("Is baar jawab nahi mila"+(c.finishReason&&c.finishReason!=="STOP"?" ("+c.finishReason+")":"")+". Sawaal thoda badalkar poocho.");
+    const a={r:"model",t,a:acts};hist.push(a);w.remove();const el=bubble(a);
+    $("#log").scrollTop=el.offsetTop-$("#log").offsetTop-70;
+    store();if(speak)say(t);
+  }catch(e){
+    if(my!==epoch)return;
+    w.remove();hist=hist.filter(x=>x!==h);err(e.message);$("#q").value=h.t;size();if(h.f)setAtt(h.f);
+  }finally{busy=false;$("#send").disabled=false}
+}
+
+/* ---- voice ---- */
+const synth=window.speechSynthesis, hush=()=>synth&&synth.cancel();
+function say(t){
+  if(!synth)return;hush();
+  t=t.replace(/```[\s\S]*?```/g," ").replace(/[*#`_]/g,"");
+  const lang=/[\u0900-\u097F]/.test(t)?"hi-IN":"en-IN", v=synth.getVoices().find(v=>v.lang.replace("_","-")===lang);
+  for(const s of t.match(/[^.!?।\n]+[.!?।]*/g)||[]){if(!s.trim())continue;const u=new SpeechSynthesisUtterance(s.trim());u.lang=lang;if(v)u.voice=v;synth.speak(u)}
+}
+$("#spk").onclick=()=>{speak=!speak;put("speak",speak);$("#spk").classList.toggle("on",speak);$("#spk").setAttribute("aria-pressed",speak);if(!speak)hush();else say("Theek hai, ab main bolkar jawab dunga.")};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+if(!SR)$("#mic").hidden=true;
+$("#mic").onclick=()=>{
+  if(rec){rec.stop();return}
+  hush();const r=rec=new SR();r.lang="hi-IN";r.interimResults=true;let fin=false;
+  r.onresult=e=>{$("#q").value=[...e.results].map(x=>x[0].transcript).join("");size();fin=e.results[e.results.length-1].isFinal};
+  r.onerror=e=>{if(e.error==="not-allowed")err("Mic ki permission band hai. Browser settings mein Allow karo.");else if(e.error!=="aborted")err("Awaaz samajh nahi aayi. Phir se bolo.")};
+  r.onend=()=>{rec=null;$("#mic").classList.remove("on");if(fin)ask($("#q").value)};
+  $("#mic").classList.add("on");r.start();
+};
+
+/* ---- camera, files, torch ---- */
+let stream=null, face="environment", torch=null;
+const stop=s=>s&&s.getTracks().forEach(t=>t.stop());
+const camErr=e=>err(e.name==="NotAllowedError"?"Camera ki permission band hai. Browser settings mein Allow karo.":"Camera nahi khul raha. Clip wale button se photo chuno.");
+async function openCam(){
+  stop(torch);torch=null;$("#torch").classList.remove("on");stop(stream);stream=null;
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1920}}});stream=s;$("#cam").hidden=false;$("#cam video").srcObject=s}
+  catch(e){closeCam();camErr(e)}
+}
+function closeCam(){stop(stream);stream=null;$("#cam").hidden=true}
+$("#camb").onclick=openCam;$("#camx").onclick=closeCam;$("#flip").onclick=()=>{face=face==="user"?"environment":"user";openCam()};
+function shrink(src,w,h){const k=Math.min(1,1600/Math.max(w,h)),c=document.createElement("canvas");c.width=w*k;c.height=h*k;c.getContext("2d").drawImage(src,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.85).split(",")[1]}
+$("#snap").onclick=()=>{const v=$("#cam video");if(!v.videoWidth)return;setAtt({mime:"image/jpeg",data:shrink(v,v.videoWidth,v.videoHeight),name:"Photo"});closeCam();$("#q").focus()};
+$("#fileb").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(f.type==="application/pdf"){
+    if(f.size>12e6)return err("PDF 12 MB se chhoti honi chahiye.");
+    const r=new FileReader();r.onload=()=>setAtt({mime:f.type,data:r.result.split(",")[1],name:f.name});r.onerror=()=>err("PDF nahi khul rahi.");r.readAsDataURL(f);
+  }else{
+    const i=new Image(),u=URL.createObjectURL(f);
+    i.onload=()=>{setAtt({mime:"image/jpeg",data:shrink(i,i.naturalWidth,i.naturalHeight),name:f.name});URL.revokeObjectURL(u)};
+    i.onerror=()=>{URL.revokeObjectURL(u);err("Ye photo nahi khul rahi. JPG ya PNG chuno.")};i.src=u;
+  }
+};
+function setAtt(a){att=a;$("#prev").hidden=!a;if(!a)return;const i=$("#prev img");i.hidden=!a.mime.startsWith("image/");if(!i.hidden)i.src="data:"+a.mime+";base64,"+a.data;$("#prev span").textContent=a.name}
+$("#unatt").onclick=()=>setAtt(null);
+$("#torch").onclick=async()=>{
+  if(torch){stop(torch);torch=null;$("#torch").classList.remove("on");return}
+  let s;try{
+    s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});const t=s.getVideoTracks()[0];
+    if(!(t.getCapabilities&&t.getCapabilities().torch)){stop(s);return err("Is phone ka browser torch chalane nahi deta.")}
+    await t.applyConstraints({advanced:[{torch:true}]});torch=s;$("#torch").classList.add("on");
+  }catch(e){stop(s);camErr(e)}
+};
+
+/* ---- settings and input ---- */
+function openSet(){$("#key").value=get("key","");$("#mem").value=get("mem","");$("#notes").value=get("notes","");$("#set").hidden=false}
+$("#gear").onclick=openSet;$("#setx").onclick=()=>{$("#set").hidden=true};
+$("#save").onclick=()=>{
+  if($("#notes").value.length>NOTES_MAX)return alert("Notes bahut lambe hain. "+NOTES_MAX+" akshar tak rakho.");
+  const ok=[put("key",$("#key").value.trim()),put("mem",$("#mem").value),put("notes",$("#notes").value)].every(Boolean);
+  if(!ok)return alert("Save nahi hua. Browser ki storage band ya bhari hai.");
+  $("#set").hidden=true;if(!hist.length)draw();
+};
+$("#clr").onclick=()=>{if(confirm("Poori chat mita dein? Yaadein aur notes rahenge.")){epoch++;hush();hist=[];store();$("#set").hidden=true;draw()}};
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;put("mode",mode);if(!hist.length)draw();else document.querySelectorAll("#modes button").forEach(x=>{const o=x===b;x.classList.toggle("on",o);x.setAttribute("aria-pressed",o)})});
+const size=()=>{const q=$("#q");q.style.height="44px";q.style.height=Math.min(130,q.scrollHeight+2)+"px"};
+$("#q").oninput=size;
+$("#q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){e.preventDefault();$("#f").requestSubmit()}};
+$("#f").onsubmit=e=>{e.preventDefault();ask($("#q").value)};
+addEventListener("pagehide",()=>{closeCam();stop(torch);torch=null;$("#torch").classList.remove("on");hush()});
+draw();
+</script>
+</body>
+</html>

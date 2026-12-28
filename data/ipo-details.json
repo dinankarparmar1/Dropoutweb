@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T19:18:26.253291Z",
+  "updated": "2026-12-28T12:34:23.183089Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -11,7 +11,7 @@
     },
     "SEBI": {
       "ok": true,
-      "ipos": 5
+      "ipos": 4
     }
   },
   "holidays": [
@@ -39,8 +39,65 @@
       "sources": [
         "NSE"
       ],
+      "subscriptionOfferedMissing": true,
+      "subscription": {
+        "asOf": "2026-12-28T17:00:00+05:30",
+        "total": {
+          "times": null,
+          "offered": null,
+          "bid": 21320000
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": null,
+            "offered": null,
+            "bid": 4800
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": null,
+            "offered": null,
+            "bid": 21315200
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": null,
+            "offered": null,
+            "bid": 15646400
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": null,
+            "offered": null,
+            "bid": 5668800
+          }
+        ],
+        "offeredMissing": true,
+        "history": [
+          {
+            "date": "2026-12-28",
+            "total": null,
+            "qib": null,
+            "nii": null,
+            "bnii": null,
+            "snii": null,
+            "bids": {
+              "qib": 4800,
+              "nii": 21315200,
+              "bnii": 15646400,
+              "snii": 5668800,
+              "total": 21320000
+            }
+          }
+        ]
+      },
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
       "key": "OSWAL-CABLES",
@@ -56,7 +113,7 @@
       "open": "2026-12-28",
       "close": "2026-12-30",
       "listing": "2027-01-04",
-      "subscriptionTimes": null,
+      "subscriptionTimes": 0.42,
       "exchanges": [
         "NSE",
         "BSE"
@@ -67,8 +124,64 @@
       ],
       "rhpDate": "2026-12-21",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oswal-cables-limited-rhp_106412.html",
+      "subscription": {
+        "asOf": "2026-12-28T17:00:00+05:30",
+        "total": {
+          "times": 0.42,
+          "offered": 29685953,
+          "bid": 12456363
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 0.17,
+            "offered": 8317953,
+            "bid": 1420434
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 0.41,
+            "offered": 6410400,
+            "bid": 2645442
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 0.36,
+            "offered": 4273600,
+            "bid": 1540143
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 0.52,
+            "offered": 2136800,
+            "bid": 1105299
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 0.56,
+            "offered": 14957600,
+            "bid": 8390487
+          }
+        ],
+        "history": [
+          {
+            "date": "2026-12-28",
+            "total": 0.42,
+            "qib": 0.17,
+            "nii": 0.41,
+            "bnii": 0.36,
+            "snii": 0.52,
+            "retail": 0.56
+          }
+        ]
+      },
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
       "key": "SFIL",
@@ -84,7 +197,7 @@
       "open": "2026-12-28",
       "close": "2026-12-30",
       "listing": "2027-01-04",
-      "subscriptionTimes": null,
+      "subscriptionTimes": 2.82,
       "exchanges": [
         "NSE",
         "BSE"
@@ -95,8 +208,72 @@
       ],
       "rhpDate": "2026-12-23",
       "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/shriram-food-industry-limited-red-herring-prospectus_106436.html",
+      "subscription": {
+        "asOf": "2026-12-28T17:00:00+05:30",
+        "total": {
+          "times": 2.82,
+          "offered": 26400000,
+          "bid": 74468680
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 15.6,
+            "offered": 263000,
+            "bid": 4104100
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 8.04,
+            "offered": 7627000,
+            "bid": 61307480
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 11.53,
+            "offered": 5084667,
+            "bid": 58609720
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 1.06,
+            "offered": 2542333,
+            "bid": 2697760
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 0.48,
+            "offered": 18410000,
+            "bid": 8927100
+          },
+          {
+            "key": "employee",
+            "label": "Employee",
+            "times": 1.3,
+            "offered": 100000,
+            "bid": 130000
+          }
+        ],
+        "history": [
+          {
+            "date": "2026-12-28",
+            "total": 2.82,
+            "qib": 15.6,
+            "nii": 8.04,
+            "bnii": 11.53,
+            "snii": 1.06,
+            "retail": 0.48,
+            "employee": 1.3
+          }
+        ]
+      },
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
       "key": "TRANSLINE",
@@ -112,7 +289,7 @@
       "open": "2026-12-28",
       "close": "2026-12-30",
       "listing": "2027-01-04",
-      "subscriptionTimes": null,
+      "subscriptionTimes": 1.63,
       "exchanges": [
         "NSE",
         "BSE"
@@ -121,14 +298,70 @@
         "NSE",
         "BSE"
       ],
+      "subscription": {
+        "asOf": "2026-12-28T17:00:00+05:30",
+        "total": {
+          "times": 1.63,
+          "offered": 11334050,
+          "bid": 18443040
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 0.66,
+            "offered": 3238300,
+            "bid": 2145472
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 5.23,
+            "offered": 2428725,
+            "bid": 12705728
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 7.25,
+            "offered": 1619150,
+            "bid": 11746112
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 1.19,
+            "offered": 809575,
+            "bid": 959616
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 0.63,
+            "offered": 5667025,
+            "bid": 3591840
+          }
+        ],
+        "history": [
+          {
+            "date": "2026-12-28",
+            "total": 1.63,
+            "qib": 0.66,
+            "nii": 5.23,
+            "bnii": 7.25,
+            "snii": 1.19,
+            "retail": 0.63
+          }
+        ]
+      },
       "listingEstimated": true,
-      "status": "Upcoming"
+      "status": "Open"
     },
     {
-      "key": "SAGAR-DEFENCE-ENGINEERING-LIMITE",
+      "key": "OSWAL-CABLES-PRICE-BAND-ADVERTISEMENT",
       "symbol": null,
       "bseCode": null,
-      "name": "Sagar Defence Engineering Limite",
+      "name": "Oswal Cables Limited - Price Band Advertisement",
       "type": "Mainboard",
       "series": "EQ",
       "priceLow": null,
@@ -143,183 +376,10 @@
       "sources": [
         "SEBI"
       ],
-      "rhpDate": "2026-12-16",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/sagar-defence-engineering-limite-rhp_106311.html",
+      "rhpDate": "2026-12-23",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oswal-cables-limited-price-band-advertisement_106503.html",
       "rhpOnly": true,
       "status": "Upcoming"
-    },
-    {
-      "key": "ANJALI-LABTECH",
-      "symbol": "ANJALILAB",
-      "bseCode": "ANJALI LABTECH LIMITED",
-      "name": "Anjali Labtech Limited",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": 512,
-      "priceHigh": 539,
-      "lotSize": 27,
-      "issueSizeCr": 925.0,
-      "open": "2026-12-18",
-      "close": "2026-12-22",
-      "listing": "2026-12-28",
-      "subscriptionTimes": 103.27,
-      "exchanges": [
-        "NSE",
-        "BSE"
-      ],
-      "sources": [
-        "NSE",
-        "BSE"
-      ],
-      "rhpDate": "2026-12-15",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/anjali-labtech-limited-rhp_106285.html",
-      "subscription": {
-        "asOf": "2026-12-22T19:00:00+05:30",
-        "total": {
-          "times": 103.27,
-          "offered": 15039062,
-          "bid": 1553127102
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": 226.58,
-            "offered": 4296875,
-            "bid": 973595997
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": 121.03,
-            "offered": 3222656,
-            "bid": 390043458
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": 127.28,
-            "offered": 2148438,
-            "bid": 273453840
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": 108.53,
-            "offered": 1074218,
-            "bid": 116589618
-          },
-          {
-            "key": "retail",
-            "label": "Retail",
-            "times": 25.2,
-            "offered": 7519531,
-            "bid": 189487647
-          }
-        ],
-        "history": [
-          {
-            "date": "2026-12-18",
-            "total": 2.91,
-            "qib": 0.01,
-            "nii": 6.69,
-            "bnii": 5.14,
-            "snii": 9.79,
-            "retail": 2.95
-          },
-          {
-            "date": "2026-12-21",
-            "total": 15.05,
-            "qib": 0.22,
-            "nii": 43.44,
-            "bnii": 40.79,
-            "snii": 48.73,
-            "retail": 11.35
-          },
-          {
-            "date": "2026-12-22",
-            "total": 103.27,
-            "qib": 226.58,
-            "nii": 121.03,
-            "bnii": 127.28,
-            "snii": 108.53,
-            "retail": 25.2
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Closed"
-    },
-    {
-      "key": "APAR ADVERTISERS LIMITED",
-      "symbol": null,
-      "bseCode": "APAR ADVERTISERS LIMITED",
-      "name": "Apar Advertisers Limited",
-      "type": "SME",
-      "series": "SME",
-      "priceLow": 71,
-      "priceHigh": 75,
-      "lotSize": null,
-      "issueSizeCr": null,
-      "open": "2026-12-18",
-      "close": "2026-12-22",
-      "listing": "2026-12-28",
-      "subscriptionTimes": null,
-      "exchanges": [
-        "BSE"
-      ],
-      "sources": [
-        "BSE"
-      ],
-      "listingEstimated": true,
-      "status": "Closed"
-    },
-    {
-      "key": "NDRINVIT",
-      "symbol": "NDRINVIT",
-      "bseCode": null,
-      "name": "NDR InvIT Trust",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": 144,
-      "priceHigh": 145,
-      "lotSize": null,
-      "issueSizeCr": 450.0,
-      "open": "2026-12-18",
-      "close": "2026-12-22",
-      "listing": "2026-12-28",
-      "subscriptionTimes": 1.29,
-      "exchanges": [
-        "NSE"
-      ],
-      "sources": [
-        "NSE"
-      ],
-      "subscription": {
-        "asOf": null,
-        "total": {
-          "times": 1.29,
-          "offered": 28645845,
-          "bid": 36935903
-        },
-        "categories": [],
-        "history": [
-          {
-            "date": "2026-12-18",
-            "total": 0.05
-          },
-          {
-            "date": "2026-12-21",
-            "total": 0.23
-          },
-          {
-            "date": "2026-12-22",
-            "total": 1.29
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Closed"
     },
     {
       "key": "ECOFUEL",
@@ -769,6 +829,181 @@
       },
       "listingEstimated": true,
       "status": "Closed"
+    },
+    {
+      "key": "ANJALI-LABTECH",
+      "symbol": "ANJALILAB",
+      "bseCode": "ANJALI LABTECH LIMITED",
+      "name": "Anjali Labtech Limited",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": 512,
+      "priceHigh": 539,
+      "lotSize": 27,
+      "issueSizeCr": 925.0,
+      "open": "2026-12-18",
+      "close": "2026-12-22",
+      "listing": "2026-12-28",
+      "subscriptionTimes": 103.27,
+      "exchanges": [
+        "NSE",
+        "BSE"
+      ],
+      "sources": [
+        "NSE",
+        "BSE"
+      ],
+      "rhpDate": "2026-12-15",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/anjali-labtech-limited-rhp_106285.html",
+      "subscription": {
+        "asOf": "2026-12-22T19:00:00+05:30",
+        "total": {
+          "times": 103.27,
+          "offered": 15039062,
+          "bid": 1553127102
+        },
+        "categories": [
+          {
+            "key": "qib",
+            "label": "QIB",
+            "times": 226.58,
+            "offered": 4296875,
+            "bid": 973595997
+          },
+          {
+            "key": "nii",
+            "label": "NII",
+            "times": 121.03,
+            "offered": 3222656,
+            "bid": 390043458
+          },
+          {
+            "key": "bnii",
+            "label": "bNII (> \u20b910L)",
+            "times": 127.28,
+            "offered": 2148438,
+            "bid": 273453840
+          },
+          {
+            "key": "snii",
+            "label": "sNII (\u20b92\u201310L)",
+            "times": 108.53,
+            "offered": 1074218,
+            "bid": 116589618
+          },
+          {
+            "key": "retail",
+            "label": "Retail",
+            "times": 25.2,
+            "offered": 7519531,
+            "bid": 189487647
+          }
+        ],
+        "history": [
+          {
+            "date": "2026-12-18",
+            "total": 2.91,
+            "qib": 0.01,
+            "nii": 6.69,
+            "bnii": 5.14,
+            "snii": 9.79,
+            "retail": 2.95
+          },
+          {
+            "date": "2026-12-21",
+            "total": 15.05,
+            "qib": 0.22,
+            "nii": 43.44,
+            "bnii": 40.79,
+            "snii": 48.73,
+            "retail": 11.35
+          },
+          {
+            "date": "2026-12-22",
+            "total": 103.27,
+            "qib": 226.58,
+            "nii": 121.03,
+            "bnii": 127.28,
+            "snii": 108.53,
+            "retail": 25.2
+          }
+        ]
+      },
+      "listingEstimated": true,
+      "status": "Listed"
+    },
+    {
+      "key": "APAR ADVERTISERS LIMITED",
+      "symbol": null,
+      "bseCode": "APAR ADVERTISERS LIMITED",
+      "name": "Apar Advertisers Limited",
+      "type": "SME",
+      "series": "SME",
+      "priceLow": 71,
+      "priceHigh": 75,
+      "lotSize": null,
+      "issueSizeCr": null,
+      "open": "2026-12-18",
+      "close": "2026-12-22",
+      "listing": "2026-12-28",
+      "subscriptionTimes": null,
+      "exchanges": [
+        "BSE"
+      ],
+      "sources": [
+        "BSE"
+      ],
+      "listingEstimated": true,
+      "rhpDate": "2026-12-23",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/apar-advertisers-limited-prospectus_106499.html",
+      "status": "Listed"
+    },
+    {
+      "key": "NDRINVIT",
+      "symbol": "NDRINVIT",
+      "bseCode": null,
+      "name": "NDR InvIT Trust",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": 144,
+      "priceHigh": 145,
+      "lotSize": null,
+      "issueSizeCr": 450.0,
+      "open": "2026-12-18",
+      "close": "2026-12-22",
+      "listing": "2026-12-28",
+      "subscriptionTimes": 1.29,
+      "exchanges": [
+        "NSE"
+      ],
+      "sources": [
+        "NSE"
+      ],
+      "subscription": {
+        "asOf": null,
+        "total": {
+          "times": 1.29,
+          "offered": 28645845,
+          "bid": 36935903
+        },
+        "categories": [],
+        "history": [
+          {
+            "date": "2026-12-18",
+            "total": 0.05
+          },
+          {
+            "date": "2026-12-21",
+            "total": 0.23
+          },
+          {
+            "date": "2026-12-22",
+            "total": 1.29
+          }
+        ]
+      },
+      "listingEstimated": true,
+      "status": "Listed"
     }
   ],
   "retired": [

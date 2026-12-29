@@ -1,6 +1,6 @@
 {
   "_howto": "GMP is filled in by hand. Every IPO card on ipo-gmp.html shows an ID (e.g. ID: SAMPINFRA). Under 'gmp' write that ID and the GMP in rupees: \"SAMPINFRA\": 38 or \"DEMOFOOD\": -12 (use null if there is no GMP yet). If the page shows 'Lot Size: TBA', you can also give the lot: \"MOCK-TEXTILES\": {\"gmp\": 9, \"lotSize\": 2000}. Change 'updated' (IST time) every time you edit GMP. IPOs whose RHP is filed with SEBI appear on their own (tag: RHP filed). If the company has announced dates/price band before NSE/BSE list it, add the same company name under 'extraIpos' with open, close, priceLow, priceHigh, lotSize -- they fill in that card and are ignored once NSE/BSE list it. For an IPO not yet filed anywhere, an 'extraIpos' entry with \"tentative\": true and an \"expected\" text shows a Tentative card.",
-  "updated": "2026-12-27T18:50:00+05:30",
+  "updated": "2026-12-29T18:55:00+05:30",
   "gmp": {
     "CRYSTAL-CROP-PROTECTION": 17,
     "MAHANADI-COALFIELDS": 0,
@@ -48,13 +48,13 @@
     "NDRINVIT": 0,
     "ECOFUEL": 9,
     "NEPTUNE HOLIDAYS LIMITED": 0,
-    "SUPREET-CHEMICALS": 6,
+    "SUPREET-CHEMICALS": 8,
     "KRISHNA-BUILDSPACE": 3,
     "SDE": 0,
-    "TRANSLINE": 15,
+    "TRANSLINE": 10,
     "SFIL": 0,
-    "CONCEPTIA": 50,
-    "OSWAL-CABLES": 5
+    "CONCEPTIA": 48,
+    "OSWAL-CABLES": 4
   },
   "extraIpos": [
     {
@@ -949,160 +949,130 @@
       "note": "alphave page date is internally inconsistent (header says unchanged since 23 Dec)"
     },
     "SUPREET-CHEMICALS": {
+      "gmp": 8,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-27T18:50:00+05:30",
-      "gmp": 6,
+      "checked": "2026-12-29T18:55:00+05:30",
       "sources": [
         {
-          "site": "alphave.in",
-          "gmp": 6,
-          "asOf": "2026-12-27T11:45:00+05:30"
+          "site": "gmptoday.in",
+          "gmp": 8,
+          "asOf": "2026-12-29T18:00+05:30"
         },
         {
           "site": "ipomaster.net",
-          "gmp": 6,
-          "asOf": "2026-12-26"
+          "gmp": 9,
+          "asOf": "2026-12-29T10:29+05:30"
         },
         {
-          "site": "ipogyani.com",
-          "gmp": 6,
-          "asOf": "2026-12-26T17:00:00+05:30"
-        }
-      ]
-    },
-    "KRISHNA-BUILDSPACE": {
-      "rule": "median of latest per-source values",
-      "checked": "2026-12-27T18:50:00+05:30",
-      "gmp": 3,
-      "sources": [
-        {
-          "site": "alphave.in",
-          "gmp": 3,
-          "asOf": "2026-12-26T20:55:00+05:30"
-        },
-        {
-          "site": "ipomaster.net",
-          "gmp": 3.5,
-          "asOf": "2026-12-26"
-        },
-        {
-          "site": "ipogyani.com",
-          "gmp": 3,
-          "asOf": "2026-12-26T17:00:00+05:30"
+          "site": "theipolist.in",
+          "gmp": 8,
+          "asOf": "2026-12-28T00:00+05:30"
         }
       ],
-      "note": "median 3 (sources differ slightly)"
+      "note": "theipolist shows 28 Dec in body and 29 Dec in meta; date-only, no time"
     },
-    "SDE": {
+    "KRISHNA-BUILDSPACE": {
+      "gmp": 3,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-27T18:50:00+05:30",
-      "gmp": 0,
+      "checked": "2026-12-29T18:55:00+05:30",
       "sources": [
         {
-          "site": "alphave.in",
-          "gmp": 0,
-          "asOf": "2026-12-27T13:00:00+05:30"
-        },
+          "site": "ipomaster.net",
+          "gmp": 2,
+          "asOf": "2026-12-29T13:30+05:30"
+        }
+      ],
+      "note": "skipped: only 1 fresh site (ipomaster); ipotrack shows no GMP value; previous value kept"
+    },
+    "SDE": {
+      "gmp": 0,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-29T18:55:00+05:30",
+      "sources": [
         {
           "site": "ipomaster.net",
           "gmp": 1,
-          "asOf": "2026-12-26"
-        },
-        {
-          "site": "ipogyani.com",
-          "gmp": 0.25,
-          "asOf": "2026-12-26T17:00:00+05:30"
+          "asOf": "2026-12-29T13:30+05:30"
         }
       ],
-      "note": "median 0.25 rounded to 0"
+      "note": "skipped: only 1 fresh site (ipomaster); ipo-trend value 0 is undated and unverified; previous value kept"
     },
     "TRANSLINE": {
+      "gmp": 10,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-27T18:50:00+05:30",
-      "gmp": 15,
+      "checked": "2026-12-29T18:55:00+05:30",
       "sources": [
         {
-          "site": "alphave.in",
-          "gmp": 14.5,
-          "asOf": "2026-12-27T10:30:00+05:30"
+          "site": "gmptoday.in",
+          "gmp": 6,
+          "asOf": "2026-12-28T19:00+05:30"
         },
         {
           "site": "ipomaster.net",
-          "gmp": 18,
-          "asOf": "2026-12-26T21:30:00+05:30"
-        },
-        {
-          "site": "ipogyani.com",
-          "gmp": 14.5,
-          "asOf": "2026-12-26T17:00:00+05:30"
-        }
-      ],
-      "note": "median 14.5 rounded half-up"
-    },
-    "CONCEPTIA": {
-      "rule": "median of latest per-source values",
-      "checked": "2026-12-27T18:50:00+05:30",
-      "gmp": 50,
-      "sources": [
-        {
-          "site": "alphave.in",
-          "gmp": 50,
-          "asOf": "2026-12-27T11:45:00+05:30"
-        },
-        {
-          "site": "ipomaster.net",
-          "gmp": 50,
-          "asOf": "2026-12-26T18:20:00+05:30"
-        },
-        {
-          "site": "ipogyani.com",
-          "gmp": 50,
-          "asOf": "2026-12-26T12:00:00+05:30"
-        }
-      ],
-      "note": "alphave page flags value as single-source/unverified; included with two other sites"
-    },
-    "SFIL": {
-      "rule": "median of latest per-source values",
-      "checked": "2026-12-27T18:50:00+05:30",
-      "gmp": 0,
-      "sources": [
-        {
-          "site": "alphave.in",
-          "gmp": 0,
-          "asOf": "2026-12-26T21:45:00+05:30"
-        },
-        {
-          "site": "ipomaster.net",
-          "gmp": 0,
-          "asOf": "2026-12-26"
-        },
-        {
-          "site": "ipogyani.com",
-          "gmp": 0,
-          "asOf": "2026-12-26T12:00:00+05:30"
+          "gmp": 14.25,
+          "asOf": "2026-12-28T21:30+05:30"
         }
       ]
     },
-    "OSWAL-CABLES": {
+    "CONCEPTIA": {
+      "gmp": 48,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-27T18:50:00+05:30",
-      "gmp": 5,
+      "checked": "2026-12-29T18:55:00+05:30",
       "sources": [
         {
-          "site": "alphave.in",
-          "gmp": 5.47,
-          "asOf": "2026-12-26T19:15:00+05:30"
-        },
-        {
-          "site": "ipomaster.net",
-          "gmp": 6,
-          "asOf": "2026-12-26"
+          "site": "gmptoday.in",
+          "gmp": 48,
+          "asOf": "2026-12-29T09:00+05:30"
         },
         {
           "site": "ipogyani.com",
-          "gmp": 5.47,
-          "asOf": "2026-12-26T12:00:00+05:30"
+          "gmp": 45,
+          "asOf": "2026-12-29T15:30+05:30"
+        },
+        {
+          "site": "ipomaster.net",
+          "gmp": 50,
+          "asOf": "2026-12-28T18:59+05:30"
+        }
+      ]
+    },
+    "SFIL": {
+      "gmp": 0,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-29T18:55:00+05:30",
+      "sources": [
+        {
+          "site": "theipolist.in",
+          "gmp": 4,
+          "asOf": "2026-12-28T00:00+05:30"
+        }
+      ],
+      "note": "skipped: only 1 fresh site (theipolist, date only); ipomaster shows 0 unchanged since 22 Dec (stale); previous value kept"
+    },
+    "OSWAL-CABLES": {
+      "gmp": 4,
+      "rule": "median of latest per-source values",
+      "checked": "2026-12-29T18:55:00+05:30",
+      "sources": [
+        {
+          "site": "ipowiz.in",
+          "gmp": 3,
+          "asOf": "2026-12-29T07:01+05:30"
+        },
+        {
+          "site": "ipogyani.com",
+          "gmp": 2,
+          "asOf": "2026-12-29T14:00+05:30"
+        },
+        {
+          "site": "ipomaster.net",
+          "gmp": 5,
+          "asOf": "2026-12-28T18:59+05:30"
+        },
+        {
+          "site": "gmptoday.in",
+          "gmp": 4,
+          "asOf": "2026-12-28T21:59+05:30"
         }
       ]
     }

@@ -1,6 +1,51 @@
 {
-  "updated": "2026-12-29T11:45:46.998637Z",
+  "updated": "2026-12-29T12:19:44.164445Z",
   "rows": [
+    {
+      "date": "29-Dec-2026 17:34:19",
+      "company": "SWELECT ENERGY SYSTEMS LIMITED",
+      "symbol": "SWELECTES",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2403_WebXMLFile_20261229_173418909.xml"
+    },
+    {
+      "date": "29-Dec-2026 17:33:12",
+      "company": "UPDATER SERVICES LIMITED",
+      "symbol": "UDS",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_21897_WebXMLFile_20261229_173312622.xml"
+    },
+    {
+      "date": "29-Dec-2026 17:29:16",
+      "company": "LANDMARK CARS LIMITED",
+      "symbol": "LANDMARK",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_20392_WebXMLFile_20261229_172916360.xml"
+    },
+    {
+      "date": "29-Dec-2026 17:19:18",
+      "company": "PICCADILY AGRO INDUSTRIES LIMITED",
+      "symbol": "PICCADIL",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_23298_WebXMLFile_20261229_171918107.xml"
+    },
+    {
+      "date": "29-Dec-2026 17:15:03",
+      "company": "BRACE PORT LOGISTICS LIMITED",
+      "symbol": "BRACEPORT",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_22587_WebXMLFile_20261229_171503808.xml"
+    },
     {
       "date": "29-Dec-2026 17:13:04",
       "company": "FUSION FINANCE LIMITED",
@@ -180,15 +225,6 @@
       "transactionType": "Reg 7(2) disclosure (revision)",
       "quantity": "\u2014",
       "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_3505_WebXMLFile_20261229_121446610.xml"
-    },
-    {
-      "date": "29-Dec-2026 10:39:48",
-      "company": "KDDL LIMITED",
-      "symbol": "KDDL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_13614_WebXMLFile_20261229_103948325.xml"
     }
   ],
   "source": "rss"

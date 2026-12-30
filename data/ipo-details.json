@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-30T17:39:18.929237Z",
+  "updated": "2026-12-30T20:12:31.498227Z",
   "sources": {
     "NSE": {
       "ok": true,
-      "ipos": 4
+      "ipos": 0
     },
     "BSE": {
       "ok": true,
-      "ipos": 3
+      "ipos": 0
     },
     "SEBI": {
       "ok": true,
@@ -18,6 +18,30 @@
     "2026-12-25"
   ],
   "ipos": [
+    {
+      "key": "OSWAL-CABLES-PRICE-BAND-ADVERTISEMENT",
+      "symbol": null,
+      "bseCode": null,
+      "name": "Oswal Cables Limited - Price Band Advertisement",
+      "type": "Mainboard",
+      "series": "EQ",
+      "priceLow": null,
+      "priceHigh": null,
+      "lotSize": null,
+      "issueSizeCr": null,
+      "open": null,
+      "close": null,
+      "listing": null,
+      "subscriptionTimes": null,
+      "exchanges": [],
+      "sources": [
+        "SEBI"
+      ],
+      "rhpDate": "2026-12-23",
+      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oswal-cables-limited-price-band-advertisement_106503.html",
+      "rhpOnly": true,
+      "status": "Upcoming"
+    },
     {
       "key": "CONCEPTIA",
       "symbol": "CONCEPTIA",
@@ -127,7 +151,7 @@
         ]
       },
       "listingEstimated": true,
-      "status": "Open"
+      "status": "Closed"
     },
     {
       "key": "OSWAL-CABLES",
@@ -229,7 +253,7 @@
         ]
       },
       "listingEstimated": true,
-      "status": "Open"
+      "status": "Closed"
     },
     {
       "key": "SFIL",
@@ -341,7 +365,7 @@
         ]
       },
       "listingEstimated": true,
-      "status": "Open"
+      "status": "Closed"
     },
     {
       "key": "TRANSLINE",
@@ -441,166 +465,7 @@
         ]
       },
       "listingEstimated": true,
-      "status": "Open"
-    },
-    {
-      "key": "OSWAL-CABLES-PRICE-BAND-ADVERTISEMENT",
-      "symbol": null,
-      "bseCode": null,
-      "name": "Oswal Cables Limited - Price Band Advertisement",
-      "type": "Mainboard",
-      "series": "EQ",
-      "priceLow": null,
-      "priceHigh": null,
-      "lotSize": null,
-      "issueSizeCr": null,
-      "open": null,
-      "close": null,
-      "listing": null,
-      "subscriptionTimes": null,
-      "exchanges": [],
-      "sources": [
-        "SEBI"
-      ],
-      "rhpDate": "2026-12-23",
-      "rhpUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oswal-cables-limited-price-band-advertisement_106503.html",
-      "rhpOnly": true,
-      "status": "Upcoming"
-    },
-    {
-      "key": "ECOFUEL",
-      "symbol": "ECOFUEL",
-      "bseCode": null,
-      "name": "Eco Fuel Systems (India) Limited",
-      "type": "SME",
-      "series": "SME",
-      "priceLow": 102,
-      "priceHigh": 108,
-      "lotSize": 1200,
-      "issueSizeCr": null,
-      "open": "2026-12-21",
-      "close": "2026-12-23",
-      "listing": "2026-12-29",
-      "subscriptionTimes": null,
-      "exchanges": [
-        "NSE"
-      ],
-      "sources": [
-        "NSE"
-      ],
-      "subscriptionOfferedMissing": true,
-      "subscription": {
-        "asOf": "2026-12-23T19:00:00+05:30",
-        "total": {
-          "times": null,
-          "offered": null,
-          "bid": 6218400
-        },
-        "categories": [
-          {
-            "key": "qib",
-            "label": "QIB",
-            "times": null,
-            "offered": null,
-            "bid": 255600
-          },
-          {
-            "key": "nii",
-            "label": "NII",
-            "times": null,
-            "offered": null,
-            "bid": 5962800
-          },
-          {
-            "key": "bnii",
-            "label": "bNII (> \u20b910L)",
-            "times": null,
-            "offered": null,
-            "bid": 3835200
-          },
-          {
-            "key": "snii",
-            "label": "sNII (\u20b92\u201310L)",
-            "times": null,
-            "offered": null,
-            "bid": 2127600
-          }
-        ],
-        "offeredMissing": true,
-        "history": [
-          {
-            "date": "2026-12-21",
-            "total": null,
-            "qib": null,
-            "nii": null,
-            "bnii": null,
-            "snii": null,
-            "bids": {
-              "qib": 195600,
-              "nii": 1930800,
-              "bnii": 1293600,
-              "snii": 637200,
-              "total": 2126400
-            }
-          },
-          {
-            "date": "2026-12-22",
-            "total": null,
-            "qib": null,
-            "nii": null,
-            "bnii": null,
-            "snii": null,
-            "bids": {
-              "qib": 255600,
-              "nii": 2806800,
-              "bnii": 1945200,
-              "snii": 861600,
-              "total": 3062400
-            }
-          },
-          {
-            "date": "2026-12-23",
-            "total": null,
-            "qib": null,
-            "nii": null,
-            "bnii": null,
-            "snii": null,
-            "bids": {
-              "qib": 255600,
-              "nii": 5962800,
-              "bnii": 3835200,
-              "snii": 2127600,
-              "total": 6218400
-            }
-          }
-        ]
-      },
-      "listingEstimated": true,
-      "status": "Listed"
-    },
-    {
-      "key": "NEPTUNE HOLIDAYS LIMITED",
-      "symbol": null,
-      "bseCode": "NEPTUNE HOLIDAYS LIMITED",
-      "name": "Neptune Holidays Limited",
-      "type": "SME",
-      "series": "SME",
-      "priceLow": 68,
-      "priceHigh": 72,
-      "lotSize": null,
-      "issueSizeCr": null,
-      "open": "2026-12-21",
-      "close": "2026-12-23",
-      "listing": "2026-12-29",
-      "subscriptionTimes": null,
-      "exchanges": [
-        "BSE"
-      ],
-      "sources": [
-        "BSE"
-      ],
-      "listingEstimated": true,
-      "status": "Listed"
+      "status": "Closed"
     },
     {
       "key": "KRISHNA-BUILDSPACE",
@@ -971,6 +836,10 @@
       "date": "2026-12-24"
     },
     {
+      "name": "eco fuel systems india",
+      "date": "2026-12-31"
+    },
+    {
       "name": "encube ethicals",
       "date": "2026-12-12"
     },
@@ -1033,6 +902,10 @@
     {
       "name": "ndr invit trust",
       "date": "2026-12-30"
+    },
+    {
+      "name": "neptune holidays",
+      "date": "2026-12-31"
     },
     {
       "name": "oravel stays",

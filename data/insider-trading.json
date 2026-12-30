@@ -1,6 +1,24 @@
 {
-  "updated": "2026-12-30T11:21:58.533654Z",
+  "updated": "2026-12-30T11:45:49.411057Z",
   "rows": [
+    {
+      "date": "30-Dec-2026 17:12:59",
+      "company": "JSW Energy Limited",
+      "symbol": "JSWENERGY",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_3013_WebXMLFile_20261230_171259080.xml"
+    },
+    {
+      "date": "30-Dec-2026 16:51:47",
+      "company": "SS RETAIL LIMITED",
+      "symbol": "SSRETAIL",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_27588_WebXMLFile_20261230_165147388.xml"
+    },
     {
       "date": "30-Dec-2026 16:36:33",
       "company": "MOTISONS JEWELLERS LTD",
@@ -162,24 +180,6 @@
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
       "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_11790_WebXMLFile_20261230_143943186.xml"
-    },
-    {
-      "date": "30-Dec-2026 12:41:44",
-      "company": "Power & Instrumentation (Gujarat) Limited",
-      "symbol": "PIGL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_16089_WebXMLFile_20261230_124144707.xml"
-    },
-    {
-      "date": "30-Dec-2026 12:41:44",
-      "company": "Power & Instrumentation (Gujarat) Limited",
-      "symbol": "PIGL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_16089_WebXMLFile_20261230_124144707.xml"
     },
     {
       "date": "30-Dec-2026 12:41:44",

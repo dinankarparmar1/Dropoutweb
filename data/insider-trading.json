@@ -1,6 +1,123 @@
 {
-  "updated": "2026-12-31T12:08:51.302298Z",
+  "updated": "2026-12-31T17:52:09.975555Z",
   "rows": [
+    {
+      "date": "31-Dec-2026 20:41:00",
+      "company": "JARO INSTITUTE OF TECHNOLOGY MANAGEMENT AND RESEARCH LIMITED",
+      "symbol": "JARO",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_24645_WebXMLFile_20261231_204100728.xml"
+    },
+    {
+      "date": "31-Dec-2026 20:39:33",
+      "company": "Neogen Chemicals Limited",
+      "symbol": "NEOGEN",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17441_WebXMLFile_20261231_203933479.xml"
+    },
+    {
+      "date": "31-Dec-2026 20:32:53",
+      "company": "Neogen Chemicals Limited",
+      "symbol": "NEOGEN",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17441_WebXMLFile_20261231_203253140.xml"
+    },
+    {
+      "date": "31-Dec-2026 19:03:03",
+      "company": "Supreme Indsutries Limited",
+      "symbol": "SUPREMEIND",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_322_WebXMLFile_20261231_190303709.xml"
+    },
+    {
+      "date": "31-Dec-2026 18:36:12",
+      "company": "SURYALAKSHMI COTTON MILLS LIMITED",
+      "symbol": "SURYALAXMI",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2292_WebXMLFile_20261231_183612154.xml"
+    },
+    {
+      "date": "31-Dec-2026 18:35:58",
+      "company": "GRAVITA INDIA LIMITED",
+      "symbol": "GRAVITA",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_3733_WebXMLFile_20261231_183558891.xml"
+    },
+    {
+      "date": "31-Dec-2026 18:33:30",
+      "company": "SURYALAKSHMI COTTON MILLS LIMITED",
+      "symbol": "SURYALAXMI",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2292_WebXMLFile_20261231_183330722.xml"
+    },
+    {
+      "date": "31-Dec-2026 18:06:05",
+      "company": "PICCADILY AGRO INDUSTRIES LIMITED",
+      "symbol": "PICCADIL",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_23298_WebXMLFile_20261231_180605207.xml"
+    },
+    {
+      "date": "31-Dec-2026 18:05:14",
+      "company": "SHANKAR LAL RAMPAL DYE-CHEM LIMITED",
+      "symbol": "SRD",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_23651_WebXMLFile_20261231_180514152.xml"
+    },
+    {
+      "date": "31-Dec-2026 17:58:28",
+      "company": "PICCADILY AGRO INDUSTRIES LIMITED",
+      "symbol": "PICCADIL",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_23298_WebXMLFile_20261231_175828501.xml"
+    },
+    {
+      "date": "31-Dec-2026 17:52:34",
+      "company": "GRAVITA INDIA LIMITED",
+      "symbol": "GRAVITA",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_3733_WebXMLFile_20261231_175234605.xml"
+    },
+    {
+      "date": "31-Dec-2026 17:49:34",
+      "company": "THE ANUP ENGINEERING LIMITED",
+      "symbol": "ANUP",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17254_WebXMLFile_20261231_174934901.xml"
+    },
+    {
+      "date": "31-Dec-2026 17:48:31",
+      "company": "GRAVITA INDIA LIMITED",
+      "symbol": "GRAVITA",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_3733_WebXMLFile_20261231_174831026.xml"
+    },
     {
       "date": "31-Dec-2026 17:35:45",
       "company": "Veegaland Developers Limited",
@@ -108,123 +225,6 @@
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
       "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_16016_WebXMLFile_20261231_172828108.xml"
-    },
-    {
-      "date": "31-Dec-2026 17:28:28",
-      "company": "MITTAL LIFE STYLE LIMITED",
-      "symbol": "MITTAL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_16016_WebXMLFile_20261231_172828108.xml"
-    },
-    {
-      "date": "31-Dec-2026 17:28:28",
-      "company": "MITTAL LIFE STYLE LIMITED",
-      "symbol": "MITTAL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_16016_WebXMLFile_20261231_172828108.xml"
-    },
-    {
-      "date": "31-Dec-2026 17:28:28",
-      "company": "MITTAL LIFE STYLE LIMITED",
-      "symbol": "MITTAL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_16016_WebXMLFile_20261231_172828108.xml"
-    },
-    {
-      "date": "31-Dec-2026 17:28:28",
-      "company": "MITTAL LIFE STYLE LIMITED",
-      "symbol": "MITTAL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_16016_WebXMLFile_20261231_172828108.xml"
-    },
-    {
-      "date": "31-Dec-2026 17:13:23",
-      "company": "NCC Limited",
-      "symbol": "NCC",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_917_WebXMLFile_20261231_171323088.xml"
-    },
-    {
-      "date": "31-Dec-2026 17:11:37",
-      "company": "SWELECT ENERGY SYSTEMS LIMITED",
-      "symbol": "SWELECTES",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_2403_WebXMLFile_20261231_171137356.xml"
-    },
-    {
-      "date": "31-Dec-2026 17:07:01",
-      "company": "SENORES PHARMACEUTICALS LIMITED",
-      "symbol": "SENORES",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_24156_WebXMLFile_20261231_170701859.xml"
-    },
-    {
-      "date": "31-Dec-2026 16:59:37",
-      "company": "SUPER SPINNING MILLS LIMITED",
-      "symbol": "SUPERSPIN",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure (revision)",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_122_WebXMLFile_20261231_165937299.xml"
-    },
-    {
-      "date": "31-Dec-2026 16:59:14",
-      "company": "NATCO PHARMA LIMITED",
-      "symbol": "NATCOPHARM",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_1299_WebXMLFile_20261231_165914085.xml"
-    },
-    {
-      "date": "31-Dec-2026 16:58:07",
-      "company": "Aurum PropTech Limited",
-      "symbol": "AURUM",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_12987_WebXMLFile_20261231_165807167.xml"
-    },
-    {
-      "date": "31-Dec-2026 16:53:58",
-      "company": "TOKYO PLAST INTERNATIONAL LIMITED",
-      "symbol": "TOKYOPLAST",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_653_WebXMLFile_20261231_165358248.xml"
-    },
-    {
-      "date": "31-Dec-2026 16:36:37",
-      "company": "DIAMINES & CHEMICALS LIMITED",
-      "symbol": "DIAMINESQ",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_22360_WebXMLFile_20261231_163637278.xml"
-    },
-    {
-      "date": "31-Dec-2026 16:34:24",
-      "company": "KCP LIMITED",
-      "symbol": "KCP",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_176_WebXMLFile_20261231_163424670.xml"
     }
   ],
   "source": "rss"

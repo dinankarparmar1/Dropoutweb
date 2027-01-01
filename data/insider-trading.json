@@ -1,6 +1,24 @@
 {
-  "updated": "2027-01-01T11:54:37.308528Z",
+  "updated": "2027-01-01T12:36:28.170647Z",
   "rows": [
+    {
+      "date": "01-Jan-2027 17:51:49",
+      "company": "SENCO GOLD LIMITED",
+      "symbol": "SENCO",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_20714_WebXMLFile_20270101_175148906.xml"
+    },
+    {
+      "date": "01-Jan-2027 17:38:49",
+      "company": "IRM ENERGY LIMITED",
+      "symbol": "IRMENERGY",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_21509_WebXMLFile_20270101_173848923.xml"
+    },
     {
       "date": "01-Jan-2027 17:23:05",
       "company": "Consolidated Finvest & Holdings Limited",
@@ -207,24 +225,6 @@
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
       "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_3733_WebXMLFile_20270101_161002417.xml"
-    },
-    {
-      "date": "01-Jan-2027 15:53:38",
-      "company": "MAS Financial Services Limited",
-      "symbol": "MASFIN",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15537_WebXMLFile_20270101_155338613.xml"
-    },
-    {
-      "date": "01-Jan-2027 15:47:21",
-      "company": "Worth Peripherals Limited",
-      "symbol": "WORTHPERI",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_15480_WebXMLFile_20270101_154721275.xml"
     }
   ],
   "source": "rss"

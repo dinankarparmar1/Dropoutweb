@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T20:30:44.621017Z",
+  "updated": "2027-01-01T11:54:42.266501Z",
   "sources": {
     "NSE": {
       "ok": true,
@@ -10,8 +10,8 @@
       "ipos": 0
     },
     "SEBI": {
-      "ok": false,
-      "error": "SEBI RHP register failed (ajax: 404 Client Error: 404 for url: https://www.sebi.gov.in/sebiweb/ajax/home/getnewslistinfo.jsp; listing: no rows)"
+      "ok": true,
+      "ipos": 3
     }
   },
   "holidays": [

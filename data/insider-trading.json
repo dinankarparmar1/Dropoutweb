@@ -1,6 +1,33 @@
 {
-  "updated": "2027-01-01T12:36:28.170647Z",
+  "updated": "2027-01-01T18:08:00.308769Z",
   "rows": [
+    {
+      "date": "01-Jan-2027 20:48:14",
+      "company": "Oil Country Tubular Limited",
+      "symbol": "OILCOUNTUB",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_385_WebXMLFile_20270101_204814219.xml"
+    },
+    {
+      "date": "01-Jan-2027 18:51:38",
+      "company": "RASHI PERIPHERALS LTD.",
+      "symbol": "RPTECH",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(3) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_21550_WebXMLFile_20270101_185138161.xml"
+    },
+    {
+      "date": "01-Jan-2027 18:41:33",
+      "company": "360 ONE WAM LIMITED",
+      "symbol": "360ONE",
+      "personCategory": "\u2014",
+      "transactionType": "Reg 7(2) disclosure",
+      "quantity": "\u2014",
+      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_17593_WebXMLFile_20270101_184133615.xml"
+    },
     {
       "date": "01-Jan-2027 17:51:49",
       "company": "SENCO GOLD LIMITED",
@@ -198,33 +225,6 @@
       "transactionType": "Reg 7(2) disclosure",
       "quantity": "\u2014",
       "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_19072_WebXMLFile_20270101_163812523.xml"
-    },
-    {
-      "date": "01-Jan-2027 16:22:02",
-      "company": "Rama Steel Tubes Limited",
-      "symbol": "RAMASTEEL",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_12986_WebXMLFile_20270101_162202551.xml"
-    },
-    {
-      "date": "01-Jan-2027 16:12:52",
-      "company": "GRAVITA INDIA LIMITED",
-      "symbol": "GRAVITA",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_3733_WebXMLFile_20270101_161252765.xml"
-    },
-    {
-      "date": "01-Jan-2027 16:10:02",
-      "company": "GRAVITA INDIA LIMITED",
-      "symbol": "GRAVITA",
-      "personCategory": "\u2014",
-      "transactionType": "Reg 7(2) disclosure",
-      "quantity": "\u2014",
-      "link": "https://nsearchives.nseindia.com/corporate/xbrl/IT_3733_WebXMLFile_20270101_161002417.xml"
     }
   ],
   "source": "rss"

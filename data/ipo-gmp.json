@@ -1000,81 +1000,74 @@
     "TRANSLINE": {
       "gmp": 10,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-29T18:55:00+05:30",
+      "checked": "2027-01-01T18:50:31+05:30",
       "sources": [
         {
-          "site": "gmptoday.in",
-          "gmp": 6,
-          "asOf": "2026-12-28T19:00+05:30"
+          "site": "IPOGyani",
+          "gmp": 1.5,
+          "asOf": "2027-01-01T13:00:00+05:30"
         },
         {
-          "site": "ipomaster.net",
-          "gmp": 14.25,
-          "asOf": "2026-12-28T21:30+05:30"
+          "site": "IPO Market",
+          "gmp": 18,
+          "asOf": "2026-12-22T19:32:00+05:30"
         }
-      ]
+      ],
+      "note": "skipped: fewer than 2 fresh sites (IPOGyani only; IPO Market stale, others show no GMP). Old value kept."
     },
     "CONCEPTIA": {
       "gmp": 48,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-29T18:55:00+05:30",
+      "checked": "2027-01-01T18:50:31+05:30",
       "sources": [
         {
-          "site": "gmptoday.in",
-          "gmp": 48,
-          "asOf": "2026-12-29T09:00+05:30"
+          "site": "IPOGyani",
+          "gmp": 51,
+          "asOf": "2027-01-01T12:00:00+05:30"
         },
         {
-          "site": "ipogyani.com",
-          "gmp": 45,
-          "asOf": "2026-12-29T15:30+05:30"
-        },
-        {
-          "site": "ipomaster.net",
-          "gmp": 50,
-          "asOf": "2026-12-28T18:59+05:30"
+          "site": "IPO Market",
+          "gmp": 20,
+          "asOf": "2026-12-22T19:32:00+05:30"
         }
-      ]
+      ],
+      "note": "skipped: fewer than 2 fresh sites (IPOGyani only; IPO Market stale, others show no GMP). Old value kept."
     },
     "SFIL": {
       "gmp": 0,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-29T18:55:00+05:30",
+      "checked": "2027-01-01T18:50:31+05:30",
       "sources": [
         {
-          "site": "theipolist.in",
-          "gmp": 4,
-          "asOf": "2026-12-28T00:00+05:30"
+          "site": "IPOGyani",
+          "gmp": 0,
+          "asOf": "2027-01-01T12:00:00+05:30"
+        },
+        {
+          "site": "IPO Market",
+          "gmp": 0,
+          "asOf": "2026-12-22T19:32:00+05:30"
         }
       ],
-      "note": "skipped: only 1 fresh site (theipolist, date only); ipomaster shows 0 unchanged since 22 Dec (stale); previous value kept"
+      "note": "skipped: fewer than 2 fresh sites (IPOGyani only; IPO Market stale, others show no GMP). Old value kept."
     },
     "OSWAL-CABLES": {
       "gmp": 4,
       "rule": "median of latest per-source values",
-      "checked": "2026-12-29T18:55:00+05:30",
+      "checked": "2027-01-01T18:50:31+05:30",
       "sources": [
         {
-          "site": "ipowiz.in",
-          "gmp": 3,
-          "asOf": "2026-12-29T07:01+05:30"
-        },
-        {
-          "site": "ipogyani.com",
+          "site": "IPOGyani",
           "gmp": 2,
-          "asOf": "2026-12-29T14:00+05:30"
+          "asOf": "2026-12-31T16:30:00+05:30"
         },
         {
-          "site": "ipomaster.net",
-          "gmp": 5,
-          "asOf": "2026-12-28T18:59+05:30"
-        },
-        {
-          "site": "gmptoday.in",
-          "gmp": 4,
-          "asOf": "2026-12-28T21:59+05:30"
+          "site": "IPO Market",
+          "gmp": 0,
+          "asOf": "2026-12-22T19:32:00+05:30"
         }
-      ]
+      ],
+      "note": "skipped: fewer than 2 fresh sites (IPOGyani only; IPO Market stale, others show no GMP). Old value kept."
     }
   }
 }
